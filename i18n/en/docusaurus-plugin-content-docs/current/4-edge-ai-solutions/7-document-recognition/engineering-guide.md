@@ -26,7 +26,7 @@ Not a fit for this solution: badly crumpled or torn paper, mixed handwriting req
 - **Framing**: shoot the drop zone top-down or level; the document should fill a good share of the frame (too small hurts on-device detection); avoid strong backlight and reflective desktops
 - **Drop zone**: mark an area on the desk or tray — a document landing there gets captured; set the camera distance so all four edges of the document stay in frame
 - **Power & network**: continuous USB Type-C power (or a USB power bank for temporary setups); Wi-Fi (incl. HaLow) / Cat-1 / Ethernet per site conditions
-- **Verification**: before fixing the bracket, check framing in the camera web preview, then run one full "place → capture → flash" round
+- **Verification**: before fixing the bracket, check framing in the camera web preview, then run one full "place → capture → flash" round; the document-detection model is placement-sensitive — validate detection stability on site after mounting (confidence threshold 0.30) and fine-tune angle and distance as needed
 
 <!-- TODO(capture on site): placement photo — NE302 overlooking the drop zone with a shipping label in place -->
 
@@ -35,7 +35,7 @@ Not a fit for this solution: badly crumpled or torn paper, mixed handwriting req
 | # | Item | Model / Spec | Qty | Purpose |
 |---|---|---|---|---|
 | 1 | **NE302 camera** | 38 × 38 mm mini AI camera, white fill-light LED | 1 per point | On-device detection, auto capture, flash cue |
-| 2 | Solution firmware | NE302 dedicated-branch firmware (see 4.1) | 1 set | Document-detection auto trigger |
+| 2 | Solution firmware | Docsnap (**App 4.3.1.355**, see 4.1) | 1 set | Document-detection auto trigger |
 | 3 | Power | USB Type-C adapter / USB power bank | 1 per point | Camera power |
 | 4 | Network | Wi-Fi (incl. HaLow) / Cat-1 module / Ethernet | as needed | Image upload |
 | 5 | NeoMind host | NG4500 AI Box / server / PC | 1 per site | Platform hosting |
@@ -72,22 +72,22 @@ Order: **flash solution firmware → camera bring-up → deploy NeoMind → regi
 
 ### 4.1 Flash the solution firmware (required)
 
-> **Important**: the document-detection auto trigger (`ai_doc`) is provided by the **solution firmware (dedicated branch)**; the **standard firmware does not include it**. Without this step the camera will not capture when a document appears.
+> **Important**: the document-detection auto trigger (`ai_doc`) is provided by the **solution firmware (Docsnap)**; the **standard firmware does not include it**. Without this step the camera will not capture when a document appears.
 
-1. Obtain the solution firmware branch and its release notes (repository and version mapping below)
-2. Flash it following the NE302 process in [NE302 Build & Flash](/docs/neoeyes-ne302-series/software-guide/ne302-build-and-flash)
-3. Afterwards, on **Function Debug → Camera Settings**, confirm the **current model** is the document-detection model, e.g. `DocAligner Presence-Only 256` — for model upload and fixed-image validation see [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
+The solution firmware is the **Docsnap** feature firmware (current delivery version **App 4.3.1.355**): the on-device document-detection model **DocPresence** (Presence-Only 256 input, model version v4.9.1.0, detection confidence threshold 0.30) triggers an automatic capture when paper or a label appears, and the fill light gives a **soft single flash once the photo publishes successfully** over MQTT. The standard firmware does not include this feature.
 
-> Reference version: the device validated for this solution runs Software Version **4.3.1.331** (Hardware V1.2) with `DocAligner Presence-Only 256 (lcnet050 cut)` loaded under Function Debug → Camera Settings; its Wakeup Source Configuration still lists only IO-PIR / Remote Control / Scheduled Capture — the `ai_doc` auto capture is performed at runtime by the firmware plus the document-detection model and does not occupy a wake-source slot.
+1. Obtain the Docsnap firmware package (delivered with the solution; once the upstream open-source repository release is out it will also be available through official CamThink channels)
+2. Flash it following the NE302 process in [NE302 Build & Flash](/docs/neoeyes-ne302-series/software-guide/ne302-build-and-flash); with SWD dual-slot flashing, a successful flash does not guarantee a successful boot — after restart, confirm the system services come up
+3. Afterwards, on **Function Debug → Camera Settings**, confirm the **current model** is the DocPresence document-detection model (the device UI displays it as `DocAligner Presence-Only 256 (lcnet050 cut)` — internal naming for the same model) — for model upload and fixed-image validation see [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
 
-<!-- TODO(to be added): repository/branch/version of the solution firmware and flashing notes — to be supplied by the project team -->
+> Version note: the Software Version string shown in the device web UI is the firmware's self-report and may differ from the delivery package version (the validated device shows 4.3.1.331 while the delivered firmware is App 4.3.1.355) — the package is authoritative. The `ai_doc` auto capture is performed at runtime by the firmware plus the document-detection model and does not occupy a wake-source slot (wake sources remain IO-PIR / Remote Control / Scheduled Capture). The firmware passed six-day soak testing at build 350 and four on-device acceptance checks (F1–F4 all passing) at build 355.
 
 ### 4.2 Camera bring-up and capture self-check
 
 1. Assemble, power and connect the NE302 following [NE302 Quick Start](/docs/neoeyes-ne302-series/ne302-quick-start)
 2. Open the camera web UI and log in
 3. Adjust framing and fill light under **Hardware Management**; for dim points trigger once for real and check the result on the Records page (preview alone is not enough to judge fill light)
-4. **Keep the flash cue working**: on "Hardware Management → Lighting Management" leave **Use as fill light while working** **off** (default) — each capture then flashes the fill light once as the "captured" cue; once enabled, the light runs continuously per the Flash Light setting and **captures no longer flash**; Flash Light itself offers Always Off / Always On / Custom, and sleep-wakeup captures flash regardless of these settings
+4. **Understand the flash cue**: the soft flash means the photo **published successfully** and entered the upload pipeline — not merely "captured". While offline the photo is kept locally (no flash) and retransmitted automatically on recovery (no flash on retransmission). Constant fill and the cue are mutually exclusive: enabling **Use as fill light while working** on "Hardware Management → Lighting Management" runs the light per the Flash Light setting and **captures stop flashing**; Flash Light itself offers Always Off / Always On / Custom, and sleep-wakeup captures flash regardless. Keep the toggle **off** when the cue is wanted
 5. Place a test document in view, open **Capture Settings → Records**: a record at the matching time with trigger type `ai_doc` should appear, and the fill light flashes once
 6. Records stay "pending" until 4.4 configures upload; for pure local validation you may pick "store only" for now
 
@@ -117,7 +117,7 @@ Order: **flash solution firmware → camera bring-up → deploy NeoMind → regi
 
 ### 4.7 Verification (four checks)
 
-1. **Trigger**: place and remove documents several times; Records entries must match one-to-one, each with a flash
+1. **Trigger**: place and remove documents several times; Records entries must match one-to-one, each with a flash; the camera re-arms itself once the document is removed — no reset needed
 2. **Platform storage**: after each trigger the device's `image_data` path updates with `trigger_type=ai_doc`
 3. **OCR pipeline**: text boxes and labels appear on the card image, with an "N detected" summary, recognized texts and timing; `virtual.paddle_ocr_v6.texts` metrics appear on the device
 4. **Exit**: if business integration is required, configure Data Push / OpenAPI (see 4.9) and confirm delivery
@@ -194,7 +194,8 @@ Latest values from the device detail API (excerpt):
 | Symptom / task | Handling |
 |---|---|
 | Placing a document does not trigger | Confirm the solution firmware is flashed (4.1); on Camera Settings confirm the model is loaded and the confidence threshold reasonable; check the document's share of the frame |
-| Flash missing / too frequent | The cue is the fill light: each capture flashes it once by default; enabling Use as fill light while working (constant fill) stops the capture flash — dark-desk fill and the flash cue are mutually exclusive; sleep-wakeup captures always flash. Trigger frequency and detection threshold are adjusted in the solution firmware / model settings |
+| No flash after placing a document | The flash means the photo published successfully — check the MQTT link first (camera Application Management page connection status, NeoMind broker reachability); with the link healthy the next placement flashes again. If Use as fill light while working is on (constant fill), captures do not flash — turn it off to restore the cue |
+| Photos taken while offline | Kept locally and queued for automatic retransmission; no flash on retransmission — reconcile on the camera's Records page |
 | Image on card but no text | Confirm Enable AI Processing is on and the extension is running; occasional empty results clear on the next frame; text-dense images take longer (see section 7) |
 | Poor text quality | Improve lighting and placement first; handwriting and low-quality print are inherent OCR difficulty — evaluate on site; with a fixed layout, use ROI to focus key areas |
 | OCR latency grew | Dense frames take longer by nature; if persistently slow, evaluate a larger model tier for the accuracy/latency trade-off, or reduce concurrent points |
@@ -205,8 +206,9 @@ Latest values from the device detail API (excerpt):
 
 | Metric | Value |
 |---|---|
-| Image | 1280 × 720 JPEG |
-| On-device trigger | solution-firmware document-detection model, NPU inference; detection threshold configurable |
+| Image | 1280 × 720 JPEG (delivery spec q60) |
+| On-device trigger | Docsnap document-detection model DocPresence (Presence-Only 256, v4.9.1.0), NPU inference, confidence threshold 0.30; placement-sensitive — calibrate on site |
+| Flash cue | one soft fill-light flash (~250 ms) once the photo publishes over MQTT (no PUBACK wait); no flash while offline, no flash on retransmission |
 | OCR tiers | tiny (bundled, ~6 MB) / small (~18 MB) / medium; `auto` picks by host capability |
 | OCR per-frame latency | Measured reference: ~0.8–1.4 s on a development host (typical labels); text-dense frames can reach several seconds |
 | Result pairing window | 15 s (`source_ts` tolerance) |
