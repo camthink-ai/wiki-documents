@@ -1,0 +1,224 @@
+---
+title: 工程指南
+sidebar_label: "Engineering Guide"
+sidebar_position: 2
+description: "文档自动采集识别方案工程实施:方案固件烧录、相机上线、NeoMind 部署、设备接入、PP-OCR 扩展、仪表板流水线、四环联调、数据对接与日常运维。"
+---
+
+# 工程指南
+
+本页面向实施与集成工程师,覆盖文档自动采集识别方案从固件、安装、配置到数据对接与日常运维的完整工程过程。方案定位与业务价值见 [方案说明](solution-description)。
+
+## 1. 方案场景
+
+方案的核心动作只有一个:**把文件放进相机视野,等闪光亮起,拿走。** 典型场景:
+
+| 场景 | 采集对象 | 典型用途 |
+|---|---|---|
+| 快递驿站 / 仓储出入库 | 面单 | 运单号自动入库,替代逐件扫码 |
+| 财务 / 行政前台 | 报销单、登记表、工单 | 归档影像 + 文字检索 |
+| 档案室 / 闸口 | 单证、票据 | 影像留痕 + 关键字段提取 |
+
+不适用的场景:纸张褶皱/破损严重、字迹手写体混杂且要求高精度字段级提取、需要连续高速批量过纸(应选用馈纸式扫描设备)。
+
+### 安装位置选择
+
+- **取景**:相机俯拍或平拍单据放置区,单据在画面中占足够比例(过远过小影响端侧检出率);避免强逆光与反光桌面
+- **放置区**:台面/托盘划出一块"投放区",单据落入即被抓拍;相机与台面距离以单据四边完整入画为准
+- **供电与联网**:USB Type-C 持续供电(或 USB 电池组临时部署);Wi-Fi(含 HaLow)/ Cat-1 / 以太网按点位条件选择
+- **安装验证**:固定支架前,先在相机 Web 预览确认取景,再实测一轮"放入 → 抓拍 → 闪光"确认检出与提示正常
+
+<!-- TODO(现场拍摄): 安装位置示意图——NE302 俯拍投放区,含放置好的面单 -->
+
+## 2. 方案组成(BOM)
+
+| # | 采购项 | 型号 / 规格 | 数量 | 用途 |
+|---|---|---|---|---|
+| 1 | **NE302 相机** | 38 × 38 mm 迷你 AI 相机,白光补光 LED | 每点位 1 台 | 端侧单据检测、自动抓拍、闪光提示 |
+| 2 | 方案固件 | NE302 专用分支固件(见 4.1) | 1 套 | 文档检测自动触发 |
+| 3 | 供电附件 | USB Type-C 电源 / USB 电池组 | 每点位 1 套 | 相机供电 |
+| 4 | 网络附件 | Wi-Fi(含 HaLow)/ Cat-1 模组 / 以太网 | 按需 | 图像回传 |
+| 5 | NeoMind 主机 | NG4500 AI Box / 服务器 / 个人电脑 | 每站点 1 台 | 平台承载 |
+| 6 | PP-OCR 扩展 | paddle-ocr-v6 `.nep` | 1 套 | 文字检测 + 识别 |
+| 7 | 仪表板组件 | NE Camera Panel ≥ 2.15.0 | 1 套 | 可视化与流水线配置 |
+
+> 低成本起步:1 台 NE302 + 方案固件 + 一台已有电脑装 NeoMind + 扩展与组件(均开源)即可完成一个点位;点位增加只加相机。
+
+## 3. 组网拓扑
+
+```mermaid
+flowchart LR
+  subgraph 现场点位
+    A[NE302<br/>方案固件<br/>检测 / 抓拍 / 闪光]
+  end
+  A -->|MQTT / MQTTS<br/>图像上报| B
+  subgraph 站点侧
+    B[NeoMind 主机<br/>设备接入 - 图像落盘]
+    B --> C[PP-OCR 流水线<br/>Transform 自动触发]
+    C --> D[(虚拟指标<br/>时序存储)]
+    D --> E[仪表板 / Data Push / OpenAPI]
+  end
+```
+
+通用要求:
+
+- 相机与 NeoMind 主机之间 MQTT 可达;Broker 可用 NeoMind 内置 MQTT 服务,也可对接外部 Broker(在设备"数据传输"页配置)
+- 图像大于 1 MiB 时设备自动分片上报,平台自动重组,实施侧无需额外配置
+- 相机休眠期间断网,恢复后按设备重试策略补传;以"抓拍设置 → 记录"页核对每次抓拍状态
+
+## 4. 方案搭建
+
+按以下顺序:**刷方案固件 → 相机上线自检 → 部署 NeoMind → 接入设备 → 安装扩展 → 配置流水线 → 联调**。
+
+### 4.1 刷入方案固件(必需)
+
+> **重要**:文档检测自动触发(`ai_doc`)由**方案固件(专用分支)**提供,**标准固件不支持**。未经本步骤,相机不会在放入文件时自动抓拍。
+
+1. 获取方案固件分支与版本说明(仓库地址与版本对应关系见下)
+2. 按 NE302 烧录流程刷入固件,流程见 [NE302 构建与烧录](/docs/neoeyes-ne302-series/software-guide/ne302-build-and-flash)
+3. 刷完后在"功能调试 → 相机设置"确认**当前模型**已加载(文档检测模型);模型上传与验证方法见 [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
+
+<!-- TODO(待补充): 方案固件分支的仓库地址、分支名、版本号与烧录注意事项——内容由项目组补充 -->
+
+### 4.2 相机上线与抓拍自检
+
+1. 完成 NE302 组装、供电与联网,流程见 [NE302 快速入门](/docs/neoeyes-ne302-series/ne302-quick-start)
+2. 浏览器访问相机 Web 界面并登录
+3. 在**硬件管理**中调整取景与补光;低照度点位先执行一次真实触发,在"记录"页确认补光效果(仅看预览不足以判断)
+4. 把一张测试单据放入视野,打开**抓拍设置 → 记录**:应出现对应时间的记录,触发类型为 `ai_doc`,同时补光灯闪烁一次
+5. 记录状态为"已发送"前,先完成 4.4 的上报配置;本地验证可暂时选"仅存储"
+
+### 4.3 部署 NeoMind
+
+1. 在 NG4500 AI Box / 服务器 / 个人电脑上安装 NeoMind,见 [5 分钟快速上手](../../neomind/quick-start/five-minute-guide)
+2. 登录平台,确认左侧导航出现**设备**、**扩展**、**可视化仪表板**
+
+### 4.4 接入 NE302 设备
+
+1. 在相机"数据传输"页配置 MQTT/MQTTS:服务器指向 NeoMind 主机(内置 Broker,默认端口 1883),分别填写**数据接收主题**与**数据上报主题**;配置方法见 [NE302 数据传输](/docs/neoeyes-ne302-series/user-guide/ne302-data-transmission)
+2. NeoMind 侧添加设备:设备类型选 `ne302_camera`,设备 ID 与相机一致,接入方式 MQTT,上报主题与相机"数据上报主题"一致
+3. 保存后触发一次抓拍,在 NeoMind"设备 → 设备详情"确认:设备上线,`image_data` 出现 `/api/images/<设备ID>/image_data/...` 路径,`metadata.trigger_type` 为 `ai_doc`
+
+### 4.5 安装 PP-OCR 扩展
+
+1. 平台"扩展"页安装 **paddle-ocr-v6**(扩展市场,或按用例页上传 `.nep`),安装与验证见 [NeoMind 用例:相机 AI 流水线](../../neomind/use-cases/camera-ocr)
+2. 确认扩展状态为运行中;模型档位默认 `tiny`(随包内置,纯 CPU 即可运行),文字密集场景可在扩展配置切换 `small`/`medium`(首次切换自动下载)
+
+### 4.6 配置仪表板流水线
+
+1. "可视化仪表板 → 组件库 → 自定义"添加 **NE Camera Panel**(≥ 2.15.0;开源组件,见文末仓库)
+2. 编辑组件,**设备绑定**选择 NE302 设备;卡片应显示 NE302 徽标与最新抓拍
+3. 切到 **Advanced**:打开 **Enable AI Processing**,AI Extension 选 **PaddleOCR-v6**,Working Mode 为 **PP-OCRv6**(文字检测);需要只统计固定版面内的文字时,再打开 ROI 并在预览图上圈选区域(可选 Count Only / Inside Only / Outside Only)
+4. **保存更改**:平台自动创建名为 `ne302-<设备ID>-paddle_ocr_v6-text_detection` 的 Transform(仅作用于该设备);卡片出现 **Pipeline Active**
+5. 之后每张新抓拍都会自动送入 PP-OCR;关闭处理开关即自动删除 Transform,改绑设备会自动改指向,均无需手动清理
+
+### 4.7 联调(四环验证)
+
+1. **端侧触发**:连续放入/移走单据数次,"抓拍设置 → 记录"逐条对应,每次伴随补光灯闪烁
+2. **平台落盘**:每次触发后 NeoMind 设备详情的 `image_data` 路径更新,`trigger_type=ai_doc`
+3. **OCR 流水线**:卡片抓拍图上出现文字框与识别标签,摘要行显示"N detected"、识别文本与耗时;设备指标出现 `virtual.paddle_ocr_v6.texts` 等虚拟指标
+4. **出口**:如需对接业务系统,配置 Data Push / OpenAPI(见 4.9)后确认字段送达
+
+四项验证全部通过,点位交付验收即完成。
+
+### 4.8 数据存储与展示
+
+- 抓拍原图:`data/images/<设备ID>/image_data/<时间戳>_<md5>.jpg`,经 REST `/api/images/...` 读取
+- 识别结果:虚拟指标写入设备时序存储,仪表板历史趋势与 AI Chat 均可查询
+- 仪表板:抓拍图、文字框叠加、"N detected" 摘要与识别文本标签同屏;历史卡片可回看
+
+### 4.9 数据转发(可选)
+
+业务系统对接走 NeoMind 通用出口,不与本方案耦合:
+
+- **Data Push**:按事件把虚拟指标与图像 URL 推送到业务 Webhook
+- **OpenAPI**:业务侧轮询/拉取设备最新指标与图像
+- 配置方法见平台文档的数据推送章节;字段口径见第 5 节
+
+## 5. 数据对接
+
+### 5.1 设备上报结构
+
+NE302 每次抓拍上报一份 JSON,MQTT 主题即设备"数据上报主题";主要字段:
+
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `metadata.timestamp` | number | 相机时钟的抓拍时间(秒);相机时钟偏差不影响结果配对(见 5.2) |
+| `metadata.trigger_type` | string | 本方案的触发标识,固定 `ai_doc` |
+| `metadata.width / height / size / quality` | number | 图像 1280×720、字节数与压缩质量 |
+| `device_info.device_name / power_supply_type / battery_percent` | — | 设备名与电源状态(外接电源时电量字段无意义) |
+| `ai_result` | object/null | 方案固件仅做触发判定,**不回传端侧检测框**,此字段为空 |
+| `image_data` | string | 图像引用或分片;平台重组后落盘,设备详情中为 `/api/images/...` 路径 |
+| `encoding` | string | `base64` |
+
+### 5.2 虚拟指标字段
+
+PP-OCR 流水线为每张图像产出以下虚拟指标(前缀 `virtual.paddle_ocr_v6.`,平台以 JSON 字符串存储数组/对象,2.15.0 起仪表板组件已做解析):
+
+| 指标 | 类型 | 说明 |
+|---|---|---|
+| `detections` | JSON 数组 | 每个文字区域:`bbox`(归一化 0–1)、`polygon`、`label`(识别文本)、`confidence` |
+| `texts` | JSON 数组 | 全部识别文本的字符串列表(空文本区域已过滤) |
+| `inference_time_ms` | number | 本次 OCR 耗时 |
+| `source_ts` | number | 所属图像的相机时间戳(`metadata.timestamp`),用于结果与图像配对 |
+| `roi_count` / `<区域名>_count` / `<区域名>_detections` | number/JSON | 启用 ROI 时按区域输出计数与明细 |
+
+配对规则:仪表板只在 `source_ts` 与当前展示图像时间戳一致(15 秒容差,容纳 OCR 耗时)时渲染结果——相机时钟与服务器有偏差不影响配对。
+
+### 5.3 消费示例
+
+设备详情接口返回的最新值(节选):
+
+```json
+{
+  "image_data": "/api/images/NE302-20006C/image_data/1796018221_56b1.jpg",
+  "metadata.trigger_type": "ai_doc",
+  "metadata.timestamp": 1796018218,
+  "virtual.paddle_ocr_v6.texts": ["SF1352646889190", "广州 → 成都", "2026-11-30"],
+  "virtual.paddle_ocr_v6.inference_time_ms": 1158,
+  "virtual.paddle_ocr_v6.source_ts": 1796018218
+}
+```
+
+### 5.4 业务侧消费建议
+
+- **结果配对**:以 `source_ts`(相机时间)对齐图像与文字;不要用服务器接收时间推断抓拍顺序
+- **空结果**:OCR 偶尔漏识个别区域属正常,`texts` 为空时以原图留痕兜底,业务侧保留人工复核通道
+- **告警联动**:需要"出现新单据即通知"时,对设备上报事件配置自动化规则,而不是轮询虚拟指标
+
+## 6. 日常运维
+
+| 现象 / 任务 | 处置 |
+|---|---|
+| 放入文件不触发 | 确认刷的是方案固件(4.1);"功能调试 → 相机设置"确认模型已加载、置信度阈值合理;检查取景中单据占比是否过小 |
+| 闪光不亮 / 过于频繁 | 闪光提示与补光配置相关,见 [NE302 抓拍与存储](/docs/neoeyes-ne302-series/user-guide/ne302-capture-storage) 的补光管理;阈值与触发频率在方案固件配置中调整 |
+| 卡片有图无文字 | 确认 Advanced 页 Enable AI Processing 已开启、扩展运行中;OCR 偶发空结果重放下一帧即可;文字密集图像耗时变长属正常(见第 7 节) |
+| 识别文字质量差 | 优先改善补光与摆放角度;字迹/低质印刷属于 OCR 固有难度,以现场实测评估;版面固定时用 ROI 聚焦关键区域 |
+| OCR 耗时明显变长 | 文字密集画面单帧耗时上升属正常;持续偏长可切换更大模型档位评估精度/耗时取舍,或降低并发点位数 |
+| 设备离线 | 查设备供电与网络;"抓拍设置 → 记录"中失败条目按设备重试策略补传 |
+| 更换绑定设备 | 组件重新绑定即可,Transform 自动改指向;关闭处理开关会删除 Transform |
+
+## 7. 性能与规格
+
+| 指标 | 数值 |
+|---|---|
+| 图像 | 1280 × 720 JPEG |
+| 端侧触发 | 方案固件文档检测模型,NPU 推理;检出阈值可配 |
+| OCR 模型档位 | tiny(内置,~6 MB)/ small(~18 MB)/ medium,`auto` 按主机能力选择 |
+| OCR 单帧耗时 | 实测参考:开发机本地推理约 0.8–1.4 s(常见面单);文字密集画面可达数秒 |
+| 结果配对窗口 | 15 s(`source_ts` 容差) |
+| 数据留存 | 抓拍原图落盘 + 虚拟指标时序库,均在本机 |
+
+OCR 耗时与主机算力、模型档位、画面文字密度相关;投放节奏建议与单帧耗时匹配,连续快放会形成排队延迟。部署时以现场实测为准。
+
+## 8. 技术支持
+
+- **社区支持**:[Discord](https://discord.gg/a8NbPGAJw9) / [GitHub Discussions](https://github.com/camthink-ai/community/discussions)
+- **方案定制与批量部署**:[联系我们](https://www.camthink.ai/company/contact-us/),请注明点位规模与现有业务系统对接方式
+
+## 了解更多
+
+- [方案说明](solution-description)
+- [NeoEyes NE302 产品概述](/docs/neoeyes-ne302-series/ne302-overview)
+- [NeoMind 用例:相机 AI 流水线与 OCR](../../neomind/use-cases/camera-ocr)
+- PP-OCR 扩展开源仓库:[github.com/camthink-ai/NeoMind-Extensions](https://github.com/camthink-ai/NeoMind-Extensions) · 仪表板组件:[github.com/camthink-ai/NeoMind-Dashboard-Components](https://github.com/camthink-ai/NeoMind-Dashboard-Components)
