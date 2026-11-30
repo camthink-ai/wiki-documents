@@ -3,6 +3,8 @@ title: 工程指南
 sidebar_label: "Engineering Guide"
 sidebar_position: 2
 description: "文档自动采集识别方案工程实施:固件与模型 Web 升级、相机上线、NeoMind 部署、设备接入、PP-OCR 扩展、仪表板流水线、四环联调、数据对接与日常运维。"
+keywords: [NE302, NeoMind, PP-OCR, 文档识别, 工程实施, 自动抓拍, DocPresence, 数据推送]
+tags: [NE302, PP-OCR, 文档识别, 工程实施]
 ---
 
 # 工程指南
@@ -36,7 +38,7 @@ description: "文档自动采集识别方案工程实施:固件与模型 Web 升
 |---|---|---|---|---|
 | 1 | **NE302 相机** | 38 × 38 mm 迷你 AI 相机,白光补光 LED | 每点位 1 台 | 端侧单据检测、自动抓拍、闪光提示 |
 | 2 | 方案固件 | NE302 **Docsnap 分支固件**(见 4.1) | 1 套 | 文档检测自动触发 |
-| 3 | 文档检测模型 | DocAligner 模型包(DocPresence v4.9.1.0,[下载](/img/solutions/document-recognition/ne302_Model_v4.9.1.0_pkg.bin)) | 1 套 | 上传到相机(见 4.1 第 3 步) |
+| 3 | 文档检测模型 | DocAligner 模型包(DocPresence v4.9.1.0,[下载](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin)) | 1 套 | 上传到相机(见 4.1 第 3 步) |
 | 4 | 供电附件 | USB Type-C 电源 / USB 电池组 | 每点位 1 套 | 相机供电 |
 | 5 | 网络附件 | Wi-Fi(含 HaLow)/ Cat-1 模组 / 以太网 | 按需 | 图像回传 |
 | 6 | NeoMind 主机 | NG4500 AI Box / 服务器 / 个人电脑,安装 **PP-OCR 扩展**(paddle-ocr-v6 `.nep`)与 **NE Camera Panel** 组件(≥ 2.15.0) | 1 套 | 平台承载、OCR 流水线与可视化 |
@@ -77,9 +79,9 @@ flowchart LR
 
 1. 获取 Docsnap 分支固件包与 DocAligner 模型包(固件获取链接待补充;模型包下载见上方 BOM)
 2. **Web 升级固件**:相机 Web 界面 → **系统设置 → 固件升级**,上传 Docsnap 分支固件 `_pkg.bin` 并确认升级,等待设备自动重启;升级过程保持供电稳定,勿断电、勿刷新页面。固件升级说明见 [NE302 System Maintenance](/docs/neoeyes-ne302-series/user-guide/ne302-system-maintenance)
-3. **Web 上传模型**:**功能调试 → 相机设置** → Current Model → **upload**,选择 DocAligner 模型包(`ne302_Model_v4.9.1.0_pkg.bin`),上传与校验完成后模型自动重载,界面显示串为 `DocAligner Presence-Only 256 (lcnet050 cut)`(即 DocPresence 的内部命名)——固定图片验证方法见 [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
+3. **Web 上传模型**:**功能调试 → 相机设置** → Current Model → `upload`(上传),选择 DocAligner 模型包(`ne302_Model_v4.9.1.0_pkg.bin`),上传与校验完成后模型自动重载,界面显示串为 `DocAligner Presence-Only 256 (lcnet050 cut)`(即 DocPresence 的内部命名)——固定图片验证方法见 [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
 
-![相机 Web 界面:当前模型已加载 DocPresence,实时取景中面单位于投放区](/img/solutions/document-recognition/camera-live-view.png)
+![相机 Web 界面:当前模型已加载 DocPresence,实时取景中面单位于投放区](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/camera-live-view.png)
 
 *功能调试页:当前模型 DocAligner Presence-Only 256(即 DocPresence),实时取景可见面单处于投放区*
 
@@ -105,7 +107,7 @@ flowchart LR
 2. NeoMind 侧添加设备:设备类型选 `ne302_camera`,设备 ID 与相机一致,接入方式 MQTT,上报主题与相机"数据上报主题"一致
 3. 保存后触发一次抓拍,在 NeoMind"设备 → 设备详情"确认:设备上线,`image_data` 出现 `/api/images/<设备ID>/image_data/...` 路径,`metadata.trigger_type` 为 `ai_doc`
 
-![NeoMind 设备列表:NE302-20006C 已接入,类型 ne302_camera,状态 Connected·Standby](/img/solutions/document-recognition/devices-list.png)
+![NeoMind 设备列表:NE302-20006C 已接入,类型 ne302_camera,状态 Connected·Standby](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/devices-list.png)
 
 *设备管理页:NE302-20006C 已接入(mqtt 适配器,1 个 Transform,状态 Connected·Standby)*
 
@@ -114,7 +116,7 @@ flowchart LR
 1. 平台"扩展"页安装 **paddle-ocr-v6**(扩展市场,或按用例页上传 `.nep`),安装与验证见 [NeoMind 用例:相机 AI 流水线](../../neomind/use-cases/camera-ocr)
 2. 确认扩展状态为运行中;模型档位默认 `tiny`(随包内置,纯 CPU 即可运行),文字密集场景可在扩展配置切换 `small`/`medium`(首次切换自动下载)
 
-![NeoMind 扩展页:PaddleOCR-v6 处于 Active 状态](/img/solutions/document-recognition/extensions-paddle-ocr.png)
+![NeoMind 扩展页:PaddleOCR-v6 处于 Active 状态](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/extensions-paddle-ocr.png)
 
 *扩展页:PaddleOCR-v6(PP-OCRv6 本地推理)为 Active,即可在仪表板流水线中选用*
 
@@ -124,7 +126,7 @@ flowchart LR
 2. 编辑组件,**设备绑定**选择 NE302 设备;卡片应显示 NE302 徽标与最新抓拍
 3. 切到 **Advanced**:打开 **Enable AI Processing**,AI Extension 选 **PaddleOCR-v6**,Working Mode 为 **PP-OCRv6**(文字检测);需要只统计固定版面内的文字时,再打开 ROI 并在预览图上圈选区域(可选 Count Only / Inside Only / Outside Only)
 
-![NE Camera Panel 的 Advanced 配置:Enable AI Processing、PaddleOCR-v6、PP-OCRv6 工作模式](/img/solutions/document-recognition/card-advanced-config.png)
+![NE Camera Panel 的 Advanced 配置:Enable AI Processing、PaddleOCR-v6、PP-OCRv6 工作模式](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/card-advanced-config.png)
 
 *组件编辑弹窗 Advanced 页:启用 AI 处理,选择 PaddleOCR-v6 扩展与 PP-OCRv6 文字检测模式;左侧为组件实时预览*
 4. **保存更改**:平台自动创建名为 `ne302-<设备ID>-paddle_ocr_v6-text_detection` 的 Transform(仅作用于该设备);卡片出现 **Pipeline Active**
@@ -136,10 +138,10 @@ flowchart LR
 2. **平台落盘**:每次触发后 NeoMind 设备详情的 `image_data` 路径更新,`trigger_type=ai_doc`
 3. **OCR 流水线**:卡片抓拍图上出现文字框与识别标签,摘要行显示"N detected"、识别文本与耗时;设备指标出现 `virtual.paddle_ocr_v6.texts` 等虚拟指标
 
-![NeoMind 设备详情:virtual.paddle_ocr_v6 系列虚拟指标(texts / detections / inference_time_ms / source_ts)](/img/solutions/document-recognition/device-virtual-metrics.png)
+![NeoMind 设备详情:virtual.paddle_ocr_v6 系列虚拟指标(texts / detections / inference_time_ms / source_ts)](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-virtual-metrics.png)
 
 *设备详情页:PP-OCR 流水线产出的虚拟指标与设备原生指标并列展示(texts、detections、inference_time_ms、source_ts 等,带 Virtual 标记)*
-4. **出口**:如需对接业务系统,先在平台"数据推送"页创建推送任务(见 4.9),放入一份单据并确认业务侧收到识别字段
+4. **出口**:如需对接业务系统,先按 4.9 在"数据浏览器 → 数据推送"页签创建推送目标,放入一份单据并确认业务侧收到识别字段
 
 四项验证全部通过,点位交付验收即完成。
 
@@ -153,11 +155,11 @@ flowchart LR
 
 业务系统对接通过平台的**数据推送**完成,全程界面配置、不写代码:
 
-1. 平台左侧导航进入**数据推送**页,新建推送任务
-2. 选择设备(NE302)与要推送的虚拟指标(如 `virtual.paddle_ocr_v6.texts`),填写业务系统的 Webhook 地址,触发方式选按事件(页面字段以实机为准)
-3. 保存后放入一份单据验证:业务 Webhook 应收到含识别字段的推送
+1. 进入**数据浏览器**页,切到**数据推送**页签,点击**创建目标**
+2. 填写名称,目标类型选 **Webhook** 并填业务系统的 Webhook URL;调度方式选**事件驱动**(新指标产生即推送);数据范围按输入框占位示例填来源模式,如 `device:<设备ID>:`(识别结果以 `virtual.paddle_ocr_v6.*` 虚拟指标随设备数据一并推送)
+3. 保存并**启动**,放入一份单据验证:业务 Webhook 应收到含识别字段的推送
 
-推送状态与重试在数据推送任务列表中查看;字段口径见第 5 节。
+推送状态、重试与**投递日志**在该页签的目标列表中查看;字段口径见第 5 节。
 
 ## 5. 数据对接
 
@@ -210,7 +212,7 @@ PP-OCR 流水线为每张图像产出以下虚拟指标(前缀 `virtual.paddle_o
 
 - **结果配对**:以 `source_ts`(相机时间)对齐图像与文字;不要用服务器接收时间推断抓拍顺序
 - **空结果**:OCR 偶尔漏识个别区域属正常,`texts` 为空时以原图留痕兜底,业务侧保留人工复核通道
-- **告警联动**:需要"出现新单据即通知"时,对设备上报事件配置自动化规则,而不是轮询虚拟指标
+- **告警联动**:需要"出现新单据即通知"时,用 4.9 的数据推送(事件驱动 Webhook)对接业务侧通知,而不是轮询虚拟指标
 
 ## 6. 日常运维
 

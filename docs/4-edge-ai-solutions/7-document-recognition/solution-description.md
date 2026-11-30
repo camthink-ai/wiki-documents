@@ -3,9 +3,11 @@ title: 方案说明
 sidebar_label: "Solution Description"
 sidebar_position: 1
 description: "基于 NeoEyes NE302 与 NeoMind PP-OCR 的文档自动采集识别方案:文件/面单放入视野即被端侧模型识别并自动抓拍,补光灯闪烁提示即拍即走;图像回传 NeoMind 后由 PP-OCR 提取文字,识别结果成为仪表板与业务系统可直接消费的结构化指标,全程本地。"
+keywords: [NE302, NeoMind, PP-OCR, 文档识别, 自动抓拍, 面单识别, OCR, 边缘AI]
+tags: [NE302, PP-OCR, 文档识别, NeoMind]
 ---
 
-![NeoMind 仪表板:NE302 抓拍 DPD 面单,PP-OCR 识别文字与置信度同屏呈现](/img/solutions/document-recognition/dashboard-ocr-demo.png)
+![NeoMind 仪表板:NE302 抓拍 DPD 面单,PP-OCR 识别文字与置信度同屏呈现](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/solution-description/dashboard-ocr-demo.png)
 
 *NeoMind 仪表板:NE302 自动抓拍 DPD 面单,PP-OCR 流水线识别的文字、置信度与抓拍原图同屏呈现*
 
@@ -45,7 +47,7 @@ flowchart LR
 |---|---|---|---|---|
 | 1 | 边缘 AI 相机 | NeoEyes **NE302**(STM32N6,白光补光 LED,双色指示灯) | 每点位 1 台 | 端侧单据检测、自动抓拍、闪光提示 |
 | 2 | 方案固件 | NE302 **Docsnap 分支固件**(固件获取链接待补充) | 1 套 | 端侧识别、自动抓拍与闪光提示 |
-| 3 | 文档检测模型 | DocAligner 模型包(DocPresence v4.9.1.0,[下载 ne302_Model_v4.9.1.0_pkg.bin](/img/solutions/document-recognition/ne302_Model_v4.9.1.0_pkg.bin)) | 1 套 | 经相机"功能调试 → 相机设置"上传 |
+| 3 | 文档检测模型 | DocAligner 模型包(DocPresence v4.9.1.0,[下载 ne302_Model_v4.9.1.0_pkg.bin](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin)) | 1 套 | 经相机"功能调试 → 相机设置"上传 |
 | 4 | 供电与安装附件 | USB Type-C 电源(或 USB 电池组)/ 磁吸与支架 | 按需 | 相机部署配套 |
 | 5 | 网络 | Wi-Fi(含 HaLow)/ Cat-1 / 以太网 | 按需 | 图像回传 |
 | 6 | NeoMind 主机 | **NG4500 AI Box** / 服务器 / 个人电脑,安装 NeoMind 平台与 **PP-OCR 扩展**(paddle-ocr-v6,开源)、**NE Camera Panel** 仪表板组件(≥2.15.0,开源) | 每站点 1 台 | 设备接入、图像落盘、OCR 流水线、虚拟指标、仪表板 |

@@ -3,9 +3,11 @@ title: Solution Description
 sidebar_label: "Solution Description"
 sidebar_position: 1
 description: "Automated document capture and recognition with NeoEyes NE302 and NeoMind PP-OCR: a document or shipping label placed in view is detected by the on-device model, captured automatically, and acknowledged with a brief flash so the operator can move on; the image travels to NeoMind where PP-OCR extracts its text into structured metrics — all locally."
+keywords: [NE302, NeoMind, PP-OCR, document recognition, auto capture, shipping label, OCR, edge AI]
+tags: [NE302, PP-OCR, document recognition, NeoMind]
 ---
 
-![NeoMind dashboard: NE302 auto-captures a DPD shipping label, PP-OCR text and confidence rendered in place](/img/solutions/document-recognition/dashboard-ocr-demo.png)
+![NeoMind dashboard: NE302 auto-captures a DPD shipping label, PP-OCR text and confidence rendered in place](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/solution-description/dashboard-ocr-demo.png)
 
 *NeoMind dashboard: the NE302 auto-captures a DPD shipping label; the PP-OCR pipeline renders recognized text, confidence and the captured frame on one screen*
 
@@ -45,7 +47,7 @@ flowchart LR
 |---|---|---|---|---|
 | 1 | Edge AI camera | NeoEyes **NE302** (STM32N6, white fill-light LED, dual-color indicator) | 1 per point | On-device document detection, auto capture, flash cue |
 | 2 | Solution firmware | NE302 **Docsnap branch firmware** (download link: to be added) | 1 set | On-device detection, auto capture and flash cue |
-| 3 | Document-detection model | DocAligner model package (DocPresence v4.9.1.0, [download ne302_Model_v4.9.1.0_pkg.bin](/img/solutions/document-recognition/ne302_Model_v4.9.1.0_pkg.bin)) | 1 set | Uploaded via the camera's "Function Debug → Camera Settings" |
+| 3 | Document-detection model | DocAligner model package (DocPresence v4.9.1.0, [download ne302_Model_v4.9.1.0_pkg.bin](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin)) | 1 set | Uploaded via the camera's "Function Debug → Camera Settings" |
 | 4 | Power & mounting | USB Type-C adapter (or USB power bank) / magnetic mount & bracket | as needed | Deployment hardware |
 | 5 | Network | Wi-Fi (incl. HaLow) / Cat-1 / Ethernet | as needed | Image upload |
 | 6 | NeoMind host | **NG4500 AI Box** / server / PC running the NeoMind platform plus the **PP-OCR extension** (paddle-ocr-v6, open source) and the **NE Camera Panel** dashboard component (≥ 2.15.0, open source) | 1 per site | Device access, image storage, OCR pipeline, virtual metrics, dashboard |

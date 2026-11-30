@@ -3,6 +3,8 @@ title: Engineering Guide
 sidebar_label: "Engineering Guide"
 sidebar_position: 2
 description: "Engineering implementation of the document capture and recognition solution: web firmware and model upgrade, camera bring-up, NeoMind deployment, device access, the PP-OCR extension, dashboard pipeline, four-step verification, data integration and daily operations."
+keywords: [NE302, NeoMind, PP-OCR, document recognition, engineering guide, auto capture, DocPresence, data push]
+tags: [NE302, PP-OCR, document recognition, engineering guide]
 ---
 
 # Engineering Guide
@@ -36,7 +38,7 @@ Not a fit for this solution: badly crumpled or torn paper, mixed handwriting req
 |---|---|---|---|---|
 | 1 | **NE302 camera** | 38 × 38 mm mini AI camera, white fill-light LED | 1 per point | On-device detection, auto capture, flash cue |
 | 2 | Solution firmware | NE302 **Docsnap branch firmware** (see 4.1) | 1 set | Document-detection auto trigger |
-| 3 | Document-detection model | DocAligner model package (DocPresence v4.9.1.0, [download](/img/solutions/document-recognition/ne302_Model_v4.9.1.0_pkg.bin)) | 1 set | Uploaded to the camera (see step 3 of 4.1) |
+| 3 | Document-detection model | DocAligner model package (DocPresence v4.9.1.0, [download](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin)) | 1 set | Uploaded to the camera (see step 3 of 4.1) |
 | 4 | Power | USB Type-C adapter / USB power bank | 1 per point | Camera power |
 | 5 | Network | Wi-Fi (incl. HaLow) / Cat-1 module / Ethernet | as needed | Image upload |
 | 6 | NeoMind host | NG4500 AI Box / server / PC with the **PP-OCR extension** (paddle-ocr-v6 `.nep`) and the **NE Camera Panel** component (≥ 2.15.0) installed | 1 set | Platform hosting, OCR pipeline and visualization |
@@ -79,7 +81,7 @@ Once upgraded, the on-device document-detection model **DocPresence** (DocAligne
 2. **Upgrade the firmware over the web**: in the camera web UI go to **System Settings → Firmware Upgrade**, upload the Docsnap branch firmware `_pkg.bin` and confirm; wait for the device to reboot automatically. Keep power stable and do not power off or refresh during the upgrade. See [NE302 System Maintenance](/docs/neoeyes-ne302-series/user-guide/ne302-system-maintenance)
 3. **Upload the model over the web**: on **Function Debug → Camera Settings** → Current Model click **upload** and choose the DocAligner package (`ne302_Model_v4.9.1.0_pkg.bin`); after upload and verification the model reloads automatically — the device UI displays it as `DocAligner Presence-Only 256 (lcnet050 cut)` (internal naming for DocPresence). For fixed-image validation see [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
 
-![Camera web UI: DocPresence model loaded, live view showing the shipping label in the drop zone](/img/solutions/document-recognition/camera-live-view.png)
+![Camera web UI: DocPresence model loaded, live view showing the shipping label in the drop zone](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/camera-live-view.png)
 
 *Feature Debugging page: current model DocAligner Presence-Only 256 (i.e. DocPresence), live view with the label inside the drop zone*
 
@@ -105,7 +107,7 @@ Once upgraded, the on-device document-detection model **DocPresence** (DocAligne
 2. Add the device in NeoMind: device type `ne302_camera`, device ID matching the camera, adapter MQTT, upload topic equal to the camera's "data upload topic"
 3. Trigger one capture and check the device detail in NeoMind: the device is online, `image_data` shows an `/api/images/<device>/image_data/...` path, and `metadata.trigger_type` is `ai_doc`
 
-![NeoMind Device Management: NE302-20006C registered, type ne302_camera, status Connected·Standby](/img/solutions/document-recognition/devices-list.png)
+![NeoMind Device Management: NE302-20006C registered, type ne302_camera, status Connected·Standby](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/devices-list.png)
 
 *Device Management: NE302-20006C registered (mqtt adapter, 1 Transform, status Connected·Standby)*
 
@@ -114,7 +116,7 @@ Once upgraded, the on-device document-detection model **DocPresence** (DocAligne
 1. Install **paddle-ocr-v6** on the Extensions page (marketplace, or upload the `.nep` per the use-case page); installation and verification: [NeoMind Use Case: Camera AI Pipeline](../../neomind/use-cases/camera-ocr)
 2. Confirm the extension is running; the model tier defaults to `tiny` (bundled, CPU-only friendly); switch to `small`/`medium` in the extension config for text-dense scenes (downloaded automatically on first switch)
 
-![NeoMind Extensions page: PaddleOCR-v6 in Active state](/img/solutions/document-recognition/extensions-paddle-ocr.png)
+![NeoMind Extensions page: PaddleOCR-v6 in Active state](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/extensions-paddle-ocr.png)
 
 *Extensions page: PaddleOCR-v6 (PP-OCRv6 local inference) is Active and ready for the dashboard pipeline*
 
@@ -124,7 +126,7 @@ Once upgraded, the on-device document-detection model **DocPresence** (DocAligne
 2. Edit the component and pick the NE302 device under **Device Binding**; the card should show the NE302 chip and the latest capture
 3. Switch to **Advanced**: enable **Enable AI Processing**, set AI Extension to **PaddleOCR-v6**, Working Mode **PP-OCRv6** (text detection); to restrict recognition to a fixed area, enable ROI and draw it on the preview (Count Only / Inside Only / Outside Only)
 
-![NE Camera Panel Advanced settings: Enable AI Processing, PaddleOCR-v6, PP-OCRv6 working mode](/img/solutions/document-recognition/card-advanced-config.png)
+![NE Camera Panel Advanced settings: Enable AI Processing, PaddleOCR-v6, PP-OCRv6 working mode](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/card-advanced-config.png)
 
 *Component edit dialog, Advanced tab: AI processing enabled with the PaddleOCR-v6 extension in PP-OCRv6 text-detection mode; the component's live preview is on the left*
 4. **Save**: the platform creates a Transform named `ne302-<device-id>-paddle_ocr_v6-text_detection` scoped to this device; the card shows **Pipeline Active**
@@ -136,10 +138,10 @@ Once upgraded, the on-device document-detection model **DocPresence** (DocAligne
 2. **Platform storage**: after each trigger the device's `image_data` path updates with `trigger_type=ai_doc`
 3. **OCR pipeline**: text boxes and labels appear on the card image, with an "N detected" summary, recognized texts and timing; `virtual.paddle_ocr_v6.texts` metrics appear on the device
 
-![NeoMind device detail: the virtual.paddle_ocr_v6 metric family (texts / detections / inference_time_ms / source_ts)](/img/solutions/document-recognition/device-virtual-metrics.png)
+![NeoMind device detail: the virtual.paddle_ocr_v6 metric family (texts / detections / inference_time_ms / source_ts)](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-virtual-metrics.png)
 
 *Device detail page: the PP-OCR pipeline's virtual metrics shown alongside the device's native metrics (texts, detections, inference_time_ms, source_ts, all badged Virtual)*
-4. **Exit**: if business integration is required, create a push task on the platform's Data Push page first (see 4.9), place a document, and confirm the recognition fields arrive on the business side
+4. **Exit**: if business integration is required, create a push target under Data Explorer → Data Push first (see 4.9), place a document, and confirm the recognition fields arrive on the business side
 
 All four checks passing completes site acceptance.
 
@@ -153,11 +155,11 @@ All four checks passing completes site acceptance.
 
 Business integration is completed through the platform's **Data Push** — configured entirely in the UI, no code:
 
-1. Open the **Data Push** page in the platform navigation and create a push task
-2. Select the device (NE302) and the virtual metrics to push (e.g. `virtual.paddle_ocr_v6.texts`), enter the business system's webhook URL, and trigger on events (page fields as shown on the device)
-3. Save, then place a document to verify: the business webhook should receive a push containing the recognition fields
+1. Open the **Data Explorer** page, switch to the **Data Push** tab, and click **Create Target**
+2. Enter a name, set Target Type to **Webhook** with the business system's webhook URL; set the schedule to **Event-driven** (pushes as new metrics arrive); fill the data scope with a source pattern per the input placeholder, e.g. `device:<device-id>:` (recognition results ride along as the `virtual.paddle_ocr_v6.*` virtual metrics)
+3. Save and **start** the target, then place a document to verify: the business webhook should receive a push containing the recognition fields
 
-Push status and retries are visible in the Data Push task list; field semantics are covered in section 5.
+Push status, retries and the **delivery log** are shown in the target list on the same tab; field semantics are covered in section 5.
 
 ## 5. Data Integration
 
@@ -210,7 +212,7 @@ Latest values shown on the device detail page (excerpt):
 
 - **Pairing**: align images and text via `source_ts` (camera time); do not infer capture order from server receive time
 - **Empty results**: OCR occasionally misses regions — when `texts` is empty, fall back to the stored frame and keep a manual-review channel
-- **Alerting**: to notify on each new document, configure automation rules on the device upload event instead of polling virtual metrics
+- **Alerting**: to notify on each new document, use the event-driven Data Push webhook (see 4.9) on the business side instead of polling virtual metrics
 
 ## 6. Daily Operations
 
