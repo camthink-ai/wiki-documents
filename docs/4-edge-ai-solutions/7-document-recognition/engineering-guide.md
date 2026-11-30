@@ -129,6 +129,7 @@ flowchart LR
 ![NE Camera Panel 的 Advanced 配置:Enable AI Processing、PaddleOCR-v6、PP-OCRv6 工作模式](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/card-advanced-config.png)
 
 *组件编辑弹窗 Advanced 页:启用 AI 处理,选择 PaddleOCR-v6 扩展与 PP-OCRv6 文字检测模式;左侧为组件实时预览*
+
 4. **保存更改**:平台自动创建名为 `ne302-<设备ID>-paddle_ocr_v6-text_detection` 的 Transform(仅作用于该设备);卡片出现 **Pipeline Active**
 5. 之后每张新抓拍都会自动送入 PP-OCR;关闭处理开关即自动删除 Transform,改绑设备会自动改指向,均无需手动清理
 
@@ -136,11 +137,16 @@ flowchart LR
 
 1. **端侧触发**:连续放入/移走单据数次,"抓拍设置 → 记录"逐条对应,每次伴随补光灯闪烁;移走单据后设备自动重武装,无需任何复位操作
 2. **平台落盘**:每次触发后 NeoMind 设备详情的 `image_data` 路径更新,`trigger_type=ai_doc`
-3. **OCR 流水线**:卡片抓拍图上出现文字框与识别标签,摘要行显示"N detected"、识别文本与耗时;设备指标出现 `virtual.paddle_ocr_v6.texts` 等虚拟指标
+3. **OCR 流水线**:卡片抓拍图上出现文字框与识别标签,摘要行显示"N detected"、识别文本与耗时;设备指标出现 `virtual.paddle_ocr_v6.texts` 等虚拟指标。要查看这一帧识别出的具体文字:设备详情页 **Real-time Metrics**(实时指标)区,点击 `virtual.paddle_ocr_v6.texts` 指标卡,在弹出的历史记录中点击某条记录的 **Click to view full data**(查看完整数据),该帧识别的全部文字即逐条展开
 
 ![NeoMind 设备详情:virtual.paddle_ocr_v6 系列虚拟指标(texts / detections / inference_time_ms / source_ts)](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-virtual-metrics.png)
 
 *设备详情页:PP-OCR 流水线产出的虚拟指标与设备原生指标并列展示(texts、detections、inference_time_ms、source_ts 等,带 Virtual 标记)*
+
+![NeoMind 设备详情:点开 virtual.paddle_ocr_v6.texts 的历史记录,展开查看该帧识别的全部文字](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-metric-texts-detail.png)
+
+*指标历史弹窗:点击 **Click to view full data** 后,该帧识别出的全部文字以 JSON 数组逐条展开(图中为一次真实抓拍的识别结果)*
+
 4. **出口**:如需对接业务系统,先按 4.9 在"数据浏览器 → 数据推送"页签创建推送目标,放入一份单据并确认业务侧收到识别字段
 
 四项验证全部通过,点位交付验收即完成。

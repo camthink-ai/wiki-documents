@@ -129,6 +129,7 @@ Once upgraded, the on-device document-detection model **DocPresence** (DocAligne
 ![NE Camera Panel Advanced settings: Enable AI Processing, PaddleOCR-v6, PP-OCRv6 working mode](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/card-advanced-config.png)
 
 *Component edit dialog, Advanced tab: AI processing enabled with the PaddleOCR-v6 extension in PP-OCRv6 text-detection mode; the component's live preview is on the left*
+
 4. **Save**: the platform creates a Transform named `ne302-<device-id>-paddle_ocr_v6-text_detection` scoped to this device; the card shows **Pipeline Active**
 5. Every new capture is now processed automatically; turning processing off deletes the Transform, re-binding the card re-points it — no manual cleanup
 
@@ -136,11 +137,16 @@ Once upgraded, the on-device document-detection model **DocPresence** (DocAligne
 
 1. **Trigger**: place and remove documents several times; Records entries must match one-to-one, each with a flash; the camera re-arms itself once the document is removed — no reset needed
 2. **Platform storage**: after each trigger the device's `image_data` path updates with `trigger_type=ai_doc`
-3. **OCR pipeline**: text boxes and labels appear on the card image, with an "N detected" summary, recognized texts and timing; `virtual.paddle_ocr_v6.texts` metrics appear on the device
+3. **OCR pipeline**: text boxes and labels appear on the card image, with an "N detected" summary, recognized texts and timing; `virtual.paddle_ocr_v6.texts` metrics appear on the device. To read the exact text recognized in a frame: on the device detail page, click the `virtual.paddle_ocr_v6.texts` metric under **Real-time Metrics**, then click **Click to view full data** on a record in the history dialog — every text recognized in that frame expands as a list
 
 ![NeoMind device detail: the virtual.paddle_ocr_v6 metric family (texts / detections / inference_time_ms / source_ts)](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-virtual-metrics.png)
 
 *Device detail page: the PP-OCR pipeline's virtual metrics shown alongside the device's native metrics (texts, detections, inference_time_ms, source_ts, all badged Virtual)*
+
+![NeoMind device detail: open the virtual.paddle_ocr_v6.texts history and expand a record to read every text recognized in that frame](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-metric-texts-detail.png)
+
+*Metric history dialog: after clicking **Click to view full data**, all texts recognized in that frame expand as a JSON array (shown: one real capture)*
+
 4. **Exit**: if business integration is required, create a push target under Data Explorer → Data Push first (see 4.9), place a document, and confirm the recognition fields arrive on the business side
 
 All four checks passing completes site acceptance.
