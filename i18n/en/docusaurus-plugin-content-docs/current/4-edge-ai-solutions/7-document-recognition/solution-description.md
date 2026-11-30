@@ -5,7 +5,9 @@ sidebar_position: 1
 description: "Automated document capture and recognition with NeoEyes NE302 and NeoMind PP-OCR: a document or shipping label placed in view is detected by the on-device model, captured automatically, and acknowledged with a brief flash so the operator can move on; the image travels to NeoMind where PP-OCR extracts its text into structured metrics — all locally."
 ---
 
-<!-- TODO(capture on site): hero demo — place a shipping label in the NE302's view: on-device detection → auto capture → fill-light flash → the NeoMind dashboard shows the frame and recognized text (screen recording covering before / captured / text-on-dashboard states) -->
+![NeoMind dashboard: NE302 auto-captures a DPD shipping label, PP-OCR text and confidence rendered in place](/img/solutions/document-recognition/dashboard-ocr-demo.png)
+
+*NeoMind dashboard: the NE302 auto-captures a DPD shipping label; the PP-OCR pipeline renders recognized text, confidence and the captured frame on one screen*
 
 ## Background
 

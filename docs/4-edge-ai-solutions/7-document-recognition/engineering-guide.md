@@ -28,7 +28,7 @@ description: "文档自动采集识别方案工程实施:方案固件烧录、�
 - **供电与联网**:USB Type-C 持续供电(或 USB 电池组临时部署);Wi-Fi(含 HaLow)/ Cat-1 / 以太网按点位条件选择
 - **安装验证**:固定支架前,先在相机 Web 预览确认取景,再实测一轮"放入 → 抓拍 → 闪光"确认检出与提示正常;文档检测模型对摆位较为敏感,安装后应以现场标定验证检出稳定(检出置信度阈值 0.30),必要时微调角度与距离
 
-<!-- TODO(现场拍摄): 安装位置示意图——NE302 俯拍投放区,含放置好的面单 -->
+<!-- 安装位置物理照片可后续补拍;取景基线见 4.1 的实时取景截图 -->
 
 ## 2. 方案组成(BOM)
 
@@ -80,6 +80,10 @@ flowchart LR
 2. 按 NE302 烧录流程刷入固件,流程见 [NE302 构建与烧录](/docs/neoeyes-ne302-series/software-guide/ne302-build-and-flash);采用 SWD 双槽烧录时,烧录成功不代表启动成功——重启后应确认系统服务正常加载
 3. 刷完后在**功能调试 → 相机设置**确认**当前模型**已加载 DocPresence 文档检测模型(设备界面显示串为 `DocAligner Presence-Only 256 (lcnet050 cut)`,为同一模型的内部命名)——模型上传与固定图片验证方法见 [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
 
+![相机 Web 界面:当前模型已加载 DocPresence,实时取景中面单位于投放区](/img/solutions/document-recognition/camera-live-view.png)
+
+*功能调试页:当前模型 DocAligner Presence-Only 256(即 DocPresence),实时取景可见面单处于投放区*
+
 > 版本说明:设备 Web UI 显示的 Software Version 是固件自报串,可能与交付包版本号不一致(验证设备显示 4.3.1.331,交付固件为 App 4.3.1.355)——版本以固件包为准。`ai_doc` 自动抓拍由固件与文档检测模型在运行时完成,不占用唤醒源配置项(唤醒源仍为 IO-PIR / 远程控制 / 定时抓拍)。方案固件已通过 350 版本六天浸泡与 355 版本四项真机验收(F1–F4 全部通过)。
 
 ### 4.2 相机上线与抓拍自检
@@ -88,6 +92,10 @@ flowchart LR
 2. 浏览器访问相机 Web 界面并登录
 3. 在**硬件管理**中调整取景与补光;低照度点位先执行一次真实触发,在"记录"页确认补光效果(仅看预览不足以判断)
 4. **理解闪光提示**:闪灯(补光灯柔闪一次)的含义是**照片已发布成功、进入上传链路**,而非仅"拍完"——断网时照片本地保留、不闪灯,网络恢复后自动补传(补传成功不补闪)。常补光与闪光提示互斥:"硬件管理 → Lighting Management"的 **Use as fill light while working** 打开后补光灯按 Flash Light 配置(Always Off / Always On / Custom)常亮,抓拍不再闪灯;休眠唤醒抓拍的闪灯不受影响。部署为提示用途时保持该开关**关闭**
+
+![补光管理页:Flash Light 配置与常补光开关,保持开关关闭以保留闪光提示](/img/solutions/document-recognition/lighting-management.png)
+
+*Hardware Management → Lighting Management:Flash Light 三档配置;Use as fill light while working 保持关闭,抓拍闪灯提示即保持可用*
 5. 把一张测试单据放入视野,打开**抓拍设置 → 记录**:应出现对应时间的记录,触发类型为 `ai_doc`,同时补光灯闪烁一次
 6. 记录状态为"已发送"前,先完成 4.4 的上报配置;本地验证可暂时选"仅存储"
 

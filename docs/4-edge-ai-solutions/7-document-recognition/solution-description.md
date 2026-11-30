@@ -5,7 +5,9 @@ sidebar_position: 1
 description: "基于 NeoEyes NE302 与 NeoMind PP-OCR 的文档自动采集识别方案:文件/面单放入视野即被端侧模型识别并自动抓拍,补光灯闪烁提示即拍即走;图像回传 NeoMind 后由 PP-OCR 提取文字,识别结果成为仪表板与业务系统可直接消费的结构化指标,全程本地。"
 ---
 
-<!-- TODO(现场录制): 顶部演示素材——把一张面单放入 NE302 视野:端侧识别 → 自动抓拍 → 补光灯闪烁 → NeoMind 仪表板同步出现抓拍图与识别文字(录屏,含"放入前/抓拍后/文字上板"三个状态) -->
+![NeoMind 仪表板:NE302 抓拍 DPD 面单,PP-OCR 识别文字与置信度同屏呈现](/img/solutions/document-recognition/dashboard-ocr-demo.png)
+
+*NeoMind 仪表板:NE302 自动抓拍 DPD 面单,PP-OCR 流水线识别的文字、置信度与抓拍原图同屏呈现*
 
 ## 方案背景
 

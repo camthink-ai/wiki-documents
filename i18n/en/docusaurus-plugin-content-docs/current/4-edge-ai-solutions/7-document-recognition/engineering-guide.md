@@ -28,7 +28,7 @@ Not a fit for this solution: badly crumpled or torn paper, mixed handwriting req
 - **Power & network**: continuous USB Type-C power (or a USB power bank for temporary setups); Wi-Fi (incl. HaLow) / Cat-1 / Ethernet per site conditions
 - **Verification**: before fixing the bracket, check framing in the camera web preview, then run one full "place → capture → flash" round; the document-detection model is placement-sensitive — validate detection stability on site after mounting (confidence threshold 0.30) and fine-tune angle and distance as needed
 
-<!-- TODO(capture on site): placement photo — NE302 overlooking the drop zone with a shipping label in place -->
+<!-- a physical placement photo can be added later; the framing baseline is the live-view screenshot in 4.1 -->
 
 ## 2. Components (BOM)
 
@@ -80,6 +80,10 @@ The solution firmware is the **Docsnap** feature firmware (current delivery vers
 2. Flash it following the NE302 process in [NE302 Build & Flash](/docs/neoeyes-ne302-series/software-guide/ne302-build-and-flash); with SWD dual-slot flashing, a successful flash does not guarantee a successful boot — after restart, confirm the system services come up
 3. Afterwards, on **Function Debug → Camera Settings**, confirm the **current model** is the DocPresence document-detection model (the device UI displays it as `DocAligner Presence-Only 256 (lcnet050 cut)` — internal naming for the same model) — for model upload and fixed-image validation see [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
 
+![Camera web UI: DocPresence model loaded, live view showing the shipping label in the drop zone](/img/solutions/document-recognition/camera-live-view.png)
+
+*Feature Debugging page: current model DocAligner Presence-Only 256 (i.e. DocPresence), live view with the label inside the drop zone*
+
 > Version note: the Software Version string shown in the device web UI is the firmware's self-report and may differ from the delivery package version (the validated device shows 4.3.1.331 while the delivered firmware is App 4.3.1.355) — the package is authoritative. The `ai_doc` auto capture is performed at runtime by the firmware plus the document-detection model and does not occupy a wake-source slot (wake sources remain IO-PIR / Remote Control / Scheduled Capture). The firmware passed six-day soak testing at build 350 and four on-device acceptance checks (F1–F4 all passing) at build 355.
 
 ### 4.2 Camera bring-up and capture self-check
@@ -88,6 +92,10 @@ The solution firmware is the **Docsnap** feature firmware (current delivery vers
 2. Open the camera web UI and log in
 3. Adjust framing and fill light under **Hardware Management**; for dim points trigger once for real and check the result on the Records page (preview alone is not enough to judge fill light)
 4. **Understand the flash cue**: the soft flash means the photo **published successfully** and entered the upload pipeline — not merely "captured". While offline the photo is kept locally (no flash) and retransmitted automatically on recovery (no flash on retransmission). Constant fill and the cue are mutually exclusive: enabling **Use as fill light while working** on "Hardware Management → Lighting Management" runs the light per the Flash Light setting and **captures stop flashing**; Flash Light itself offers Always Off / Always On / Custom, and sleep-wakeup captures flash regardless. Keep the toggle **off** when the cue is wanted
+
+![Lighting Management page: Flash Light setting and the use-as-fill-light toggle — keep it off to preserve the capture flash cue](/img/solutions/document-recognition/lighting-management.png)
+
+*Hardware Management → Lighting Management: the three Flash Light options; leaving Use as fill light while working off keeps the capture flash cue working*
 5. Place a test document in view, open **Capture Settings → Records**: a record at the matching time with trigger type `ai_doc` should appear, and the fill light flashes once
 6. Records stay "pending" until 4.4 configures upload; for pure local validation you may pick "store only" for now
 
