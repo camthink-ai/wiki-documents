@@ -76,7 +76,9 @@ Order: **flash solution firmware → camera bring-up → deploy NeoMind → regi
 
 1. Obtain the solution firmware branch and its release notes (repository and version mapping below)
 2. Flash it following the NE302 process in [NE302 Build & Flash](/docs/neoeyes-ne302-series/software-guide/ne302-build-and-flash)
-3. Afterwards, on **Function Debug → Camera Settings**, confirm the **current model** (the document-detection model) is loaded; for model upload and validation see [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
+3. Afterwards, on **Function Debug → Camera Settings**, confirm the **current model** is the document-detection model, e.g. `DocAligner Presence-Only 256` — for model upload and fixed-image validation see [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
+
+> Reference version: the device validated for this solution runs Software Version **4.3.1.331** (Hardware V1.2) with `DocAligner Presence-Only 256 (lcnet050 cut)` loaded under Function Debug → Camera Settings; its Wakeup Source Configuration still lists only IO-PIR / Remote Control / Scheduled Capture — the `ai_doc` auto capture is performed at runtime by the firmware plus the document-detection model and does not occupy a wake-source slot.
 
 <!-- TODO(to be added): repository/branch/version of the solution firmware and flashing notes — to be supplied by the project team -->
 
@@ -85,8 +87,9 @@ Order: **flash solution firmware → camera bring-up → deploy NeoMind → regi
 1. Assemble, power and connect the NE302 following [NE302 Quick Start](/docs/neoeyes-ne302-series/ne302-quick-start)
 2. Open the camera web UI and log in
 3. Adjust framing and fill light under **Hardware Management**; for dim points trigger once for real and check the result on the Records page (preview alone is not enough to judge fill light)
-4. Place a test document in view, open **Capture Settings → Records**: a record at the matching time with trigger type `ai_doc` should appear, and the fill light flashes once
-5. Records stay "pending" until 4.4 configures upload; for pure local validation you may pick "store only" for now
+4. **Keep the flash cue working**: on "Hardware Management → Lighting Management" leave **Use as fill light while working** **off** (default) — each capture then flashes the fill light once as the "captured" cue; once enabled, the light runs continuously per the Flash Light setting and **captures no longer flash**; Flash Light itself offers Always Off / Always On / Custom, and sleep-wakeup captures flash regardless of these settings
+5. Place a test document in view, open **Capture Settings → Records**: a record at the matching time with trigger type `ai_doc` should appear, and the fill light flashes once
+6. Records stay "pending" until 4.4 configures upload; for pure local validation you may pick "store only" for now
 
 ### 4.3 Deploy NeoMind
 
@@ -191,7 +194,7 @@ Latest values from the device detail API (excerpt):
 | Symptom / task | Handling |
 |---|---|
 | Placing a document does not trigger | Confirm the solution firmware is flashed (4.1); on Camera Settings confirm the model is loaded and the confidence threshold reasonable; check the document's share of the frame |
-| Flash missing / too frequent | The flash cue follows the fill-light configuration, see [NE302 Capture & Storage](/docs/neoeyes-ne302-series/user-guide/ne302-capture-storage); threshold and trigger frequency are adjusted in the solution firmware settings |
+| Flash missing / too frequent | The cue is the fill light: each capture flashes it once by default; enabling Use as fill light while working (constant fill) stops the capture flash — dark-desk fill and the flash cue are mutually exclusive; sleep-wakeup captures always flash. Trigger frequency and detection threshold are adjusted in the solution firmware / model settings |
 | Image on card but no text | Confirm Enable AI Processing is on and the extension is running; occasional empty results clear on the next frame; text-dense images take longer (see section 7) |
 | Poor text quality | Improve lighting and placement first; handwriting and low-quality print are inherent OCR difficulty — evaluate on site; with a fixed layout, use ROI to focus key areas |
 | OCR latency grew | Dense frames take longer by nature; if persistently slow, evaluate a larger model tier for the accuracy/latency trade-off, or reduce concurrent points |

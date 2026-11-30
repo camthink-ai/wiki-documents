@@ -76,7 +76,9 @@ flowchart LR
 
 1. 获取方案固件分支与版本说明(仓库地址与版本对应关系见下)
 2. 按 NE302 烧录流程刷入固件,流程见 [NE302 构建与烧录](/docs/neoeyes-ne302-series/software-guide/ne302-build-and-flash)
-3. 刷完后在"功能调试 → 相机设置"确认**当前模型**已加载(文档检测模型);模型上传与验证方法见 [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
+3. 刷完后在**功能调试 → 相机设置**确认**当前模型**为文档检测模型,如 `DocAligner Presence-Only 256`——模型上传与固定图片验证方法见 [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
+
+> 参考版本:本方案验证设备为 Software Version **4.3.1.331**(Hardware V1.2),其"功能调试 → 相机设置"中已加载 `DocAligner Presence-Only 256 (lcnet050 cut)`;唤醒源配置仍为 IO-PIR / 远程控制 / 定时抓拍三类,`ai_doc` 自动抓拍由固件与文档检测模型在运行时完成,不占用唤醒源配置项。
 
 <!-- TODO(待补充): 方案固件分支的仓库地址、分支名、版本号与烧录注意事项——内容由项目组补充 -->
 
@@ -85,8 +87,9 @@ flowchart LR
 1. 完成 NE302 组装、供电与联网,流程见 [NE302 快速入门](/docs/neoeyes-ne302-series/ne302-quick-start)
 2. 浏览器访问相机 Web 界面并登录
 3. 在**硬件管理**中调整取景与补光;低照度点位先执行一次真实触发,在"记录"页确认补光效果(仅看预览不足以判断)
-4. 把一张测试单据放入视野,打开**抓拍设置 → 记录**:应出现对应时间的记录,触发类型为 `ai_doc`,同时补光灯闪烁一次
-5. 记录状态为"已发送"前,先完成 4.4 的上报配置;本地验证可暂时选"仅存储"
+4. **保持闪光提示可用**:"硬件管理 → Lighting Management"中的 **Use as fill light while working** 开关保持**关闭**(默认),此时每次抓拍补光灯闪烁一次作为"拍好了"的提示;该开关打开后补光灯常亮按 Flash Light 配置工作,**抓拍不再闪灯提示**;Flash Light 本身有 Always Off / Always On / Custom 三档,休眠唤醒抓拍的闪灯不受这些配置影响
+5. 把一张测试单据放入视野,打开**抓拍设置 → 记录**:应出现对应时间的记录,触发类型为 `ai_doc`,同时补光灯闪烁一次
+6. 记录状态为"已发送"前,先完成 4.4 的上报配置;本地验证可暂时选"仅存储"
 
 ### 4.3 部署 NeoMind
 
@@ -191,7 +194,7 @@ PP-OCR 流水线为每张图像产出以下虚拟指标(前缀 `virtual.paddle_o
 | 现象 / 任务 | 处置 |
 |---|---|
 | 放入文件不触发 | 确认刷的是方案固件(4.1);"功能调试 → 相机设置"确认模型已加载、置信度阈值合理;检查取景中单据占比是否过小 |
-| 闪光不亮 / 过于频繁 | 闪光提示与补光配置相关,见 [NE302 抓拍与存储](/docs/neoeyes-ne302-series/user-guide/ne302-capture-storage) 的补光管理;阈值与触发频率在方案固件配置中调整 |
+| 闪光不亮 / 过于频繁 | 闪光提示由补光灯承担:每次抓拍默认闪一次;若在 Lighting Management 打开了 Use as fill light while working(常亮补光),抓拍不再闪灯——暗光常补与闪光提示二选一;休眠唤醒抓拍始终闪灯。触发频率与检出阈值在方案固件/模型配置中调整 |
 | 卡片有图无文字 | 确认 Advanced 页 Enable AI Processing 已开启、扩展运行中;OCR 偶发空结果重放下一帧即可;文字密集图像耗时变长属正常(见第 7 节) |
 | 识别文字质量差 | 优先改善补光与摆放角度;字迹/低质印刷属于 OCR 固有难度,以现场实测评估;版面固定时用 ROI 聚焦关键区域 |
 | OCR 耗时明显变长 | 文字密集画面单帧耗时上升属正常;持续偏长可切换更大模型档位评估精度/耗时取舍,或降低并发点位数 |
