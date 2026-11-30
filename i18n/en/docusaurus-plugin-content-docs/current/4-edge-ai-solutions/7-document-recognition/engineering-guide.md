@@ -139,15 +139,19 @@ Once upgraded, the on-device document-detection model **DocPresence** (DocAligne
 2. **Platform storage**: after each trigger the device's `image_data` path updates with `trigger_type=ai_doc`
 3. **OCR pipeline**: text boxes and labels appear on the card image, with an "N detected" summary, recognized texts and timing; `virtual.paddle_ocr_v6.texts` metrics appear on the device. To read the exact text recognized in a frame: on the device detail page, click the `virtual.paddle_ocr_v6.texts` metric under **Real-time Metrics**, then click **Click to view full data** on a record in the history dialog — every text recognized in that frame expands as a list
 
+![NeoMind device detail: the virtual.paddle_ocr_v6 metric family (texts / detections / inference_time_ms / source_ts)](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-virtual-metrics.png)
+
+*Device detail page: the PP-OCR pipeline's virtual metrics shown alongside the device's native metrics (texts, detections, inference_time_ms, source_ts, all badged Virtual)*
+
 <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', alignItems: 'flex-start' }}>
 
-  <img src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-virtual-metrics.png" alt="NeoMind device detail: the virtual.paddle_ocr_v6 metric family (texts / detections / inference_time_ms / source_ts)" style={{ width: '50%', height: 'auto' }} />
+  <img src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-metric-texts-list.png" alt="History dialog listing the records of virtual.paddle_ocr_v6.texts" style={{ width: '50%', height: 'auto' }} />
 
-  <img src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-metric-texts-detail.png" alt="NeoMind device detail: open the virtual.paddle_ocr_v6.texts history and expand a record to read every text recognized in that frame" style={{ width: '50%', height: 'auto' }} />
+  <img src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-metric-texts-expanded.png" alt="After clicking Click to view full data, every text recognized in that frame expands as a list" style={{ width: '50%', height: 'auto' }} />
 
 </div>
 
-*Left: device detail page with the PP-OCR pipeline's virtual metrics alongside the device's native metrics (texts, detections, inference_time_ms, source_ts, all badged Virtual); right: clicking the `virtual.paddle_ocr_v6.texts` metric opens the history dialog — after **Click to view full data**, every text recognized in that frame expands as a JSON array (shown: one real capture)*
+*Left: clicking the `virtual.paddle_ocr_v6.texts` metric opens the metric's history dialog; right: clicking **Click to view full data** on a record expands the exact list of texts the OCR recognized in that frame (shown: one real capture; the code box scrolls for the rest)*
 
 4. **Exit**: if business integration is required, create a push target under Data Explorer → Data Push first (see 4.9), place a document, and confirm the recognition fields arrive on the business side
 

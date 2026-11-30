@@ -139,15 +139,19 @@ flowchart LR
 2. **平台落盘**:每次触发后 NeoMind 设备详情的 `image_data` 路径更新,`trigger_type=ai_doc`
 3. **OCR 流水线**:卡片抓拍图上出现文字框与识别标签,摘要行显示"N detected"、识别文本与耗时;设备指标出现 `virtual.paddle_ocr_v6.texts` 等虚拟指标。要查看这一帧识别出的具体文字:设备详情页 **Real-time Metrics**(实时指标)区,点击 `virtual.paddle_ocr_v6.texts` 指标卡,在弹出的历史记录中点击某条记录的 **Click to view full data**(查看完整数据),该帧识别的全部文字即逐条展开
 
+![NeoMind 设备详情:virtual.paddle_ocr_v6 系列虚拟指标(texts / detections / inference_time_ms / source_ts)](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-virtual-metrics.png)
+
+*设备详情页:PP-OCR 流水线产出的虚拟指标与设备原生指标并列展示(texts、detections、inference_time_ms、source_ts 等,带 Virtual 标记)*
+
 <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', alignItems: 'flex-start' }}>
 
-  <img src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-virtual-metrics.png" alt="NeoMind 设备详情:virtual.paddle_ocr_v6 系列虚拟指标(texts / detections / inference_time_ms / source_ts)" style={{ width: '50%', height: 'auto' }} />
+  <img src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-metric-texts-list.png" alt="点击 virtual.paddle_ocr_v6.texts 弹出的历史记录列表" style={{ width: '50%', height: 'auto' }} />
 
-  <img src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-metric-texts-detail.png" alt="NeoMind 设备详情:点开 virtual.paddle_ocr_v6.texts 的历史记录,展开查看该帧识别的全部文字" style={{ width: '50%', height: 'auto' }} />
+  <img src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/device-metric-texts-expanded.png" alt="点击 Click to view full data 后,该帧识别的全部文字逐条展开" style={{ width: '50%', height: 'auto' }} />
 
 </div>
 
-*左:设备详情页,PP-OCR 流水线产出的虚拟指标与设备原生指标并列展示(texts、detections、inference_time_ms、source_ts 等,带 Virtual 标记);右:点击 `virtual.paddle_ocr_v6.texts` 指标卡弹出历史记录,点击 **Click to view full data** 后该帧识别的全部文字以 JSON 数组逐条展开(图中为一次真实抓拍的识别结果)*
+*左:点击 `virtual.paddle_ocr_v6.texts` 指标卡,弹出该指标的历史记录列表;右:继续点击某条记录的 **Click to view full data**,该帧 OCR 识别出的具体文字列表逐条展开(图中为一次真实抓拍的识别结果,文字框内可滚动查看全部)*
 
 4. **出口**:如需对接业务系统,先按 4.9 在"数据浏览器 → 数据推送"页签创建推送目标,放入一份单据并确认业务侧收到识别字段
 
