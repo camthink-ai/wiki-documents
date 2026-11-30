@@ -29,15 +29,16 @@ tags: [EK410, 用户指南, 内容显示]
 
 | 控件 | 作用 | 建议 |
 | :--- | :--- | :--- |
+| **横 / 竖**（Land / Port） | 切换画布取向；三个模式与 Overview 共用 | 默认横屏；偏好存浏览器本地 |
 | **Original**（原色） | 看源图 / 设计色，**不代表**墨水最终效果 | 只用来对比 |
 | **E-ink 6**（墨水六色） | 浏览器侧 Floyd–Steinberg + Spectra 6 量化预览 | **推屏前务必看这个** |
 | **Layout guides**（布局辅助） | 安全区、中线、分辨率角标 | 构图时打开 |
-| **Push to screen**（刷到屏幕） | 把**当前模式**的预览刷上墨水屏 | 全刷中勿断电、勿连点 |
+| **Push to screen**（刷到屏幕） | 把**当前模式**的预览刷上墨水屏；推送中按钮会显示「刷屏中…」并暂时不可再点 | 全刷中勿断电；等本次完成再推 |
 
-面板可显色只有：**黑 / 白 / 黄 / 红 / 蓝 / 绿**。逻辑画布固定 **1600×1200**（与预览角标一致）。照片、渐变、细字请以 **E-ink 6** 为准，避免「网页好看、上屏糊成一团」。
+面板可显色只有：**黑 / 白 / 黄 / 红 / 蓝 / 绿**。网页画布默认 **1600×1200** 横屏；切到竖屏为 **1200×1600**（与预览角标一致）。固件坐标、MQTT `render_canvas`、设备拉 URL 仍按横屏逻辑。竖屏推屏走 `uploadFrame`。照片、渐变、细字请以 **E-ink 6** 为准，避免「网页好看、上屏糊成一团」。
 
 :::warning 全刷期间
-接口会返回忙（busy）；连续猛点 **Push to screen** 容易失败。失败可到 **System → Event log** 查看，或接串口看日志。
+设备会立刻回 `panel busy` / render busy；全刷约 20–40 秒期间 MQTT 也会暂停。连续猛点无效。失败可到 **System → Event log** 查看。
 :::
 
 ---
@@ -51,7 +52,7 @@ tags: [EK410, 用户指南, 内容显示]
 首次进入可能看到示例渐变图（文案类似 *Sample · replace by upload*）——**不会自动上屏**；你上传 / 加载预览并 Push 之后才会变成你的画面。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/display-image.png" alt="Display · Image：Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-image.png" alt="Display · Image：Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ### 控件一览
@@ -61,7 +62,7 @@ tags: [EK410, 用户指南, 内容显示]
 | **Upload image** | 虚线框：**Click or drop**，支持 **JPG / PNG / WebP**；点选或拖入 |
 | **URL** | 填可访问的图片地址（需设备能出网） |
 | **Load preview** | 让设备经 STA 代拉 URL（`proxyImage`），再生成预览。SoftAP 时手机浏览器常上不了外网，**必须走设备代拉** |
-| **Fit → Cover** | 铺满 1600×1200，可能裁边（英文 Cover / 中文「铺满裁切」） |
+| **Fit → Cover** | 铺满当前画布（横 1600×1200 / 竖 1200×1600），可能裁边（英文 Cover / 中文「铺满裁切」） |
 | **Fit → Contain** | 完整入画，可能留边（英文 Contain / 中文「完整显示」）——**第一次建议用这个** |
 | **Fit → Stretch** | 强制拉满，可能变形（英文 Stretch / 中文「拉伸」） |
 | **Load from panel** | 读取设备 Flash 里已保存的当前屏（`lastfrm`）进预览，再改再推 |
@@ -101,7 +102,7 @@ tags: [EK410, 用户指南, 内容显示]
 顶栏选中 **Editor**。中间是 **Layout preview**（可拖拽）；左侧竖条工具；右侧 **Quick add / Canvas / Layers / Properties**。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/display-editor.png" alt="Display · Editor：工具 + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-editor.png" alt="Display · Editor：工具 + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 手机上常用底部 **Add / Layers** 抽屉代替右侧面板，逻辑相同。
@@ -143,7 +144,7 @@ tags: [EK410, 用户指南, 内容显示]
 
 | 项目 | 说明 |
 | :--- | :--- |
-| 画布 | 逻辑 **1600×1200**，预览所见即所得（量化后） |
+| 画布 | 跟随顶栏 **横 / 竖**（默认 1600×1200）；预览所见即所得（量化后）。竖屏推屏走 `uploadFrame` |
 | 元素数量 | 建议 **≤ 48**；二维码建议 **≤ 2** |
 | 字库 | 面板字库**无彩色 emoji**，会替换成文字符号 |
 | 推屏路径 | 浏览器提交图层 JSON → 设备 `renderCanvas` → 全刷 |
@@ -162,7 +163,7 @@ tags: [EK410, 用户指南, 内容显示]
 顶栏选中 **Markdown**。左侧 **Write Markdown**；右侧 **Layout preview**（角标类似 *Markdown → canvas · E-ink 6*）。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/display-markdown.png" alt="Display · Markdown：编辑框 + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-markdown.png" alt="Display · Markdown：编辑框 + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 :::important 不是 Word 式所见即所得
@@ -231,19 +232,20 @@ MQTT `display_url`、电源 **Wake image**（`wakeUrl`）走设备侧解码，**
 | 格式 | 说明 |
 | :--- | :--- |
 | 原生帧 | 960000 字节 4bpp；可按块读入，受 PSRAM 碎片影响较小 |
-| JPEG / PNG | 设备解码后墨色渲染；**仅 baseline JPEG**（渐进式 JPEG 会 `JPEG decode fail`）；超大图在「速度优先」下可能下采样 |
+| JPEG / PNG | 设备解码后墨色渲染；**仅 baseline 彩色 JPEG**。渐进式 → `progressive JPEG not supported`；灰度 → `grayscale JPEG not supported`。带 EXIF Orientation 的手机竖拍会转正后再抖动。超大图在「速度优先」下可能下采样 |
 | WebP | **不支持**（2MB PSRAM 限制），请先转 JPEG / PNG |
 
 **System → Preferences → URL image：Quality / Speed（效果优先 / 速度优先）** 只影响这条设备解码路径，**不影响**浏览器 Image 模式本地上传推屏。
 
-设备侧 URL（`displayUrl` / `proxyImage` / `wakeUrl`）其它限制（固件 1.3.10）：
+设备侧 URL（`displayUrl` / `proxyImage` / `wakeUrl`）其它限制（固件 **1.3.11**）：
 
 - 名义体积上限约 **1280 KB**；实际能否放下取决于当时 **PSRAM 最大连续块**（拒绝时常见 `need …KB, max block …KB`）。
+- 无 Content-Length / 分块传输也会按实际收到的字节收缩预留，再解码（避免糊成小图）。
 - HTTP(S) **最多跟随 5 次跳转**；https 不会降级到 http。
 - 网页若高频轮询 `getDevInfo`，可能暂占 TCP 控制块、缩小可用块——大图失败时可稍等再试，或用原生帧 / 缩小图。
 - 可用 `GET /api/v1/system/getDiag` 看 `heap` / `stackMin`（勿当作状态轮询）。
 
-URL / OTA 下载期间 MQTT 可能暂时停掉（`deferred_heap` / 临时 stop），结束后应恢复。
+URL / OTA 下载、以及**全刷进行中**，MQTT 可能暂时停掉，结束后应恢复。平时 30 秒遥测默认**不带**约 160 KB 预览，仅画面变更后带一张。
 
 ---
 
@@ -251,11 +253,12 @@ URL / OTA 下载期间 MQTT 可能暂时停掉（`deferred_heap` / 临时 stop�
 
 | 现象 | 说明 |
 | :--- | :--- |
-| 全刷 20–40 秒 | 正常；勿断电 |
-| 提示忙 / render busy | 上一次还没刷完，等完成再推 |
-| 连续点推屏 | 无效或报错，等一次完成 |
+| 全刷 20–40 秒 | 正常；勿断电；按钮显示「刷屏中…」 |
+| `panel busy` / render busy | 上一次还没刷完，等完成再推；勿在全刷中再 `uploadFrame` |
+| 连续点推屏 | 无效或立刻 busy，等一次完成 |
 | SoftAP 下 URL / Markdown 插图失败 | 确认已连家里 Wi‑Fi（设备要能出网） |
 | 切 Tab 后预览变了 | 三模式状态独立；推屏只推**当前 Tab** 的预览 |
+| 竖屏画面横着看 | 网页切到 **竖** 再推；挂屏方向需与取向一致 |
 
 ---
 

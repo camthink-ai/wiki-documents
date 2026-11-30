@@ -40,9 +40,9 @@ tags: [EK410, 硬件指南, 规格]
 
 | 按键 | GPIO | 行为 |
 | :--- | :--- | :--- |
-| MAIN | GPIO2 | 长按约 2.5 秒开启 SoftAP；深睡唤醒 → SoftAP |
-| PAGE | GPIO3 | 长按约 2.5 秒进入 / 退出 BLE CT-Prov；深睡唤醒 → BLE |
-| MAIN + PAGE | — | 同时持续按住约 6 秒 → 恢复出厂（保留 `deviceId`） |
+| MAIN | GPIO2 | 长按约 2.5 秒开启 SoftAP；配网开着时短按退出；深睡唤醒 → **只联网**（不自动 SoftAP） |
+| PAGE | GPIO3 | 长按约 2.5 秒进入 / 退出 BLE CT-Prov；深睡唤醒 → **只联网**（不自动 BLE） |
+| MAIN + PAGE | — | 按住约 2.5 秒松手 → 关机（深睡，仅 MAIN 可唤醒）；按住约 6 秒及以上 → 恢复出厂（覆盖关机；保留 `deviceId`） |
 | BOOT | GPIO9 | 开机约 50 ms 读到低电平 → 恢复出厂（检修）。复位全程按住会进入 ROM 下载模式 |
 | RESET | EN | 硬件复位；退出 SoftAP / BLE handoff 并恢复上次画面 |
 
@@ -53,7 +53,7 @@ RGB 状态灯由 AW9523B（I2C 0x59，SDA GPIO22 / SCL GPIO28）驱动：
 | 颜色 | 含义 |
 | :--- | :--- |
 | 蓝色闪烁 | SoftAP 配网 |
-| 橙色闪烁 | 正在连接 / 重连 Wi‑Fi |
+| 橙色闪烁 | 正在连接 / 重连 Wi‑Fi；深睡唤醒后开机刷屏期间 |
 | 青色闪烁 | BLE CT-Prov |
 | 绿色常亮 | 正常运行（STA 已连接）或未配网待机 |
 | 红色短闪 | 故障（配网 / OTA / 面板），不会常亮 |

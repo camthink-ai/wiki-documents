@@ -12,7 +12,7 @@ tags: [EK410, 用户指南, 系统维护]
 「系统」页集中：偏好、设备信息、事件日志、危险操作、工作模式、名称与升级。工作模式详见[电源管理](./2-power-management.md)。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/system.png" alt="系统页" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/power-management/system.png" alt="系统页" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ---
@@ -24,7 +24,7 @@ tags: [EK410, 用户指南, 系统维护]
 | 界面项 | 含义 |
 | :--- | :--- |
 | MAC | STA MAC |
-| 固件 | 当前版本（本文档对应 **1.3.10**） |
+| 固件 | 当前版本（本文档对应 **1.3.11**） |
 | 分区 | 正在运行的 OTA 槽（`ota_0` / `ota_1`） |
 
 更全的字段来自 `getDevInfo`（概览也会用）：`deviceId`、IP、Wi‑Fi/MQTT 状态、`batteryPercent`、`uptime_s`、`otaState`、`powerMode` / `sleepMin` / `wakeSec`、`softapUp` / `bleProvUp` 等。
@@ -103,7 +103,8 @@ tags: [EK410, 用户指南, 系统维护]
 
 | 方式 | 操作 |
 | :--- | :--- |
-| 双键 | **MAIN + PAGE 同时持续按住约 6 秒**（中途松开无效） |
+| 关机 | **MAIN + PAGE** 按住约 **2.5 秒松手** → 深睡（仅 MAIN 可唤醒） |
+| 出厂 | **MAIN + PAGE 同时持续按住约 6 秒**（覆盖关机；保留 `deviceId`） |
 | 开机 BOOT | 开机约 50 ms 内 BOOT（GPIO9）为低 → 出厂；检修用。**复位全程按住 BOOT 会进 ROM 下载模式**，勿与出厂混淆 |
 
 ---

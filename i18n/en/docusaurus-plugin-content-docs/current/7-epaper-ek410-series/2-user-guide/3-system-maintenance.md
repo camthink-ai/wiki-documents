@@ -12,7 +12,7 @@ tags: [EK410, user guide, maintenance]
 The **System** page covers: preferences, device info, event log, dangerous actions, work mode, name & upgrade. Work mode details: [Power management](./2-power-management.md).
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/system.png" alt="System page" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/power-management/system.png" alt="System page" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ---
@@ -24,7 +24,7 @@ In **Device information**:
 | UI item | Meaning |
 | :--- | :--- |
 | MAC | STA MAC |
-| Firmware | Current version (this wiki targets **1.3.10**) |
+| Firmware | Current version (this wiki targets **1.3.11**) |
 | Partition | Active OTA slot (`ota_0` / `ota_1`) |
 
 More from `getDevInfo` (Overview uses it): `deviceId`, IP, Wi‑Fi/MQTT state, `batteryPercent`, `uptime_s`, `otaState`, `powerMode` / `sleepMin` / `wakeSec`, `softapUp` / `bleProvUp`, etc.
@@ -103,7 +103,8 @@ Clears Wi‑Fi, MQTT, power settings, **BLE pairing**, and event log; **keeps `d
 
 | Method | Action |
 | :--- | :--- |
-| Both keys | **Hold MAIN + PAGE together ~6 s** (release mid-hold invalidates) |
+| Power off | **MAIN + PAGE** hold ~**2.5 s then release** → deep sleep (MAIN wake only) |
+| Factory | **Hold MAIN + PAGE together ~6 s** (overrides power-off; keeps `deviceId`) |
 | Boot BOOT | Within ~50 ms of power-on, BOOT (GPIO9) low → factory; service use. **Holding BOOT through reset enters ROM download mode**—do not confuse with factory reset |
 
 ---

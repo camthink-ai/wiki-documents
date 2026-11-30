@@ -40,9 +40,9 @@ Unit specs follow the product brochure; GPIO / partition details are below.
 
 | Key | GPIO | Behavior |
 | :--- | :--- | :--- |
-| MAIN | GPIO2 | Hold ~2.5 s → SoftAP; deep-sleep wake → SoftAP |
-| PAGE | GPIO3 | Hold ~2.5 s → enter / exit BLE CT-Prov; deep-sleep wake → BLE |
-| MAIN + PAGE | — | Hold both ~6 s → factory reset (keeps `deviceId`) |
+| MAIN | GPIO2 | Hold ~2.5 s → SoftAP; short press leaves SoftAP/BLE when up; deep-sleep wake → **reconnect only** (no auto SoftAP) |
+| PAGE | GPIO3 | Hold ~2.5 s → enter / exit BLE CT-Prov; deep-sleep wake → **reconnect only** (no auto BLE) |
+| MAIN + PAGE | — | Hold ~2.5 s then release → power off (deep sleep, MAIN wake only); hold ~6 s or longer → factory reset (overrides power-off; keeps `deviceId`) |
 | BOOT | GPIO9 | Low for ~50 ms at boot → factory reset (service). Holding through reset enters ROM download mode |
 | RESET | EN | Hardware reset; exits SoftAP / BLE handoff and restores last frame |
 
@@ -53,7 +53,7 @@ RGB via AW9523B (I2C 0x59, SDA GPIO22 / SCL GPIO28):
 | Color | Meaning |
 | :--- | :--- |
 | Blue blink | SoftAP |
-| Orange blink | Connecting / reconnecting Wi‑Fi |
+| Orange blink | Connecting / reconnecting Wi‑Fi; also during boot paint after a deep-sleep wake |
 | Cyan blink | BLE CT-Prov |
 | Solid green | Running (STA up) or unprovisioned idle |
 | Red short blink | Fault (provisioning / OTA / panel) — never solid |

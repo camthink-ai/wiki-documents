@@ -87,8 +87,8 @@ See [Provisioning and Connectivity](../2-user-guide/0-softap-provisioning.md).
 | :--- | :--- | :--- |
 | POST | `/api/v1/display/renderText` | Full-screen text `{text,color,bg,scale}` |
 | POST | `/api/v1/display/renderCanvas` | Canvas `{bg,items[]}` (≤ 48 items, ≤ 2 QR) |
-| POST | `/api/v1/display/uploadFrame` | 960000-byte native 4bpp frame + full refresh |
-| POST | `/api/v1/display/displayUrl` | Device fetch URL (native / JPEG / PNG; http and https) |
+| POST | `/api/v1/display/uploadFrame` | 960000-byte native 4bpp frame + full refresh; immediate `panel busy` (body discarded) if the panel is busy |
+| POST | `/api/v1/display/displayUrl` | Device fetch URL (native / JPEG / PNG; http and https; EXIF applied; progressive / grayscale refused by name) |
 | POST | `/api/v1/display/proxyImage` | Device fetch image bytes for browser preview |
 | GET | `/api/v1/display/getLastFrameMeta` | Snapshot meta |
 | GET | `/api/v1/display/lastFrame` | Raw 960000-byte native frame |
@@ -97,11 +97,11 @@ See [Provisioning and Connectivity](../2-user-guide/0-softap-provisioning.md).
 ### Recommended Push Paths
 
 - **Web console (SoftAP)**: `proxyImage` (or local / `lastFrame`) → browser Spectra 6 quantize → `uploadFrame`.
-- **Platform / wake**: MQTT `display_url` or power `wakeUrl` → device `displayUrl`. No WebP on-device; **baseline JPEG only**; ≤5 redirects; size limited by largest PSRAM block — see [Displaying content](../2-user-guide/1-display-content.md).
+- **Platform / wake**: MQTT `display_url` or power `wakeUrl` → device `displayUrl`. No WebP on-device; **baseline colour JPEG only** (EXIF Orientation applied); ≤5 redirects; size limited by largest PSRAM block — see [Displaying content](../2-user-guide/1-display-content.md).
 
 ### Snapshot and Concurrency
 
-Successful user refreshes write `lastfrm` (erase skipped if unchanged). Full refresh ~20–40 s; one refresh at a time — busy replies `render busy`.
+Successful user refreshes write `lastfrm` (erase skipped if unchanged). Full refresh ~20–40 s; one refresh at a time — `uploadFrame` answers `panel busy` immediately (unread body discarded); other paths mostly `render busy`. MQTT is paused during the refresh.
 
 ## Examples
 

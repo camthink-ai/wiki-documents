@@ -12,7 +12,7 @@ tags: [EK410, user guide, power]
 Power settings live on **System** → **Work mode** card (same page: preferences, OTA—see screenshot). Also via API `getPowerParam` / `setPowerParam` or MQTT `set_power`. Stored in NVS, survives reboot.
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/system.png" alt="System page with work mode" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/power-management/system.png" alt="System page with work mode" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ---
@@ -68,17 +68,19 @@ Wake: next section.
 
 ---
 
-## Waking from deep sleep
+## Power-off (buttons) and waking from deep sleep
 
 | Action | Result |
 | :--- | :--- |
-| Short / long **MAIN** | Wake → SoftAP (blue LED) |
-| Short / long **PAGE** | Wake → BLE (cyan LED) |
+| **MAIN + PAGE** hold ~**2.5 s then release** | **Power off** (deep sleep); **MAIN** wake only afterward |
+| **MAIN + PAGE** hold ~**6 s or longer** | **Factory reset** (overrides power-off; keeps `deviceId`) |
+| Deep sleep: short / long **MAIN** | **Wake and reconnect only** (orange blink during boot paint) — does **not** auto-open SoftAP |
+| Deep sleep: short / long **PAGE** | Same reconnect-only wake — does **not** auto-open BLE (PAGE wake is ignored after a MAIN+PAGE power-off) |
 | Timer (scheduled refresh only) | Auto wake; optional wake image |
 | Hardware **RESET** | Exit provision handoff; restore last frame |
 
 :::note Short-press while awake
-A short MAIN / PAGE press does **not** open SoftAP / BLE (LED unchanged), but it cancels the sleep timer and **re-arms** the online window on release (especially visible in scheduled refresh: short-press ≈ “stay awake a bit longer”). Opening provision still needs a **~2.5 s long-press**.
+While SoftAP or BLE is **up**, a short **MAIN** press **leaves** provisioning. With neither up: short MAIN / PAGE does **not** open SoftAP / BLE, but cancels the sleep timer and **re-arms** the online window on release (especially in scheduled refresh). Opening provision still needs a **~2.5 s long-press**.
 :::
 
 ---
