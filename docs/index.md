@@ -309,27 +309,22 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
   {/* ================= Latest Updates ================= */}
   <h2 className="docs-section-title">最新文档</h2>
   <div className="latest-docs-grid">
-    <Link to="/docs/epaper-ek410-series/ek410-overview" className="update-card">
+    <Link to="/docs/edge-ai-solutions/document-recognition/solution-description" className="update-card">
       <span className="update-badge">NEW</span>
+      <div className="update-title">文档识别解决方案</div>
+      <div className="update-meta"><span>解决方案</span></div>
+    </Link>
+    <Link to="/docs/epaper-ek410-series/ek410-overview" className="update-card">
       <div className="update-title">E-Paper EK410 系列文档</div>
       <div className="update-meta"><span>硬件产品</span></div>
     </Link>
     <Link to="/docs/edge-ai-solutions/people-counting/solution-description" className="update-card">
-      <span className="update-badge">NEW</span>
       <div className="update-title">人数统计解决方案</div>
       <div className="update-meta"><span>解决方案</span></div>
     </Link>
     <Link to="/docs/edge-ai-solutions/vision-scene-understanding/solution-description" className="update-card">
       <div className="update-title">视觉大模型场景理解方案</div>
       <div className="update-meta"><span>解决方案</span></div>
-    </Link>
-    <Link to="/docs/edge-ai-solutions/water-meter-recognition/solution-description" className="update-card">
-      <div className="update-title">水表自动抄读方案</div>
-      <div className="update-meta"><span>解决方案</span></div>
-    </Link>
-    <Link to="/docs/software/ai-tool-stack/overview" className="update-card">
-      <div className="update-title">AI Tool Stack 工具链</div>
-      <div className="update-meta"><span>软件平台</span></div>
     </Link>
   </div>
 
