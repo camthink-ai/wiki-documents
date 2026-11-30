@@ -2,7 +2,7 @@
 title: Engineering Guide
 sidebar_label: "Engineering Guide"
 sidebar_position: 2
-description: "Engineering implementation of the document capture and recognition solution: solution firmware flashing, camera bring-up, NeoMind deployment, device access, the PP-OCR extension, dashboard pipeline, four-step verification, data integration and daily operations."
+description: "Engineering implementation of the document capture and recognition solution: web firmware and model upgrade, camera bring-up, NeoMind deployment, device access, the PP-OCR extension, dashboard pipeline, four-step verification, data integration and daily operations."
 ---
 
 # Engineering Guide

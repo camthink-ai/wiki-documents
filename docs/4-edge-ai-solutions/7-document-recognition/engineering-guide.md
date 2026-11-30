@@ -2,7 +2,7 @@
 title: 工程指南
 sidebar_label: "Engineering Guide"
 sidebar_position: 2
-description: "文档自动采集识别方案工程实施:方案固件烧录、相机上线、NeoMind 部署、设备接入、PP-OCR 扩展、仪表板流水线、四环联调、数据对接与日常运维。"
+description: "文档自动采集识别方案工程实施:固件与模型 Web 升级、相机上线、NeoMind 部署、设备接入、PP-OCR 扩展、仪表板流水线、四环联调、数据对接与日常运维。"
 ---
 
 # 工程指南
