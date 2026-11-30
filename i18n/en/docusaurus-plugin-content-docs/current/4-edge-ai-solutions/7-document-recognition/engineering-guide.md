@@ -91,11 +91,7 @@ The solution firmware is the **Docsnap** feature firmware (current delivery vers
 1. Assemble, power and connect the NE302 following [NE302 Quick Start](/docs/neoeyes-ne302-series/ne302-quick-start)
 2. Open the camera web UI and log in
 3. Adjust framing and fill light under **Hardware Management**; for dim points trigger once for real and check the result on the Records page (preview alone is not enough to judge fill light)
-4. **Understand the flash cue**: the soft flash means the photo **published successfully** and entered the upload pipeline — not merely "captured". While offline the photo is kept locally (no flash) and retransmitted automatically on recovery (no flash on retransmission). Constant fill and the cue are mutually exclusive: enabling **Use as fill light while working** on "Hardware Management → Lighting Management" runs the light per the Flash Light setting and **captures stop flashing**; Flash Light itself offers Always Off / Always On / Custom, and sleep-wakeup captures flash regardless. Keep the toggle **off** when the cue is wanted
-
-![Lighting Management page: Flash Light setting and the use-as-fill-light toggle — keep it off to preserve the capture flash cue](/img/solutions/document-recognition/lighting-management.png)
-
-*Hardware Management → Lighting Management: the three Flash Light options; leaving Use as fill light while working off keeps the capture flash cue working*
+4. **Understand the flash cue**: the soft flash (~250 ms) means the photo **published successfully** and entered the upload pipeline — not merely "captured". The cue is driven directly by the solution firmware and is **fixed behavior, not configurable**; it is independent of the Hardware Management → Lighting Management page, which only controls the fill light's illumination state (always on / off / custom) and does not affect the cue. While offline the photo is kept locally (no flash) and retransmitted automatically on recovery (no flash on retransmission)
 5. Place a test document in view, open **Capture Settings → Records**: a record at the matching time with trigger type `ai_doc` should appear, and the fill light flashes once
 6. Records stay "pending" until 4.4 configures upload; for pure local validation you may pick "store only" for now
 
@@ -202,7 +198,7 @@ Latest values from the device detail API (excerpt):
 | Symptom / task | Handling |
 |---|---|
 | Placing a document does not trigger | Confirm the solution firmware is flashed (4.1); on Camera Settings confirm the model is loaded and the confidence threshold reasonable; check the document's share of the frame |
-| No flash after placing a document | The flash means the photo published successfully — check the MQTT link first (camera Application Management page connection status, NeoMind broker reachability); with the link healthy the next placement flashes again. If Use as fill light while working is on (constant fill), captures do not flash — turn it off to restore the cue |
+| No flash after placing a document | The flash means the photo published successfully — check the MQTT link first (camera Application Management page connection status, NeoMind broker reachability); with the link healthy the next placement flashes again. The cue is fixed firmware behavior, unrelated to the Lighting Management fill-light settings |
 | Photos taken while offline | Kept locally and queued for automatic retransmission; no flash on retransmission — reconcile on the camera's Records page |
 | Image on card but no text | Confirm Enable AI Processing is on and the extension is running; occasional empty results clear on the next frame; text-dense images take longer (see section 7) |
 | Poor text quality | Improve lighting and placement first; handwriting and low-quality print are inherent OCR difficulty — evaluate on site; with a fixed layout, use ROI to focus key areas |
@@ -216,7 +212,7 @@ Latest values from the device detail API (excerpt):
 |---|---|
 | Image | 1280 × 720 JPEG (delivery spec q60) |
 | On-device trigger | Docsnap document-detection model DocPresence (Presence-Only 256, v4.9.1.0), NPU inference, confidence threshold 0.30; placement-sensitive — calibrate on site |
-| Flash cue | one soft fill-light flash (~250 ms) once the photo publishes over MQTT (no PUBACK wait); no flash while offline, no flash on retransmission |
+| Flash cue | one soft fill-light flash (~250 ms) once the photo publishes over MQTT (no PUBACK wait; fixed firmware behavior, not configurable); no flash while offline, no flash on retransmission |
 | OCR tiers | tiny (bundled, ~6 MB) / small (~18 MB) / medium; `auto` picks by host capability |
 | OCR per-frame latency | Measured reference: ~0.8–1.4 s on a development host (typical labels); text-dense frames can reach several seconds |
 | Result pairing window | 15 s (`source_ts` tolerance) |
