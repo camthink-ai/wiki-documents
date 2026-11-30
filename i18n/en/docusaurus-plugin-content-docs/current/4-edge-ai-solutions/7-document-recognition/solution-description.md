@@ -19,7 +19,7 @@ The idea: **put the document in view — the camera shoots, the platform reads.*
 
 Place a CamThink **NeoEyes NE302** mini AI camera (38 × 38 mm, USB Type-C powered) at the capture point, flashed with the **solution firmware (Docsnap)**. The on-device model continuously checks the frame for a document: once one appears, the camera **captures automatically**, and once the photo publishes over MQTT the fill-light gives a **soft single flash** — "accepted, you can move on"; removing the document re-arms the camera for the next one. The image travels to the **NeoMind** platform, where the **PP-OCR pipeline** bound to that device runs text detection and recognition on every frame. Recognized text, coordinates and timing land as virtual metrics, shown on the dashboard next to the captured frame and available to business systems via Data Push / OpenAPI; while offline, photos are kept locally and retransmitted automatically once the network returns.
 
-> **Prerequisite**: the document-detection auto trigger (`ai_doc`) is provided by the **solution firmware (Docsnap)**; the standard NE302 firmware does not include it. See the [Engineering Guide](./engineering-guide) for firmware acquisition and flashing.
+> **Prerequisite**: the NE302 firmware must be upgraded to the **Docsnap branch firmware** (download link: to be added); for flashing and verification see the [Engineering Guide](./engineering-guide).
 
 The whole chain is three steps: **place → auto capture → auto recognize.** All recognition runs locally on the NeoMind host (PP-OCR local inference) — no image or text ever leaves the local network.
 
@@ -44,14 +44,13 @@ flowchart LR
 | # | Component | Model / Spec | Qty | Role |
 |---|---|---|---|---|
 | 1 | Edge AI camera | NeoEyes **NE302** (STM32N6, white fill-light LED, dual-color indicator) | 1 per point | On-device document detection, auto capture, flash cue |
-| 2 | Solution firmware | Docsnap (**App 4.3.1.355**; document trigger not in standard firmware) | 1 set | On-device detection, auto capture and flash cue |
-| 3 | Power & mounting | USB Type-C adapter (or USB power bank) / magnetic mount & bracket | as needed | Deployment hardware |
-| 4 | Network | Wi-Fi (incl. HaLow) / Cat-1 / Ethernet | as needed | Image upload |
-| 5 | NeoMind host | **NG4500 AI Box** / server / PC | 1 per site | Device access, image storage, OCR pipeline, metrics, dashboard |
-| 6 | PP-OCR extension | paddle-ocr-v6 (.nep, open source) | 1 set | Text detection + recognition, local inference |
-| 7 | Dashboard component | NE Camera Panel (≥ 2.15.0, open source) | 1 set | Device binding, pipeline config, visualization |
+| 2 | Solution firmware | NE302 **Docsnap branch firmware** (download link: to be added) | 1 set | On-device detection, auto capture and flash cue |
+| 3 | Document-detection model | DocAligner model package (DocPresence v4.9.1.0, [download ne302_Model_v4.9.1.0_pkg.bin](/img/solutions/document-recognition/ne302_Model_v4.9.1.0_pkg.bin)) | 1 set | Uploaded via the camera's "Function Debug → Camera Settings" |
+| 4 | Power & mounting | USB Type-C adapter (or USB power bank) / magnetic mount & bracket | as needed | Deployment hardware |
+| 5 | Network | Wi-Fi (incl. HaLow) / Cat-1 / Ethernet | as needed | Image upload |
+| 6 | NeoMind host | **NG4500 AI Box** / server / PC running the NeoMind platform plus the **PP-OCR extension** (paddle-ocr-v6, open source) and the **NE Camera Panel** dashboard component (≥ 2.15.0, open source) | 1 per site | Device access, image storage, OCR pipeline, virtual metrics, dashboard |
 
-Starter setup: **1 × NE302 + solution firmware + 1 × NeoMind host + the PP-OCR extension** runs the full flow; scale by adding cameras only.
+Starter setup: **1 × NE302 (flashed with the Docsnap branch firmware + the DocAligner model package) + 1 × NeoMind host (including the PP-OCR extension and the NE Camera Panel component)** runs the full flow; scale by adding cameras only.
 
 ## Workflow
 

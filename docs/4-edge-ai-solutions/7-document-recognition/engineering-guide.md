@@ -35,12 +35,11 @@ description: "文档自动采集识别方案工程实施:方案固件烧录、�
 | # | 采购项 | 型号 / 规格 | 数量 | 用途 |
 |---|---|---|---|---|
 | 1 | **NE302 相机** | 38 × 38 mm 迷你 AI 相机,白光补光 LED | 每点位 1 台 | 端侧单据检测、自动抓拍、闪光提示 |
-| 2 | 方案固件 | Docsnap(**App 4.3.1.355**,见 4.1) | 1 套 | 文档检测自动触发 |
-| 3 | 供电附件 | USB Type-C 电源 / USB 电池组 | 每点位 1 套 | 相机供电 |
-| 4 | 网络附件 | Wi-Fi(含 HaLow)/ Cat-1 模组 / 以太网 | 按需 | 图像回传 |
-| 5 | NeoMind 主机 | NG4500 AI Box / 服务器 / 个人电脑 | 每站点 1 台 | 平台承载 |
-| 6 | PP-OCR 扩展 | paddle-ocr-v6 `.nep` | 1 套 | 文字检测 + 识别 |
-| 7 | 仪表板组件 | NE Camera Panel ≥ 2.15.0 | 1 套 | 可视化与流水线配置 |
+| 2 | 方案固件 | NE302 **Docsnap 分支固件**(见 4.1) | 1 套 | 文档检测自动触发 |
+| 3 | 文档检测模型 | DocAligner 模型包(DocPresence v4.9.1.0,[下载](/img/solutions/document-recognition/ne302_Model_v4.9.1.0_pkg.bin)) | 1 套 | 上传到相机(见 4.1 第 3 步) |
+| 4 | 供电附件 | USB Type-C 电源 / USB 电池组 | 每点位 1 套 | 相机供电 |
+| 5 | 网络附件 | Wi-Fi(含 HaLow)/ Cat-1 模组 / 以太网 | 按需 | 图像回传 |
+| 6 | NeoMind 主机 | NG4500 AI Box / 服务器 / 个人电脑,安装 **PP-OCR 扩展**(paddle-ocr-v6 `.nep`)与 **NE Camera Panel** 组件(≥ 2.15.0) | 1 套 | 平台承载、OCR 流水线与可视化 |
 
 > 低成本起步:1 台 NE302 + 方案固件 + 一台已有电脑装 NeoMind + 扩展与组件(均开源)即可完成一个点位;点位增加只加相机。
 
@@ -72,11 +71,11 @@ flowchart LR
 
 ### 4.1 刷入方案固件(必需)
 
-> **重要**:文档检测自动触发(`ai_doc`)由**方案固件(Docsnap)**提供,**标准固件不支持**。未经本步骤,相机不会在放入文件时自动抓拍。
+> **重要**:相机固件需升级为 **Docsnap 分支固件**(固件获取链接:待补充),否则放入文件不会自动抓拍。
 
-方案固件即 **Docsnap** 功能固件(当前交付版本 **App 4.3.1.355**):设备端文档检测模型 **DocPresence**(Presence-Only 256 输入,模型版本 v4.9.1.0,检出置信度阈值 0.30)识别到纸张/面单即自动抓拍,照片 **MQTT 发布成功后**补光灯柔闪一次。标准固件不含此功能。
+方案固件升级后,设备端文档检测模型 **DocPresence**(DocAligner 模型包,Presence-Only 256 输入,模型版本 v4.9.1.0,检出置信度阈值 0.30)识别到纸张/面单即自动抓拍,照片 **MQTT 发布成功后**补光灯柔闪一次。
 
-1. 获取 Docsnap 固件包(随方案交付;上游开源仓库合并发布后亦将从 CamThink 官方渠道提供)
+1. 获取 Docsnap 分支固件包与 DocAligner 模型包(固件获取链接待补充;模型包下载见上方 BOM)
 2. 按 NE302 烧录流程刷入固件,流程见 [NE302 构建与烧录](/docs/neoeyes-ne302-series/software-guide/ne302-build-and-flash);采用 SWD 双槽烧录时,烧录成功不代表启动成功——重启后应确认系统服务正常加载
 3. 刷完后在**功能调试 → 相机设置**确认**当前模型**已加载 DocPresence 文档检测模型(设备界面显示串为 `DocAligner Presence-Only 256 (lcnet050 cut)`,为同一模型的内部命名)——模型上传与固定图片验证方法见 [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
 
@@ -84,7 +83,7 @@ flowchart LR
 
 *功能调试页:当前模型 DocAligner Presence-Only 256(即 DocPresence),实时取景可见面单处于投放区*
 
-> 版本说明:设备 Web UI 显示的 Software Version 是固件自报串,可能与交付包版本号不一致(验证设备显示 4.3.1.331,交付固件为 App 4.3.1.355)——版本以固件包为准。`ai_doc` 自动抓拍由固件与文档检测模型在运行时完成,不占用唤醒源配置项(唤醒源仍为 IO-PIR / 远程控制 / 定时抓拍)。方案固件已通过 350 版本六天浸泡与 355 版本四项真机验收(F1–F4 全部通过)。
+> 版本说明:设备 Web UI 显示的 Software Version 是固件自报串,可能与交付包版本号不一致——版本以 Docsnap 固件包为准。`ai_doc` 自动抓拍由固件与文档检测模型在运行时完成,不占用唤醒源配置项(唤醒源仍为 IO-PIR / 远程控制 / 定时抓拍)。方案固件已通过六天浸泡与四项真机验收。
 
 ### 4.2 相机上线与抓拍自检
 
@@ -106,16 +105,28 @@ flowchart LR
 2. NeoMind 侧添加设备:设备类型选 `ne302_camera`,设备 ID 与相机一致,接入方式 MQTT,上报主题与相机"数据上报主题"一致
 3. 保存后触发一次抓拍,在 NeoMind"设备 → 设备详情"确认:设备上线,`image_data` 出现 `/api/images/<设备ID>/image_data/...` 路径,`metadata.trigger_type` 为 `ai_doc`
 
+![NeoMind 设备列表:NE302-20006C 已接入,类型 ne302_camera,状态 Connected·Standby](/img/solutions/document-recognition/devices-list.png)
+
+*设备管理页:NE302-20006C 已接入(mqtt 适配器,1 个 Transform,状态 Connected·Standby)*
+
 ### 4.5 安装 PP-OCR 扩展
 
 1. 平台"扩展"页安装 **paddle-ocr-v6**(扩展市场,或按用例页上传 `.nep`),安装与验证见 [NeoMind 用例:相机 AI 流水线](../../neomind/use-cases/camera-ocr)
 2. 确认扩展状态为运行中;模型档位默认 `tiny`(随包内置,纯 CPU 即可运行),文字密集场景可在扩展配置切换 `small`/`medium`(首次切换自动下载)
+
+![NeoMind 扩展页:PaddleOCR-v6 处于 Active 状态](/img/solutions/document-recognition/extensions-paddle-ocr.png)
+
+*扩展页:PaddleOCR-v6(PP-OCRv6 本地推理)为 Active,即可在仪表板流水线中选用*
 
 ### 4.6 配置仪表板流水线
 
 1. "可视化仪表板 → 组件库 → 自定义"添加 **NE Camera Panel**(≥ 2.15.0;开源组件,见文末仓库)
 2. 编辑组件,**设备绑定**选择 NE302 设备;卡片应显示 NE302 徽标与最新抓拍
 3. 切到 **Advanced**:打开 **Enable AI Processing**,AI Extension 选 **PaddleOCR-v6**,Working Mode 为 **PP-OCRv6**(文字检测);需要只统计固定版面内的文字时,再打开 ROI 并在预览图上圈选区域(可选 Count Only / Inside Only / Outside Only)
+
+![NE Camera Panel 的 Advanced 配置:Enable AI Processing、PaddleOCR-v6、PP-OCRv6 工作模式](/img/solutions/document-recognition/card-advanced-config.png)
+
+*组件编辑弹窗 Advanced 页:启用 AI 处理,选择 PaddleOCR-v6 扩展与 PP-OCRv6 文字检测模式;左侧为组件实时预览*
 4. **保存更改**:平台自动创建名为 `ne302-<设备ID>-paddle_ocr_v6-text_detection` 的 Transform(仅作用于该设备);卡片出现 **Pipeline Active**
 5. 之后每张新抓拍都会自动送入 PP-OCR;关闭处理开关即自动删除 Transform,改绑设备会自动改指向,均无需手动清理
 
@@ -124,6 +135,10 @@ flowchart LR
 1. **端侧触发**:连续放入/移走单据数次,"抓拍设置 → 记录"逐条对应,每次伴随补光灯闪烁;移走单据后设备自动重武装,无需任何复位操作
 2. **平台落盘**:每次触发后 NeoMind 设备详情的 `image_data` 路径更新,`trigger_type=ai_doc`
 3. **OCR 流水线**:卡片抓拍图上出现文字框与识别标签,摘要行显示"N detected"、识别文本与耗时;设备指标出现 `virtual.paddle_ocr_v6.texts` 等虚拟指标
+
+![NeoMind 设备详情:virtual.paddle_ocr_v6 系列虚拟指标(texts / detections / inference_time_ms / source_ts)](/img/solutions/document-recognition/device-virtual-metrics.png)
+
+*设备详情页:PP-OCR 流水线产出的虚拟指标与设备原生指标并列展示(texts、detections、inference_time_ms、source_ts 等,带 Virtual 标记)*
 4. **出口**:如需对接业务系统,配置 Data Push / OpenAPI(见 4.9)后确认字段送达
 
 四项验证全部通过,点位交付验收即完成。
@@ -178,14 +193,16 @@ PP-OCR 流水线为每张图像产出以下虚拟指标(前缀 `virtual.paddle_o
 
 ```json
 {
-  "image_data": "/api/images/NE302-20006C/image_data/1796018221_56b1.jpg",
+  "image_data": "/api/images/NE302-20006C/image_data/1796018221_56b1b81b701c52c5a4cf7478febee0b2.jpg",
   "metadata.trigger_type": "ai_doc",
   "metadata.timestamp": 1796018218,
-  "virtual.paddle_ocr_v6.texts": ["SF1352646889190", "广州 → 成都", "2026-11-30"],
+  "virtual.paddle_ocr_v6.texts": ["UA-76955", "POLYJRYSTRETCHBABYRIB", "YID", "O", "3TOGUSOM", "SPOLOPAN", "MNMRU", "1000342385", "UEFADNTBY"],
   "virtual.paddle_ocr_v6.inference_time_ms": 1158,
   "virtual.paddle_ocr_v6.source_ts": 1796018218
 }
 ```
+
+> 示例为验证环境中一次 `ai_doc` 触发的真实识别结果,原样保留——包括 OCR 对远距小字区域的误读;实际输出随每帧画面变化,部署时以实机为准。
 
 ### 5.4 业务侧消费建议
 

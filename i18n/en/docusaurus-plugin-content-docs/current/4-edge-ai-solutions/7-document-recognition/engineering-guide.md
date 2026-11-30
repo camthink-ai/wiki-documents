@@ -35,12 +35,11 @@ Not a fit for this solution: badly crumpled or torn paper, mixed handwriting req
 | # | Item | Model / Spec | Qty | Purpose |
 |---|---|---|---|---|
 | 1 | **NE302 camera** | 38 × 38 mm mini AI camera, white fill-light LED | 1 per point | On-device detection, auto capture, flash cue |
-| 2 | Solution firmware | Docsnap (**App 4.3.1.355**, see 4.1) | 1 set | Document-detection auto trigger |
-| 3 | Power | USB Type-C adapter / USB power bank | 1 per point | Camera power |
-| 4 | Network | Wi-Fi (incl. HaLow) / Cat-1 module / Ethernet | as needed | Image upload |
-| 5 | NeoMind host | NG4500 AI Box / server / PC | 1 per site | Platform hosting |
-| 6 | PP-OCR extension | paddle-ocr-v6 `.nep` | 1 set | Text detection + recognition |
-| 7 | Dashboard component | NE Camera Panel ≥ 2.15.0 | 1 set | Visualization and pipeline config |
+| 2 | Solution firmware | NE302 **Docsnap branch firmware** (see 4.1) | 1 set | Document-detection auto trigger |
+| 3 | Document-detection model | DocAligner model package (DocPresence v4.9.1.0, [download](/img/solutions/document-recognition/ne302_Model_v4.9.1.0_pkg.bin)) | 1 set | Uploaded to the camera (see step 3 of 4.1) |
+| 4 | Power | USB Type-C adapter / USB power bank | 1 per point | Camera power |
+| 5 | Network | Wi-Fi (incl. HaLow) / Cat-1 module / Ethernet | as needed | Image upload |
+| 6 | NeoMind host | NG4500 AI Box / server / PC with the **PP-OCR extension** (paddle-ocr-v6 `.nep`) and the **NE Camera Panel** component (≥ 2.15.0) installed | 1 set | Platform hosting, OCR pipeline and visualization |
 
 > Low-cost start: 1 × NE302 + solution firmware + NeoMind on an existing PC + the open-source extension and component covers one point; scale by adding cameras only.
 
@@ -72,11 +71,11 @@ Order: **flash solution firmware → camera bring-up → deploy NeoMind → regi
 
 ### 4.1 Flash the solution firmware (required)
 
-> **Important**: the document-detection auto trigger (`ai_doc`) is provided by the **solution firmware (Docsnap)**; the **standard firmware does not include it**. Without this step the camera will not capture when a document appears.
+> **Important**: the camera firmware must be upgraded to the **Docsnap branch firmware** (download link: to be added); otherwise the camera will not auto-capture when a document appears.
 
-The solution firmware is the **Docsnap** feature firmware (current delivery version **App 4.3.1.355**): the on-device document-detection model **DocPresence** (Presence-Only 256 input, model version v4.9.1.0, detection confidence threshold 0.30) triggers an automatic capture when paper or a label appears, and the fill light gives a **soft single flash once the photo publishes successfully** over MQTT. The standard firmware does not include this feature.
+Once upgraded, the on-device document-detection model **DocPresence** (DocAligner model package, Presence-Only 256 input, model version v4.9.1.0, detection confidence threshold 0.30) triggers an automatic capture when paper or a label appears, and the fill light gives a **soft single flash once the photo publishes successfully** over MQTT.
 
-1. Obtain the Docsnap firmware package (delivered with the solution; once the upstream open-source repository release is out it will also be available through official CamThink channels)
+1. Obtain the Docsnap branch firmware package and the DocAligner model package (firmware download link: to be added; model download in the BOM above)
 2. Flash it following the NE302 process in [NE302 Build & Flash](/docs/neoeyes-ne302-series/software-guide/ne302-build-and-flash); with SWD dual-slot flashing, a successful flash does not guarantee a successful boot — after restart, confirm the system services come up
 3. Afterwards, on **Function Debug → Camera Settings**, confirm the **current model** is the DocPresence document-detection model (the device UI displays it as `DocAligner Presence-Only 256 (lcnet050 cut)` — internal naming for the same model) — for model upload and fixed-image validation see [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
 
@@ -84,7 +83,7 @@ The solution firmware is the **Docsnap** feature firmware (current delivery vers
 
 *Feature Debugging page: current model DocAligner Presence-Only 256 (i.e. DocPresence), live view with the label inside the drop zone*
 
-> Version note: the Software Version string shown in the device web UI is the firmware's self-report and may differ from the delivery package version (the validated device shows 4.3.1.331 while the delivered firmware is App 4.3.1.355) — the package is authoritative. The `ai_doc` auto capture is performed at runtime by the firmware plus the document-detection model and does not occupy a wake-source slot (wake sources remain IO-PIR / Remote Control / Scheduled Capture). The firmware passed six-day soak testing at build 350 and four on-device acceptance checks (F1–F4 all passing) at build 355.
+> Version note: the Software Version string shown in the device web UI is the firmware's self-report and may differ from the delivery package version — the Docsnap package is authoritative. The `ai_doc` auto capture is performed at runtime by the firmware plus the document-detection model and does not occupy a wake-source slot (wake sources remain IO-PIR / Remote Control / Scheduled Capture). The firmware passed six-day soak testing and four on-device acceptance checks.
 
 ### 4.2 Camera bring-up and capture self-check
 
@@ -106,16 +105,28 @@ The solution firmware is the **Docsnap** feature firmware (current delivery vers
 2. Add the device in NeoMind: device type `ne302_camera`, device ID matching the camera, adapter MQTT, upload topic equal to the camera's "data upload topic"
 3. Trigger one capture and check the device detail in NeoMind: the device is online, `image_data` shows an `/api/images/<device>/image_data/...` path, and `metadata.trigger_type` is `ai_doc`
 
+![NeoMind Device Management: NE302-20006C registered, type ne302_camera, status Connected·Standby](/img/solutions/document-recognition/devices-list.png)
+
+*Device Management: NE302-20006C registered (mqtt adapter, 1 Transform, status Connected·Standby)*
+
 ### 4.5 Install the PP-OCR extension
 
 1. Install **paddle-ocr-v6** on the Extensions page (marketplace, or upload the `.nep` per the use-case page); installation and verification: [NeoMind Use Case: Camera AI Pipeline](../../neomind/use-cases/camera-ocr)
 2. Confirm the extension is running; the model tier defaults to `tiny` (bundled, CPU-only friendly); switch to `small`/`medium` in the extension config for text-dense scenes (downloaded automatically on first switch)
+
+![NeoMind Extensions page: PaddleOCR-v6 in Active state](/img/solutions/document-recognition/extensions-paddle-ocr.png)
+
+*Extensions page: PaddleOCR-v6 (PP-OCRv6 local inference) is Active and ready for the dashboard pipeline*
 
 ### 4.6 Configure the dashboard pipeline
 
 1. Add **NE Camera Panel** from "Dashboard → Component Library → Custom" (≥ 2.15.0; open source, repository linked at the end)
 2. Edit the component and pick the NE302 device under **Device Binding**; the card should show the NE302 chip and the latest capture
 3. Switch to **Advanced**: enable **Enable AI Processing**, set AI Extension to **PaddleOCR-v6**, Working Mode **PP-OCRv6** (text detection); to restrict recognition to a fixed area, enable ROI and draw it on the preview (Count Only / Inside Only / Outside Only)
+
+![NE Camera Panel Advanced settings: Enable AI Processing, PaddleOCR-v6, PP-OCRv6 working mode](/img/solutions/document-recognition/card-advanced-config.png)
+
+*Component edit dialog, Advanced tab: AI processing enabled with the PaddleOCR-v6 extension in PP-OCRv6 text-detection mode; the component's live preview is on the left*
 4. **Save**: the platform creates a Transform named `ne302-<device-id>-paddle_ocr_v6-text_detection` scoped to this device; the card shows **Pipeline Active**
 5. Every new capture is now processed automatically; turning processing off deletes the Transform, re-binding the card re-points it — no manual cleanup
 
@@ -124,6 +135,10 @@ The solution firmware is the **Docsnap** feature firmware (current delivery vers
 1. **Trigger**: place and remove documents several times; Records entries must match one-to-one, each with a flash; the camera re-arms itself once the document is removed — no reset needed
 2. **Platform storage**: after each trigger the device's `image_data` path updates with `trigger_type=ai_doc`
 3. **OCR pipeline**: text boxes and labels appear on the card image, with an "N detected" summary, recognized texts and timing; `virtual.paddle_ocr_v6.texts` metrics appear on the device
+
+![NeoMind device detail: the virtual.paddle_ocr_v6 metric family (texts / detections / inference_time_ms / source_ts)](/img/solutions/document-recognition/device-virtual-metrics.png)
+
+*Device detail page: the PP-OCR pipeline's virtual metrics shown alongside the device's native metrics (texts, detections, inference_time_ms, source_ts, all badged Virtual)*
 4. **Exit**: if business integration is required, configure Data Push / OpenAPI (see 4.9) and confirm delivery
 
 All four checks passing completes site acceptance.
@@ -178,14 +193,16 @@ Latest values from the device detail API (excerpt):
 
 ```json
 {
-  "image_data": "/api/images/NE302-20006C/image_data/1796018221_56b1.jpg",
+  "image_data": "/api/images/NE302-20006C/image_data/1796018221_56b1b81b701c52c5a4cf7478febee0b2.jpg",
   "metadata.trigger_type": "ai_doc",
   "metadata.timestamp": 1796018218,
-  "virtual.paddle_ocr_v6.texts": ["SF1352646889190", "Guangzhou → Chengdu", "2026-11-30"],
+  "virtual.paddle_ocr_v6.texts": ["UA-76955", "POLYJRYSTRETCHBABYRIB", "YID", "O", "3TOGUSOM", "SPOLOPAN", "MNMRU", "1000342385", "UEFADNTBY"],
   "virtual.paddle_ocr_v6.inference_time_ms": 1158,
   "virtual.paddle_ocr_v6.source_ts": 1796018218
 }
 ```
+
+> The example is a real recognition result from one `ai_doc`-triggered capture in the validation environment, kept verbatim — including OCR misreads of small distant text; output varies per frame, validate on site.
 
 ### 5.4 Integration advice
 
