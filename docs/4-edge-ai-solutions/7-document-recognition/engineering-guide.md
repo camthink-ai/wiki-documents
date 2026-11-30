@@ -67,17 +67,17 @@ flowchart LR
 
 ## 4. 方案搭建
 
-按以下顺序:**刷方案固件 → 相机上线自检 → 部署 NeoMind → 接入设备 → 安装扩展 → 配置流水线 → 联调**。
+按以下顺序:**升级固件与模型(Web) → 相机上线自检 → 部署 NeoMind → 接入设备 → 安装扩展 → 配置流水线 → 联调**。
 
-### 4.1 刷入方案固件(必需)
+### 4.1 升级固件并更换模型(Web 升级,必需)
 
-> **重要**:相机固件需升级为 **Docsnap 分支固件**(固件获取链接:待补充),否则放入文件不会自动抓拍。
+> **重要**:相机固件需通过 Web 升级为 **Docsnap 分支固件**(固件获取链接:待补充),否则放入文件不会自动抓拍。固件与模型均经相机 Web 页面上传,**无需 SWD 烧录**。
 
-方案固件升级后,设备端文档检测模型 **DocPresence**(DocAligner 模型包,Presence-Only 256 输入,模型版本 v4.9.1.0,检出置信度阈值 0.30)识别到纸张/面单即自动抓拍,照片 **MQTT 发布成功后**补光灯柔闪一次。
+固件升级后,设备端文档检测模型 **DocPresence**(DocAligner 模型包,Presence-Only 256 输入,模型版本 v4.9.1.0,检出置信度阈值 0.30)识别到纸张/面单即自动抓拍,照片 **MQTT 发布成功后**补光灯柔闪一次。
 
 1. 获取 Docsnap 分支固件包与 DocAligner 模型包(固件获取链接待补充;模型包下载见上方 BOM)
-2. 按 NE302 烧录流程刷入固件,流程见 [NE302 构建与烧录](/docs/neoeyes-ne302-series/software-guide/ne302-build-and-flash);采用 SWD 双槽烧录时,烧录成功不代表启动成功——重启后应确认系统服务正常加载
-3. 刷完后在**功能调试 → 相机设置**确认**当前模型**已加载 DocPresence 文档检测模型(设备界面显示串为 `DocAligner Presence-Only 256 (lcnet050 cut)`,为同一模型的内部命名)——模型上传与固定图片验证方法见 [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
+2. **Web 升级固件**:相机 Web 界面 → **系统设置 → 固件升级**,上传 Docsnap 分支固件 `_pkg.bin` 并确认升级,等待设备自动重启;升级过程保持供电稳定,勿断电、勿刷新页面。固件升级说明见 [NE302 System Maintenance](/docs/neoeyes-ne302-series/user-guide/ne302-system-maintenance)
+3. **Web 上传模型**:**功能调试 → 相机设置** → Current Model → **upload**,选择 DocAligner 模型包(`ne302_Model_v4.9.1.0_pkg.bin`),上传与校验完成后模型自动重载,界面显示串为 `DocAligner Presence-Only 256 (lcnet050 cut)`(即 DocPresence 的内部命名)——固定图片验证方法见 [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
 
 ![相机 Web 界面:当前模型已加载 DocPresence,实时取景中面单位于投放区](/img/solutions/document-recognition/camera-live-view.png)
 
@@ -214,7 +214,7 @@ PP-OCR 流水线为每张图像产出以下虚拟指标(前缀 `virtual.paddle_o
 
 | 现象 / 任务 | 处置 |
 |---|---|
-| 放入文件不触发 | 确认刷的是方案固件(4.1);"功能调试 → 相机设置"确认模型已加载、置信度阈值合理;检查取景中单据占比是否过小 |
+| 放入文件不触发 | 确认已 Web 升级 Docsnap 分支固件(4.1);"功能调试 → 相机设置"确认模型已加载、置信度阈值合理;检查取景中单据占比是否过小 |
 | 放纸后不闪灯 | 闪灯 = 照片发布成功:先查 MQTT 链路(相机"应用管理"页连接状态、NeoMind Broker 可达),链路正常后放入即恢复闪灯。闪光提示为固件固定行为,与 Lighting Management 补光设置无关 |
 | 断网期间的照片 | 自动本地保留并进入补传队列,网络恢复后补传(补传成功不补闪);以"抓拍设置 → 记录"核对补传结果 |
 | 卡片有图无文字 | 确认 Advanced 页 Enable AI Processing 已开启、扩展运行中;OCR 偶发空结果重放下一帧即可;文字密集图像耗时变长属正常(见第 7 节) |

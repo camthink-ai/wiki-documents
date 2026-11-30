@@ -67,17 +67,17 @@ General requirements:
 
 ## 4. Setup
 
-Order: **flash solution firmware → camera bring-up → deploy NeoMind → register device → install extension → configure pipeline → verification**.
+Order: **upgrade firmware & model (web) → camera bring-up → deploy NeoMind → register device → install extension → configure pipeline → verification**.
 
-### 4.1 Flash the solution firmware (required)
+### 4.1 Upgrade firmware and swap the model (web upgrade, required)
 
-> **Important**: the camera firmware must be upgraded to the **Docsnap branch firmware** (download link: to be added); otherwise the camera will not auto-capture when a document appears.
+> **Important**: the camera firmware must be web-upgraded to the **Docsnap branch firmware** (download link: to be added); otherwise the camera will not auto-capture when a document appears. Both the firmware and the model are uploaded through the camera's web pages — **no SWD flashing involved**.
 
 Once upgraded, the on-device document-detection model **DocPresence** (DocAligner model package, Presence-Only 256 input, model version v4.9.1.0, detection confidence threshold 0.30) triggers an automatic capture when paper or a label appears, and the fill light gives a **soft single flash once the photo publishes successfully** over MQTT.
 
 1. Obtain the Docsnap branch firmware package and the DocAligner model package (firmware download link: to be added; model download in the BOM above)
-2. Flash it following the NE302 process in [NE302 Build & Flash](/docs/neoeyes-ne302-series/software-guide/ne302-build-and-flash); with SWD dual-slot flashing, a successful flash does not guarantee a successful boot — after restart, confirm the system services come up
-3. Afterwards, on **Function Debug → Camera Settings**, confirm the **current model** is the DocPresence document-detection model (the device UI displays it as `DocAligner Presence-Only 256 (lcnet050 cut)` — internal naming for the same model) — for model upload and fixed-image validation see [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
+2. **Upgrade the firmware over the web**: in the camera web UI go to **System Settings → Firmware Upgrade**, upload the Docsnap branch firmware `_pkg.bin` and confirm; wait for the device to reboot automatically. Keep power stable and do not power off or refresh during the upgrade. See [NE302 System Maintenance](/docs/neoeyes-ne302-series/user-guide/ne302-system-maintenance)
+3. **Upload the model over the web**: on **Function Debug → Camera Settings** → Current Model click **upload** and choose the DocAligner package (`ne302_Model_v4.9.1.0_pkg.bin`); after upload and verification the model reloads automatically — the device UI displays it as `DocAligner Presence-Only 256 (lcnet050 cut)` (internal naming for DocPresence). For fixed-image validation see [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
 
 ![Camera web UI: DocPresence model loaded, live view showing the shipping label in the drop zone](/img/solutions/document-recognition/camera-live-view.png)
 
@@ -214,7 +214,7 @@ Latest values from the device detail API (excerpt):
 
 | Symptom / task | Handling |
 |---|---|
-| Placing a document does not trigger | Confirm the solution firmware is flashed (4.1); on Camera Settings confirm the model is loaded and the confidence threshold reasonable; check the document's share of the frame |
+| Placing a document does not trigger | Confirm the Docsnap branch firmware is installed via web upgrade (4.1); on Camera Settings confirm the model is loaded and the confidence threshold reasonable; check the document's share of the frame |
 | No flash after placing a document | The flash means the photo published successfully — check the MQTT link first (camera Application Management page connection status, NeoMind broker reachability); with the link healthy the next placement flashes again. The cue is fixed firmware behavior, unrelated to the Lighting Management fill-light settings |
 | Photos taken while offline | Kept locally and queued for automatic retransmission; no flash on retransmission — reconcile on the camera's Records page |
 | Image on card but no text | Confirm Enable AI Processing is on and the extension is running; occasional empty results clear on the next frame; text-dense images take longer (see section 7) |

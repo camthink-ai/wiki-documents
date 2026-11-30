@@ -19,7 +19,7 @@ The idea: **put the document in view — the camera shoots, the platform reads.*
 
 Place a CamThink **NeoEyes NE302** mini AI camera (38 × 38 mm, USB Type-C powered) at the capture point, flashed with the **solution firmware (Docsnap)**. The on-device model continuously checks the frame for a document: once one appears, the camera **captures automatically**, and once the photo publishes over MQTT the fill-light gives a **soft single flash** — "accepted, you can move on"; removing the document re-arms the camera for the next one. The image travels to the **NeoMind** platform, where the **PP-OCR pipeline** bound to that device runs text detection and recognition on every frame. Recognized text, coordinates and timing land as virtual metrics, shown on the dashboard next to the captured frame and available to business systems via Data Push / OpenAPI; while offline, photos are kept locally and retransmitted automatically once the network returns.
 
-> **Prerequisite**: the NE302 firmware must be upgraded to the **Docsnap branch firmware** (download link: to be added); for flashing and verification see the [Engineering Guide](./engineering-guide).
+> **Prerequisite**: the NE302 firmware must be web-upgraded to the **Docsnap branch firmware** (download link: to be added); for upgrade and verification steps see the [Engineering Guide](./engineering-guide).
 
 The whole chain is three steps: **place → auto capture → auto recognize.** All recognition runs locally on the NeoMind host (PP-OCR local inference) — no image or text ever leaves the local network.
 
