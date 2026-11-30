@@ -55,7 +55,7 @@ flowchart LR
     B[NeoMind 主机<br/>设备接入 - 图像落盘]
     B --> C[PP-OCR 流水线<br/>Transform 自动触发]
     C --> D[(虚拟指标<br/>时序存储)]
-    D --> E[仪表板 / Data Push / OpenAPI]
+    D --> E[仪表板 / 数据推送]
   end
 ```
 
@@ -139,23 +139,25 @@ flowchart LR
 ![NeoMind 设备详情:virtual.paddle_ocr_v6 系列虚拟指标(texts / detections / inference_time_ms / source_ts)](/img/solutions/document-recognition/device-virtual-metrics.png)
 
 *设备详情页:PP-OCR 流水线产出的虚拟指标与设备原生指标并列展示(texts、detections、inference_time_ms、source_ts 等,带 Virtual 标记)*
-4. **出口**:如需对接业务系统,配置 Data Push / OpenAPI(见 4.9)后确认字段送达
+4. **出口**:如需对接业务系统,先在平台"数据推送"页创建推送任务(见 4.9),放入一份单据并确认业务侧收到识别字段
 
 四项验证全部通过,点位交付验收即完成。
 
 ### 4.8 数据存储与展示
 
-- 抓拍原图:`data/images/<设备ID>/image_data/<时间戳>_<md5>.jpg`,经 REST `/api/images/...` 读取
+- 抓拍原图:设备详情页的 **Image Data** 卡片显示缩略图,点击可查看原图;仪表板卡片同步展示
 - 识别结果:虚拟指标写入设备时序存储,仪表板历史趋势与 AI Chat 均可查询
 - 仪表板:抓拍图、文字框叠加、"N detected" 摘要与识别文本标签同屏;历史卡片可回看
 
 ### 4.9 数据转发(可选)
 
-业务系统对接走 NeoMind 通用出口,不与本方案耦合:
+业务系统对接通过平台的**数据推送**完成,全程界面配置、不写代码:
 
-- **Data Push**:按事件把虚拟指标与图像 URL 推送到业务 Webhook
-- **OpenAPI**:业务侧轮询/拉取设备最新指标与图像
-- 配置方法见平台文档的数据推送章节;字段口径见第 5 节
+1. 平台左侧导航进入**数据推送**页,新建推送任务
+2. 选择设备(NE302)与要推送的虚拟指标(如 `virtual.paddle_ocr_v6.texts`),填写业务系统的 Webhook 地址,触发方式选按事件(页面字段以实机为准)
+3. 保存后放入一份单据验证:业务 Webhook 应收到含识别字段的推送
+
+推送状态与重试在数据推送任务列表中查看;字段口径见第 5 节。
 
 ## 5. 数据对接
 
@@ -189,20 +191,20 @@ PP-OCR 流水线为每张图像产出以下虚拟指标(前缀 `virtual.paddle_o
 
 ### 5.3 消费示例
 
-设备详情接口返回的最新值(节选):
+设备详情页展示的最新值(节选):
 
 ```json
 {
-  "image_data": "/api/images/NE302-20006C/image_data/1796018221_56b1b81b701c52c5a4cf7478febee0b2.jpg",
+  "image_data": "/api/images/NE302-20006C/image_data/1796040725_41b3da108e8f5b2b812e0b60139845d4.jpg",
   "metadata.trigger_type": "ai_doc",
-  "metadata.timestamp": 1796018218,
-  "virtual.paddle_ocr_v6.texts": ["UA-76955", "POLYJRYSTRETCHBABYRIB", "YID", "O", "3TOGUSOM", "SPOLOPAN", "MNMRU", "1000342385", "UEFADNTBY"],
-  "virtual.paddle_ocr_v6.inference_time_ms": 1158,
-  "virtual.paddle_ocr_v6.source_ts": 1796018218
+  "metadata.timestamp": 1796039902,
+  "virtual.paddle_ocr_v6.texts": ["Neutral", "10f1", "CENTER", "DISTRIENTIONCENTER", "ZONFULFILLMENT", "towolght", "ADAVENT", "10kg", "UnitedKingdom", "OunE103359", "DPGROUPLTD", "NN118LR", "ROEBUCKLANE", "0C000000", "BIRMINGHAM", "1004919745", "Phone:0121002500", "3448226", "B661BY", "NEXTDAY", "155018049197451", "service", "GB-NN118LR", "0065", "812-GB-NN118LR", "21/08/1904:10Web4.3.3-apl", "NN118LR155018049"],
+  "virtual.paddle_ocr_v6.inference_time_ms": 1853,
+  "virtual.paddle_ocr_v6.source_ts": 1796039902
 }
 ```
 
-> 示例为验证环境中一次 `ai_doc` 触发的真实识别结果,原样保留——包括 OCR 对远距小字区域的误读;实际输出随每帧画面变化,部署时以实机为准。
+> 示例为验证环境中一次 `ai_doc` 触发的真实识别结果(与"方案说明"首图为同一帧),原样保留——包括 OCR 对小字与反光区域的误读(如 DISTRIENTIONCENTER、towolght);实际输出随每帧画面变化,部署时以实机为准。
 
 ### 5.4 业务侧消费建议
 

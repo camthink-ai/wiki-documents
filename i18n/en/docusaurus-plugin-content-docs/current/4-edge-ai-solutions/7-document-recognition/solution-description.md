@@ -17,7 +17,7 @@ Warehouses, parcel stations, finance desks and archive rooms still rely on manua
 
 The idea: **put the document in view — the camera shoots, the platform reads.**
 
-Place a CamThink **NeoEyes NE302** mini AI camera (38 × 38 mm, USB Type-C powered) at the capture point, flashed with the **solution firmware (Docsnap)**. The on-device model continuously checks the frame for a document: once one appears, the camera **captures automatically**, and once the photo publishes over MQTT the fill-light gives a **soft single flash** — "accepted, you can move on"; removing the document re-arms the camera for the next one. The image travels to the **NeoMind** platform, where the **PP-OCR pipeline** bound to that device runs text detection and recognition on every frame. Recognized text, coordinates and timing land as virtual metrics, shown on the dashboard next to the captured frame and available to business systems via Data Push / OpenAPI; while offline, photos are kept locally and retransmitted automatically once the network returns.
+Place a CamThink **NeoEyes NE302** mini AI camera (38 × 38 mm, USB Type-C powered) at the capture point, after a **web upgrade to the Docsnap branch firmware**. The on-device model continuously checks the frame for a document: once one appears, the camera **captures automatically**, and once the photo publishes over MQTT the fill-light gives a **soft single flash** — "accepted, you can move on"; removing the document re-arms the camera for the next one. The image travels to the **NeoMind** platform, where the **PP-OCR pipeline** bound to that device runs text detection and recognition on every frame. Recognized text, coordinates and timing land as virtual metrics, shown on the dashboard next to the captured frame and available to business systems through the platform's Data Push capability; while offline, photos are kept locally and retransmitted automatically once the network returns.
 
 > **Prerequisite**: the NE302 firmware must be web-upgraded to the **Docsnap branch firmware** (download link: to be added); for upgrade and verification steps see the [Engineering Guide](./engineering-guide).
 
@@ -36,7 +36,7 @@ flowchart LR
     D --> E[Virtual metrics<br/>text / boxes / timing / timestamps]
   end
   E --> F[Dashboard<br/>frame + recognized text]
-  E --> G[Data Push / OpenAPI / Alerts]
+  E --> G[Data Push / Alerts]
 ```
 
 ## Components (BOM)

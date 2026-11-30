@@ -55,7 +55,7 @@ flowchart LR
     B[NeoMind host<br/>device access - image storage]
     B --> C[PP-OCR pipeline<br/>Transform auto-triggered]
     C --> D[(Virtual metrics<br/>time-series store)]
-    D --> E[Dashboard / Data Push / OpenAPI]
+    D --> E[Dashboard / Data Push]
   end
 ```
 
@@ -139,23 +139,25 @@ Once upgraded, the on-device document-detection model **DocPresence** (DocAligne
 ![NeoMind device detail: the virtual.paddle_ocr_v6 metric family (texts / detections / inference_time_ms / source_ts)](/img/solutions/document-recognition/device-virtual-metrics.png)
 
 *Device detail page: the PP-OCR pipeline's virtual metrics shown alongside the device's native metrics (texts, detections, inference_time_ms, source_ts, all badged Virtual)*
-4. **Exit**: if business integration is required, configure Data Push / OpenAPI (see 4.9) and confirm delivery
+4. **Exit**: if business integration is required, create a push task on the platform's Data Push page first (see 4.9), place a document, and confirm the recognition fields arrive on the business side
 
 All four checks passing completes site acceptance.
 
 ### 4.8 Storage and display
 
-- Captured frames: `data/images/<device>/image_data/<timestamp>_<md5>.jpg`, served via REST `/api/images/...`
+- Captured frames: the **Image Data** card on the device detail page shows the thumbnail — click it to view the full frame; the dashboard card shows it side by side
 - Recognition results: virtual metrics in the device time-series store, queryable from dashboard history and AI Chat
 - Dashboard: frame, text-box overlay, "N detected" summary and recognized-text chips on one screen
 
 ### 4.9 Data forwarding (optional)
 
-Business systems integrate through NeoMind's standard exits, decoupled from this solution:
+Business integration is completed through the platform's **Data Push** — configured entirely in the UI, no code:
 
-- **Data Push**: push virtual metrics and image URLs to a business webhook on events
-- **OpenAPI**: poll/pull the latest device metrics and images
-- Field semantics are covered in section 5
+1. Open the **Data Push** page in the platform navigation and create a push task
+2. Select the device (NE302) and the virtual metrics to push (e.g. `virtual.paddle_ocr_v6.texts`), enter the business system's webhook URL, and trigger on events (page fields as shown on the device)
+3. Save, then place a document to verify: the business webhook should receive a push containing the recognition fields
+
+Push status and retries are visible in the Data Push task list; field semantics are covered in section 5.
 
 ## 5. Data Integration
 
@@ -189,20 +191,20 @@ Pairing rule: the dashboard renders results only when `source_ts` matches the di
 
 ### 5.3 Consumption example
 
-Latest values from the device detail API (excerpt):
+Latest values shown on the device detail page (excerpt):
 
 ```json
 {
-  "image_data": "/api/images/NE302-20006C/image_data/1796018221_56b1b81b701c52c5a4cf7478febee0b2.jpg",
+  "image_data": "/api/images/NE302-20006C/image_data/1796040725_41b3da108e8f5b2b812e0b60139845d4.jpg",
   "metadata.trigger_type": "ai_doc",
-  "metadata.timestamp": 1796018218,
-  "virtual.paddle_ocr_v6.texts": ["UA-76955", "POLYJRYSTRETCHBABYRIB", "YID", "O", "3TOGUSOM", "SPOLOPAN", "MNMRU", "1000342385", "UEFADNTBY"],
-  "virtual.paddle_ocr_v6.inference_time_ms": 1158,
-  "virtual.paddle_ocr_v6.source_ts": 1796018218
+  "metadata.timestamp": 1796039902,
+  "virtual.paddle_ocr_v6.texts": ["Neutral", "10f1", "CENTER", "DISTRIENTIONCENTER", "ZONFULFILLMENT", "towolght", "ADAVENT", "10kg", "UnitedKingdom", "OunE103359", "DPGROUPLTD", "NN118LR", "ROEBUCKLANE", "0C000000", "BIRMINGHAM", "1004919745", "Phone:0121002500", "3448226", "B661BY", "NEXTDAY", "155018049197451", "service", "GB-NN118LR", "0065", "812-GB-NN118LR", "21/08/1904:10Web4.3.3-apl", "NN118LR155018049"],
+  "virtual.paddle_ocr_v6.inference_time_ms": 1853,
+  "virtual.paddle_ocr_v6.source_ts": 1796039902
 }
 ```
 
-> The example is a real recognition result from one `ai_doc`-triggered capture in the validation environment, kept verbatim — including OCR misreads of small distant text; output varies per frame, validate on site.
+> The example is a real recognition result from one `ai_doc`-triggered capture in the validation environment (the same frame as the hero image in the Solution Description), kept verbatim — including OCR misreads of small or reflective regions (e.g. DISTRIENTIONCENTER, towolght); output varies per frame, validate on site.
 
 ### 5.4 Integration advice
 
