@@ -65,7 +65,6 @@ General requirements:
 
 - MQTT reachability between camera and NeoMind host; the broker can be NeoMind's built-in MQTT service or an external one (configured on the camera's Data Transmission page)
 - Images above 1 MiB are chunked by the camera and reassembled by the platform — no extra setup
-- While offline, uploads follow the device retry policy; reconcile each capture on the camera's Records page
 
 ## 4. Setup
 
@@ -83,15 +82,16 @@ Complete the setup in seven steps, mapped to subsections 4.1–4.7:
 
 > **Important**: the firmware and the model are prerequisites for this solution and are both uploaded through the camera's web pages — **no SWD flashing involved**; the firmware must be the **Docsnap branch firmware**, otherwise the camera will not auto-capture when a document appears.
 
-**Step 1 · Download the two packages**:
+**Step 1 · Download the files to upgrade** (only the following two; everything else on the Releases page is unrelated to this solution):
 
-| Package | Where to get it |
+| File to upgrade | Where to get it |
 |---|---|
-| Docsnap branch firmware package (`_pkg.bin`) | [Docsnap Beta Releases](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta) |
-| DocAligner model package (`ne302_Model_v4.9.1.0_pkg.bin`) | [Download](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin) |
-| Source branch (only if you build the firmware yourself) | [feature/docsnap](https://github.com/camthink-ai/ne302/tree/feature/docsnap) |
+| Firmware app package: `ne302_App_signed_*_pkg.bin` (latest in the docsnap-beta section) | [Docsnap Beta Releases](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta) |
+| Document-detection model package: `ne302_Model_v4.9.1.0_pkg.bin` (specific to this solution) | [Download](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin) |
 
-**Step 2 · Upgrade the firmware over the web**: in the camera web UI go to **System Settings → Firmware Upgrade**, upload the Docsnap firmware `_pkg.bin` and confirm, then wait for the device to reboot automatically; keep power stable and do not power off or refresh during the upgrade (see [NE302 System Maintenance](/docs/neoeyes-ne302-series/user-guide/ne302-system-maintenance))
+> Note: `ne302_Model_v4.0.0.0_pkg.bin` on the Releases page is the generic base model, **not** this solution's document-detection model — don't grab it by mistake; the source branch [feature/docsnap](https://github.com/camthink-ai/ne302/tree/feature/docsnap) is only for building the firmware yourself.
+
+**Step 2 · Upgrade the firmware over the web**: in the camera web UI go to **System Settings → Firmware Upgrade**, upload `ne302_App_signed_*_pkg.bin` (Application import box) and confirm, then wait for the device to reboot automatically; keep power stable and do not power off or refresh during the upgrade (see [NE302 System Maintenance](/docs/neoeyes-ne302-series/user-guide/ne302-system-maintenance))
 
 **Step 3 · Upload the model over the web**: on **Function Debug → Camera Settings** → Current Model click `upload` and choose the DocAligner package; after upload and verification the model reloads automatically, and the UI displays it as `DocAligner Presence-Only 256 (lcnet050 cut)` (internal naming for DocPresence); for fixed-image validation see [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
 
@@ -114,7 +114,7 @@ These behaviors passed six-day soak testing and four on-device acceptance checks
 1. Assemble, power and connect the NE302 following [NE302 Quick Start](/docs/neoeyes-ne302-series/ne302-quick-start)
 2. Open the camera web UI and log in
 3. Adjust framing and fill light under **Hardware Management**; for dim points trigger once for real and check the result on the Records page (preview alone is not enough to judge fill light)
-4. **Understand the flash cue**: the soft flash (~250 ms) means the photo **published successfully** and entered the upload pipeline — not merely "captured". The cue is driven directly by the solution firmware and is **fixed behavior, not configurable**; it is independent of the Hardware Management → Lighting Management page, which only controls the fill light's illumination state (always on / off / custom) and does not affect the cue. While offline the photo is kept locally (no flash) and retransmitted automatically on recovery (no flash on retransmission)
+4. **Understand the flash cue**: the soft flash (~250 ms) means the photo **published successfully** — not merely "captured"; the behavior is fixed, not configurable, and independent of the Lighting Management fill-light settings. While offline the photo is kept locally (no flash) and retransmitted automatically on recovery
 5. Place a test document in view, open **Capture Settings → Records**: a record at the matching time with trigger type `ai_doc` should appear, and the fill light flashes once
 6. Records stay "pending" until 4.4 configures upload; for pure local validation you may pick "store only" for now
 

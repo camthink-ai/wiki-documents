@@ -46,7 +46,7 @@ flowchart LR
 | # | 组成 | 型号 / 规格 | 数量 | 职责 |
 |---|---|---|---|---|
 | 1 | 边缘 AI 相机 | NeoEyes **NE302**(STM32N6,白光补光 LED,双色指示灯) | 每点位 1 台 | 端侧单据检测、自动抓拍、闪光提示 |
-| 2 | 方案固件 | NE302 **Docsnap 分支固件**([下载固件包](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta),源码分支 [feature/docsnap](https://github.com/camthink-ai/ne302/tree/feature/docsnap)) | 1 套 | 端侧识别、自动抓拍与闪光提示 |
+| 2 | 方案固件 | NE302 **Docsnap 分支固件**([下载固件包 `ne302_App_signed_*_pkg.bin`](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta),源码分支 [feature/docsnap](https://github.com/camthink-ai/ne302/tree/feature/docsnap)) | 1 套 | 端侧识别、自动抓拍与闪光提示 |
 | 3 | 文档检测模型 | DocAligner 模型包(DocPresence v4.9.1.0,[下载 ne302_Model_v4.9.1.0_pkg.bin](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin)) | 1 套 | 经相机"功能调试 → 相机设置"上传 |
 | 4 | 供电与安装附件 | USB Type-C 电源(或 USB 电池组)/ 磁吸与支架 | 按需 | 相机部署配套 |
 | 5 | 网络 | Wi-Fi(含 HaLow)/ Cat-1 / 以太网 | 按需 | 图像回传 |

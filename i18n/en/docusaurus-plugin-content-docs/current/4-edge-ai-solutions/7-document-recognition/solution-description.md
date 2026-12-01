@@ -46,7 +46,7 @@ flowchart LR
 | # | Component | Model / Spec | Qty | Role |
 |---|---|---|---|---|
 | 1 | Edge AI camera | NeoEyes **NE302** (STM32N6, white fill-light LED, dual-color indicator) | 1 per point | On-device document detection, auto capture, flash cue |
-| 2 | Solution firmware | NE302 **Docsnap branch firmware** ([download the firmware package](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta), source branch [feature/docsnap](https://github.com/camthink-ai/ne302/tree/feature/docsnap)) | 1 set | On-device detection, auto capture and flash cue |
+| 2 | Solution firmware | NE302 **Docsnap branch firmware** ([download `ne302_App_signed_*_pkg.bin`](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta), source branch [feature/docsnap](https://github.com/camthink-ai/ne302/tree/feature/docsnap)) | 1 set | On-device detection, auto capture and flash cue |
 | 3 | Document-detection model | DocAligner model package (DocPresence v4.9.1.0, [download ne302_Model_v4.9.1.0_pkg.bin](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin)) | 1 set | Uploaded via the camera's "Function Debug → Camera Settings" |
 | 4 | Power & mounting | USB Type-C adapter (or USB power bank) / magnetic mount & bracket | as needed | Deployment hardware |
 | 5 | Network | Wi-Fi (incl. HaLow) / Cat-1 / Ethernet | as needed | Image upload |
