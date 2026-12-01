@@ -135,13 +135,9 @@ Platform navigation **AI Agents → Create AI Agent**, then work through the thr
 
 Click **Save agent**; use **Dry run** to test one execution without saving first.
 
-![Agent edit form: mission prompt, data source, tool policy and the 12 output fields](https://resources.camthink.ai/wiki/img/edge-ai-solutions/waybill-field-extraction/engineering-guide/agent-edit-config.png)
+![Agent edit form (stitched): top — mission prompt, data source, tool policy and the 12 fields; bottom — event trigger, guardrails and notifications](https://resources.camthink.ai/wiki/img/edge-ai-solutions/waybill-field-extraction/engineering-guide/agent-edit-config.png)
 
-*Edit Agent form: Model set to MiniCPM-V-4.7-1B; Model tools set to Scoped allowlist with shell checked; JSON fields on with 12 fields defined*
-
-![Agent trigger and guardrail configuration](https://resources.camthink.ai/wiki/img/edge-ai-solutions/waybill-field-extraction/engineering-guide/agent-edit-trigger.png)
-
-*Schedule, Guardrails & Notifications: trigger type Event, source device NE302 checked, Failure breaker at 3*
+*Edit Agent form (two segments stitched, the duplicated field list kept once): top — Model set to MiniCPM-V-4.7-1B, Model tools set to Scoped allowlist with shell checked, JSON fields on with 12 fields defined; bottom — trigger type Event, source device NE302 checked, Failure breaker at 3, notifications as needed*
 
 **The full prompt** (paste into Mission, replace the device ID):
 

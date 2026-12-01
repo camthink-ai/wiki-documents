@@ -135,13 +135,9 @@ flowchart LR
 
 点 **Save agent** 保存;可用 **Dry run** 在不落配置的情况下先试跑一次。
 
-![Agent 编辑表单:提示词、数据源、工具策略与 12 个输出字段](https://resources.camthink.ai/wiki/img/edge-ai-solutions/waybill-field-extraction/engineering-guide/agent-edit-config.png)
+![Agent 编辑表单(拼接图):上段为提示词、数据源、工具策略与 12 个字段;下段为事件触发、熔断与通知](https://resources.camthink.ai/wiki/img/edge-ai-solutions/waybill-field-extraction/engineering-guide/agent-edit-config.png)
 
-*Edit Agent 表单:Model 选 MiniCPM-V-4.7-1B;Model tools 选 Scoped allowlist 并勾选 shell;JSON fields 开启并定义 12 个字段*
-
-![Agent 触发与防护配置:事件触发、熔断与通知](https://resources.camthink.ai/wiki/img/edge-ai-solutions/waybill-field-extraction/engineering-guide/agent-edit-trigger.png)
-
-*Schedule, Guardrails & Notifications:触发方式 Event,事件源勾选 NE302,Failure breaker 为 3*
+*Edit Agent 表单(两段拼接,重复的字段清单只保留一处):上段——Model 选 MiniCPM-V-4.7-1B,Model tools 选 Scoped allowlist 并勾选 shell,JSON fields 开启并定义 12 个字段;下段——触发方式 Event,事件源勾选 NE302,Failure breaker 为 3,Notify 按需开启*
 
 **提示词全文**(复制到 Mission,替换设备 ID):
 
