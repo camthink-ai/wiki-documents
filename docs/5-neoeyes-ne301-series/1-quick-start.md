@@ -369,7 +369,7 @@ NE301 支持 WiFi、Cat-1、POE 与 Wi-Fi HaLow 通信方案（按机型硬件�
 
 页面顶部 **Firmware Information** 逐项显示六个组件版本（App / Web / AI 模型 / FSBL / WakeCore / WiFi 固件，4.x 与固件大版本对齐）。App / Web 为日常升级对象；WiFi 固件不匹配时 Web 自动引导升级（推送到芯片约 1–3 分钟，期间勿断电）。
 
-**升级方式**：点击 **Import Firmware** 上传对应 `_pkg.bin`（App / Web / AI 模型 / 配置文件）；FSBL / WiFi / 整合包入口在 **Advanced Options** 中。整机升级推荐**整合包一键升级**——上传 `*_bundle.bin` 一次完成，支持分区表迁移，同版本条目可跳过。固件按版本从 [GitHub Releases](https://github.com/camthink-ai/ne301/releases) 下载。配置导入为合并语义（缺失项保留设备当前值），导出一键备份当前配置；模型导入见 [1.3 模型管理](#_3-模型管理)。
+**升级方式**：点击 **Import Firmware** 上传对应 `_pkg.bin`（App / Web / AI 模型 / 配置文件）；FSBL / WiFi / 整合包入口在 **Advanced Options** 中。整机升级推荐**整合包一键升级**——上传 `*_bundle.bin` 一次完成，支持分区表迁移，同版本条目可跳过。固件按版本从 [GitHub Releases](https://github.com/camthink-ai/ne301/releases) 下载。配置导入为合并语义（缺失项保留设备当前值），导出一键备份当前配置；模型导入见 [1.3 模型管理](#13-模型管理)。
 
 <div style={{ textAlign: 'center', margin: '12px 0' }}>
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-series/quick-start/firmware-import-advanced.png" alt="导入固件对话框与高级选项" style={{ maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />

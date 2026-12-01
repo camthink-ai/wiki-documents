@@ -6,6 +6,11 @@ All notable changes to the CamThink Wiki documentation will be documented in thi
 
 > This changelog reflects updates starting from **2025-12-23**. Major changes prior to this date are not recorded.
 
+## [2026-12-01]
+
+### Added
+- **Waybill Field Extraction solution**: New Edge AI solution docs (Solution Description + Engineering Guide, CN/EN) — an NE302 (Docsnap firmware) auto-captures a waybill, a NeoMind AI Agent powered by the built-in MiniCPM-V-4.7-1B vision model extracts 12 customizable fields per the prompt on image_data events, writes each field back as a device virtual metric (virtual.ocr.*), and the fields are consumed on the device detail page, 12 dashboard cards and an event-driven Webhook push; covers BOM, topology, the three-section Agent form walkthrough with the full extraction prompt, dashboard binding, data-push configuration, prompt customization and operations. All steps are UI-configured, validated live on neomind.camthink.ai (CN/EN).
+
 ## [2026-11-30]
 
 ### Added
