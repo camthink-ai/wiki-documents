@@ -260,7 +260,7 @@ All four checks passing completes site acceptance:
 
 - One push per subscribed field; `source_id` identifies the source field (e.g. `device:20006C:virtual.ocr.carrier`) — route records into your system by it
 - One capture triggers several pushes; deduplicate on `source_id` + `timestamp`
-- To receive all 12 fields at once, have the Agent additionally write one summary metric (e.g. `virtual.ocr.json`, the whole JSON as a string) per the prompt, and subscribe to that one only
+- To receive all fields of one capture, widen the subscription pattern to `device:<device-id>:virtual.ocr.*` — one capture then pushes several messages (one per field), and the business side aggregates them into a single record by `timestamp`
 
 ### 5.3 Prompt customization guide
 

@@ -260,7 +260,7 @@ Rules for the shell calls:
 
 - 每个订阅字段各推一条,`source_id` 标明来源字段(如 `device:20006C:virtual.ocr.carrier`),按其分流入库
 - 同一次抓拍会触发多条推送,业务侧按 `source_id` + `timestamp` 去重
-- 需要一次收全 12 字段时,可在提示词中让 Agent 额外写一个汇总指标(如 `virtual.ocr.json`,值为整份 JSON 字符串),只订阅它即可
+- 需要一次收全单次抓拍的字段时,把订阅模式放宽为 `device:<设备ID>:virtual.ocr.*`——一次抓拍会推送多条(逐字段),业务侧按 `timestamp` 将同批推送聚合为一条记录
 
 ### 5.3 提示词定制指南
 
