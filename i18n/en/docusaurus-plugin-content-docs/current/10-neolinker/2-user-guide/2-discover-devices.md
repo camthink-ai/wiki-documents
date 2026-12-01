@@ -30,6 +30,8 @@ A device in configuration mode advertises itself over BLE (model code, address s
 
 In configuration mode a device opens a hotspot: the target SSID convention is `CT-AP-<address suffix>`, while current NE101 firmware still uses the legacy `<MODEL>_<MAC suffix>` (e.g. `NE101-P_BBC6DC`) and EK410 uses the same legacy form (`EK410_<MAC suffix>`) — recognize both prefixes. NeoLinker scans the WLAN for such SSIDs and lists them. After picking a device, **the app joins the device hotspot itself** (your current Wi-Fi drops meanwhile and is restored afterwards; the EK410 hotspot is WPA2-protected and the app supplies the passphrase), and the provisioning session then runs with the same semantics as BLE (CT-Prov over HTTP).
 
+The prerequisites differ by system: hotspot enumeration needs administrator rights on Windows, and Location Services authorization on macOS (asked for at the first scan; without it the AP channel shows as limited) — see [Install & Setup](./1-install-setup.md).
+
 Default softAP addresses by model:
 
 | Model | Default softAP address |

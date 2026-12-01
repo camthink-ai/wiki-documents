@@ -21,7 +21,7 @@ Runs with normal user rights, but **on Windows the softAP channel's hotspot enum
 | Item | Requirement | Notes |
 | ---- | ---- | ---- |
 | OS | Windows 10/11 x64 | Primary supported platform |
-| OS | macOS (Apple Silicon) | Experimental: compiled and tested by CI, never run on hardware |
+| OS | macOS (Apple Silicon) | Experimental: hotspot discovery and the hotspot join have been tried on hardware; everything else is compiled and tested by CI only |
 | Runtime | WebView2 Evergreen | Windows only; preinstalled on Windows 11 and most updated Windows 10; the embedded NE503 management page depends on it |
 | Bluetooth | A BLE-capable Bluetooth adapter | Only needed for the BLE channel; softAP / LAN work without it |
 | Network | WLAN adapter / Ethernet | The softAP channel uses WLAN; the LAN channel (CT-Disc) uses Ethernet or same-subnet WLAN |
@@ -47,13 +47,19 @@ The embedded browser (the NE503 management page) is based on WebView2. If the ap
 
 ## macOS (experimental)
 
-The macOS build passes CI (static analysis, tests, and a release build on a macOS runner) and shares the Windows feature set: BLE / softAP / LAN discovery, provisioning, receipts, the self-check's Wi-Fi state, the embedded device management page, and camera QR scanning. But it **has never been run on hardware** — every macOS-specific path is compile-validated only. Treat it as experimental until the checks below pass on a real Mac:
+The macOS build passes CI (static analysis, tests, and a release build on a macOS runner) and shares the Windows feature set: BLE / softAP / LAN discovery, provisioning, receipts, the self-check's Wi-Fi state, the embedded device management page, and camera QR scanning. It has been tried on one Mac (Apple Silicon, macOS 26) with an NE101, using the CI build: after the location prompt the hotspot showed up and NeoLinker joined it. The rest is compile-validated only. Treat it as experimental until the checks below pass on a real Mac:
 
-- The embedded management page loading the softAP page over plain http, and the NE503 page over its self-signed certificate;
+- The embedded management page loading the softAP page over plain http (it loaded on one run and failed on another; the cause of the failure is not known yet), and the NE503 page over its self-signed certificate;
+- CT-Disc discovery of an NE503 on the LAN (not seen on that Mac yet);
 - `mobile_scanner` camera selection and detection rate;
-- How device web pages handle focus under the system web view (WKWebView).
+- How device web pages handle focus under the system web view (WKWebView);
+- Denying Location Services, the two settings shortcuts, and restoring the previous Wi-Fi after leaving the device hotspot.
 
-Getting a build: run the `ci` workflow manually with **build** enabled under [NeoLinker's Actions](https://github.com/camthink-ai/NeoLinker/actions/workflows/ci.yml), then download the `neolinker-macos-arm64` artifact. The artifact is unsigned: right-click the app and choose "Open" the first time.
+Getting a build: run the `ci` workflow manually with **build** enabled under [NeoLinker's Actions](https://github.com/camthink-ai/NeoLinker/actions/workflows/ci.yml), then download the `neolinker-macos-arm64` artifact. The artifact is unsigned: right-click the app and choose "Open" the first time. Because it is unsigned, a new build may make the system ask for the two permissions below again.
+
+Scanning for device hotspots needs **Location Services** authorization: macOS only shows Wi-Fi network names to apps that have it, and NeoLinker never reads your position. The first scan asks for it; while it is not granted the AP channel shows as limited, and the AP card's details offer a shortcut to the setting.
+
+On macOS 15 and later the system also asks for **Local Network** access the first time the app reaches a device on the LAN. Allow it: the device page after joining a hotspot, and CT-Disc discovery of an NE503, both depend on it.
 
 If the embedded management page cannot load, its failure panel can open the page in the system browser; if the camera cannot open, image upload still works.
 

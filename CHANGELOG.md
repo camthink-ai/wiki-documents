@@ -6,6 +6,11 @@ All notable changes to the CamThink Wiki documentation will be documented in thi
 
 > This changelog reflects updates starting from **2025-12-23**. Major changes prior to this date are not recorded.
 
+## [2026-12-01]
+
+### Changed
+- **NeoLinker docs reflect macOS hardware testing**: "Install & Setup" and "Troubleshooting" no longer say the macOS build has never been run on hardware — hotspot discovery and the hotspot join have been tried on macOS 26, everything else is still validated by CI — and the checklist gains CT-Disc discovery of an NE503, the location deny path, the settings shortcuts and the Wi-Fi restore. Added the Location Services and Local Network permissions; rewrote the macOS AP troubleshooting entry (the first scan prompts for location, the AP card links to the setting) and added a Local Network check under "NE503 not discovered on the LAN"; the softAP section of "Discover Devices" now lists the per-system prerequisites (zh + en).
+
 ## [2026-11-30]
 
 ### Added

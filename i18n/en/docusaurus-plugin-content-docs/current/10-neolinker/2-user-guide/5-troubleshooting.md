@@ -70,7 +70,8 @@ Install the [WebView2 Evergreen runtime](https://developer.microsoft.com/microso
 - Confirm both are on the **same subnet** (CT-Disc uses UDP multicast, which does not cross subnets by default);
 - Check that switches / routers forward multicast;
 - Wait a few seconds — the device announces `ct-announce` periodically;
-- Confirm the device firmware supports CT-Disc.
+- Confirm the device firmware supports CT-Disc;
+- On macOS 15 and later, confirm NeoLinker is enabled under System Settings › Privacy & Security › Local Network: CT-Disc relies on UDP multicast, and receiving multicast needs this permission.
 
 ## Delivery succeeded, but the device never joins Wi-Fi
 
@@ -84,13 +85,14 @@ The exception is the EK410 softAP channel: the device tries to join the Wi-Fi fi
 
 ## Issues on macOS
 
-The macOS build is experimental: it has passed CI only and has never been run on hardware.
+The macOS build is experimental: hotspot discovery and the hotspot join have been tried on a Mac running macOS 26; everything else is still validated by CI only.
 
 - **The app will not open, with an "unidentified developer" warning**: the build is unsigned. Find the app in Finder, right-click it, choose "Open", and confirm once more;
 - **The self-check shows the softAP channel unavailable**: make sure Wi-Fi is turned on. With Wi-Fi off, the scan page shows a limited state and offers an "Open Wi-Fi settings" button;
-- **The softAP channel stays empty**: on macOS 10.15 and later, Wi-Fi scans require Location Services authorization; without it this channel stays empty and reports no error. Check whether NeoLinker is allowed under System Settings › Privacy & Security › Location Services; this behaviour has not been confirmed on hardware yet — if needed, fall back to the BLE channel or QR entry;
+- **The self-check shows the AP channel as limited, with a location reason**: macOS only shows Wi-Fi network names to apps authorized for Location Services, and the app never reads your position. The first scan brings up the system prompt; choose "Allow" and the AP channel becomes available again shortly. If "Don't Allow" was chosen earlier, turn NeoLinker on under System Settings › Privacy & Security › Location Services, or use the "Open Location Services settings" button on the AP card's details. CI builds are unsigned, so a new build may make the system ask again;
+- **The system asks for Local Network access**: this appears on macOS 15 and later. Choose "Allow": talking to devices on the LAN — the device page after joining a hotspot, CT-Disc discovery of an NE503 — depends on it;
 - **Camera QR scanning unavailable**: make sure NeoLinker is allowed under System Settings › Privacy & Security › Camera; if it still fails, switch to image upload;
-- **The embedded management page fails to load**: the failure panel offers a button to open the page in the system browser instead.
+- **The embedded management page fails to load**: press "Retry" first; if it still fails, use the button on the failure panel to open the page in the system browser. On one Mac the first load right after joining failed while the system browser opened the page fine; the cause is still being looked into.
 
 ## Other
 
