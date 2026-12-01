@@ -21,7 +21,7 @@ The idea: **put the document in view — the camera shoots, the platform reads.*
 
 Place a CamThink **NeoEyes NE302** mini AI camera (38 × 38 mm, USB Type-C powered) at the capture point, after a **web upgrade to the Docsnap branch firmware**. The on-device model continuously checks the frame for a document: once one appears, the camera **captures automatically**, and once the photo publishes over MQTT the fill-light gives a **soft single flash** — "accepted, you can move on"; removing the document re-arms the camera for the next one. The image travels to the **NeoMind** platform, where the **PP-OCR pipeline** bound to that device runs text detection and recognition on every frame. Recognized text, coordinates and timing land as virtual metrics, shown on the dashboard next to the captured frame and available to business systems through the platform's Data Push capability; while offline, photos are kept locally and retransmitted automatically once the network returns.
 
-> **Prerequisite**: the NE302 firmware must be web-upgraded to the **Docsnap branch firmware** (download link: to be added); for upgrade and verification steps see the [Engineering Guide](./engineering-guide).
+> **Prerequisite**: the NE302 firmware must be web-upgraded to the **Docsnap branch firmware** (firmware package on the [Docsnap Beta Releases](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta) page); for upgrade and verification steps see the [Engineering Guide](./engineering-guide).
 
 The whole chain is three steps: **place → auto capture → auto recognize.** All recognition runs locally on the NeoMind host (PP-OCR local inference) — no image or text ever leaves the local network.
 
@@ -46,7 +46,7 @@ flowchart LR
 | # | Component | Model / Spec | Qty | Role |
 |---|---|---|---|---|
 | 1 | Edge AI camera | NeoEyes **NE302** (STM32N6, white fill-light LED, dual-color indicator) | 1 per point | On-device document detection, auto capture, flash cue |
-| 2 | Solution firmware | NE302 **Docsnap branch firmware** (download link: to be added) | 1 set | On-device detection, auto capture and flash cue |
+| 2 | Solution firmware | NE302 **Docsnap branch firmware** ([download `ne302_App_signed_*_pkg.bin`](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta), source branch [feature/docsnap](https://github.com/camthink-ai/ne302/tree/feature/docsnap)) | 1 set | On-device detection, auto capture and flash cue |
 | 3 | Document-detection model | DocAligner model package (DocPresence v4.9.1.0, [download ne302_Model_v4.9.1.0_pkg.bin](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin)) | 1 set | Uploaded via the camera's "Function Debug → Camera Settings" |
 | 4 | Power & mounting | USB Type-C adapter (or USB power bank) / magnetic mount & bracket | as needed | Deployment hardware |
 | 5 | Network | Wi-Fi (incl. HaLow) / Cat-1 / Ethernet | as needed | Image upload |
