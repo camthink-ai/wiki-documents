@@ -15,6 +15,8 @@ tags: [NE302, AI Agent, MiniCPM, waybill field extraction]
 
 In parcel, warehouse and pickup scenarios, a waybill photo is usually just an "archive" — what business systems actually need are fields that can go straight into a database: tracking number, carrier, service type, receiver, contact phone. Manual entry from photos is slow and error-prone; the [Document Recognition solution](../7-document-recognition/solution-description) turns a waybill into a full text list, but the business system still has to pull the fields out of that text pile. Many systems want something more direct: **image in, fields out.**
 
+That shortcut is now practical on local hardware: the **MiniCPM** end-side model series open-sourced by OpenBMB (the organization built by ModelBest and Tsinghua University's NLP lab) delivers solid image text recognition (OCR) and document understanding at small parameter sizes — its multimodal branch **MiniCPM-V** reads waybills and documents without any cloud API (see [OpenBMB/MiniCPM](https://github.com/OpenBMB/MiniCPM)). This solution is built on exactly that: a MiniCPM-V model running inside NeoMind turns each captured waybill directly into business fields.
+
 ## Solution
 
 The idea: **capture one waybill, get database-ready fields directly.**
