@@ -23,9 +23,9 @@ tags: [NE302, AI Agent, 面单字段提取, 工程实施]
 
 不适用的场景:需要面单**全文文字与文字框坐标**(用[文档识别方案](../7-document-recognition/engineering-guide)的 PP-OCR 流水线,与本方案互补);版面极端混乱且要求字段 100% 准确(小参数量视觉模型存在字段级误差,需保留人工复核通道)。
 
-### 识别范围:12 个字段(可自定义)
+### 识别范围:样例配置的 12 个字段(可自定义)
 
-方案默认抽取 12 个面单字段,每个字段写回一个设备虚拟指标 `virtual.ocr.<字段名>`:
+样例配置抽取以下 12 个面单字段(以验证用 DPD 面单为例;字段清单可自定义,调整方法见 5.3),每个字段写回一个设备虚拟指标 `virtual.ocr.<字段名>`:
 
 | 字段 | 虚拟指标 | 含义 | 实测示例值 |
 |---|---|---|---|
@@ -139,7 +139,7 @@ flowchart LR
 
 *Edit Agent 表单(两段拼接,重复的字段清单只保留一处):上段——Model 选 MiniCPM-V-4.7-1B,Model tools 选 Scoped allowlist 并勾选 shell,JSON fields 开启并定义 12 个字段;下段——触发方式 Event,事件源勾选 NE302,Failure breaker 为 3,Notify 按需开启*
 
-**提示词全文**(复制到 Mission,替换设备 ID):
+**提示词全文**(复制到 Mission,替换设备 ID;提示词针对验证用 DPD 面单样例,字段与自查规则按你要识别的单据调整,见 5.3):
 
 ```text
 You are a parcel waybill information extraction engine. Extract every specified field from the waybill image reported by the device.
@@ -180,7 +180,7 @@ Rules for the shell calls:
 
 > **提示词三条硬规则**(改动提示词时勿删):① 逐字段调用 `neomind device write-metric <设备ID> --metric virtual.ocr.<字段> --value '<值>'` 写回;② 值必须单引号包裹——含空格的值不加引号会被截断成首字母;③ 值内不含任何引号,换行替换为"逗号 + 空格"。
 
-**JSON fields 字段清单**(字段名 + 描述,描述为英文原文、注入提示词):
+**JSON fields 字段清单**(样例字段;字段名 + 描述,描述为英文原文、注入提示词):
 
 | 字段名 | 描述 |
 |---|---|
@@ -214,7 +214,7 @@ Rules for the shell calls:
 ### 4.5 配置仪表板字段卡片
 
 1. **Visual Dashboard → New Dashboard**,命名如 `NE302-Waybill-OCR`
-2. 从组件库添加 12 个数值卡片,数据源分别绑定设备 NE302 的 `virtual.ocr.*` 指标(类型选**设备指标**,读取模式 latest)
+2. 从组件库添加 12 个数值卡片,数据源分别绑定设备 NE302 的 `virtual.ocr.*` 指标(类型选**设备指标**,读取模式 latest;卡片与样例字段一一对应,字段清单调整后随之增减)
 3. 绑定注意:数据源必须选**设备指标**——Agent 的 `ai:` 数据源后端有值,但前端组件不渲染,绑了会显示空白
 4. 保存后放入一份面单:卡片值随每次抓拍自动刷新
 

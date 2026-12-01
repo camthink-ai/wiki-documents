@@ -23,9 +23,9 @@ The core action: **place a waybill in the camera's view, and the fields land in 
 
 Not a fit: you need the **full text with text-box coordinates** (use the PP-OCR pipeline of the [Document Recognition solution](../7-document-recognition/engineering-guide) — complementary to this one); or the layout is extremely messy and fields must be 100% accurate (small vision models have field-level errors — keep a manual-review channel).
 
-### Extraction scope: 12 fields (customizable)
+### Extraction scope: the 12 fields of the sample configuration (customizable)
 
-By default the solution extracts 12 waybill fields, each written back as a device virtual metric `virtual.ocr.<field>`:
+The sample configuration extracts the following 12 waybill fields (using the DPD waybill from our validation as the example; the field list is customizable — see 5.3), each written back as a device virtual metric `virtual.ocr.<field>`:
 
 | Field | Virtual metric | Meaning | Real sample value |
 |---|---|---|---|
@@ -139,7 +139,7 @@ Click **Save agent**; use **Dry run** to test one execution without saving first
 
 *Edit Agent form (two segments stitched, the duplicated field list kept once): top — Model set to MiniCPM-V-4.7-1B, Model tools set to Scoped allowlist with shell checked, JSON fields on with 12 fields defined; bottom — trigger type Event, source device NE302 checked, Failure breaker at 3, notifications as needed*
 
-**The full prompt** (paste into Mission, replace the device ID):
+**The full prompt** (paste into Mission, replace the device ID; the prompt targets the DPD test waybill from our validation — adapt its fields and self-check rules to your own document type, see 5.3):
 
 ```text
 You are a parcel waybill information extraction engine. Extract every specified field from the waybill image reported by the device.
@@ -180,7 +180,7 @@ Rules for the shell calls:
 
 > **Three hard rules in the prompt** (keep them when editing): ① each field is written back by calling `neomind device write-metric <device-id> --metric virtual.ocr.<field> --value '<value>'`; ② values are wrapped in single quotes — an unquoted value with spaces gets truncated to its first letter; ③ values contain no quotes, and newlines become "comma + space".
 
-**JSON fields list** (field name + description; descriptions are verbatim English, injected into the prompt):
+**JSON fields list** (sample fields; field name + description, descriptions are verbatim English and injected into the prompt):
 
 | Field | Description |
 |---|---|
@@ -214,7 +214,7 @@ Rules for the shell calls:
 ### 4.5 Configure the dashboard field cards
 
 1. **Visual Dashboard → New Dashboard**, named e.g. `NE302-Waybill-OCR`
-2. Add 12 value cards from the component library, each bound to one of the device NE302's `virtual.ocr.*` metrics (data source type **device metric**, read mode latest)
+2. Add 12 value cards from the component library, each bound to one of the device NE302's `virtual.ocr.*` metrics (data source type **device metric**, read mode latest; the cards mirror the sample fields one-to-one and follow any field-list changes)
 3. Binding note: the data source must be a **device metric** — the Agent's `ai:` data source has values on the backend but is not rendered by frontend components, so binding it shows a blank card
 4. Save, then place a waybill: the card values refresh with every capture
 

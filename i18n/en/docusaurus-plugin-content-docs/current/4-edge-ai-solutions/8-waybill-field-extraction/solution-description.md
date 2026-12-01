@@ -36,10 +36,10 @@ flowchart LR
   subgraph NeoMind Host
     B[Device image_data<br/>event trigger]
     B --> C[AI Agent<br/>MiniCPM-V-4.7-1B<br/>extracts fields per prompt]
-    C -->|field-by-field write-back| D[(virtual.ocr.*<br/>12 virtual metrics)]
+    C -->|field-by-field write-back| D[(virtual.ocr.*<br/>custom field metrics)]
   end
   D --> E[Device detail page<br/>native metrics]
-  D --> F[Dashboard<br/>12 field cards]
+  D --> F[Dashboard<br/>field cards]
   D --> G[Data Push<br/>Webhook event subscription]
 ```
 
@@ -66,17 +66,16 @@ Starter setup: **1 × NE302 (Docsnap firmware + DocAligner model package) + 1 ×
 
 ## Key Features
 
-- **Field-level output**: not a text pile but 12 database-ready business fields; the field list is fully customizable — switch document types by editing the prompt and field list only
-- **Fully automatic loop**: capture → recognize → write back → push in one chain, no human steps; execution failures notify automatically
-- **The prompt is the configuration**: extraction rules, self-check rules and write-back instructions all live in the prompt, maintainable from the platform UI
-- **One source, three views**: detail page, dashboard and Webhook read the same device virtual metrics — consistent by construction
-- **Local inference**: MiniCPM-V runs on the NeoMind host — image and field data stay on-site
+- **Custom fields, structured JSON back**: you define which fields to extract — put the field list into the prompt, feed it to the OCR vision model, and get complete JSON back; the 12 waybill fields in the sample configuration (tracking number/carrier/receiver/contact phone…) are just one such setup — switching document types means editing the prompt and field list
+- **Fully automatic loop**: capture → event-triggered recognition → field write-back → Webhook push in one chain, no manual triggering or transcription; execution failures notify automatically
+- **One source, three views**: detail page, dashboard cards and Webhook read the same device virtual metrics — consistent by construction
+- **Local inference**: MiniCPM-V runs on the NeoMind host (llama.cpp) — image and field data stay on-site
 - **Closed inside the platform**: no Paddle, no external scripts; Agent/dashboard/push are all UI-configured
 
 ## Results
 
 - Waybill entry changes from "reading photos and typing" to "place the waybill, fields land automatically" — entry, review and filing on one screen
-- Validated in our environment: agent execution success rate 98% (103 executions, 101 succeeded), ~28 s per run on average; field-level accuracy varies with image quality and layout — dense digit regions (segmented tracking numbers) are a known weakness of small vision models, so validate business-critical fields with real waybills before deployment
+- The full chain runs automatically in our validation environment; field-level accuracy varies with image quality and layout — dense digit regions (such as segmented tracking numbers) are a known weakness of small vision models, so validate business-critical fields with real documents before deployment and keep a manual-review channel
 - Local inference and storage satisfy intranet data-compliance requirements
 
 ## Learn More
