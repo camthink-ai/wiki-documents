@@ -47,17 +47,17 @@ tags: [EK410, 硬件指南, 显示]
 
 ## 刷新行为
 
-- **全刷**：每次内容更新都是一次全板刷新，约 20–40 秒；刷新由显示任务异步执行，期间新请求返回 `render busy`。
+- **全刷**：每次内容更新都是一次全板刷新，约 20–40 秒；刷新由显示任务异步执行，期间新请求返回 `render busy` / `panel busy`，MQTT 也会暂停。
 - **画面保持**：刷新完成后断电画面依然保持，静态显示不耗电。
 - **事件驱动**：没有连续刷新或局部"播放"概念；更新频率由内容来源（网页操作、URL 刷屏、定时唤醒、MQTT 指令）决定。
 - 快照机制：成功的用户刷屏会把原生帧写入 `lastfrm` 分区，供 Web 控制台预览与 API 读取。
 
 ## 图片适配建议
 
-- 制作整屏图片时按 **1600 × 1200** 横向比例构图；非该比例的图片会按所选适应方式裁切或信箱适配。
+- 固件 / MQTT / URL 路径按 **1600 × 1200** 横向逻辑画布；SoftAP 网页还可切到 **1200 × 1600** 竖屏（浏览器侧，推屏走 `uploadFrame`）。
 - 照片 / 渐变交给 Web 控制台的 Floyd–Steinberg 抖动量化处理，避免手工做色块化。
 - 文字与细线条建议使用编辑器模式（矢量合成），比位图缩放更锐利。
-- 设备侧拉图仅支持 **baseline** JPEG / PNG / 原生帧；渐进 JPEG 会失败；WebP 需在平台侧预先转换。体积与跳转限制见[内容显示](../2-user-guide/1-display-content.md)。
+- 设备侧拉图仅支持 **baseline 彩色** JPEG / PNG / 原生帧；渐进式拒绝为 `progressive JPEG not supported`，灰度拒绝为 `grayscale JPEG not supported`；JPEG EXIF Orientation 会转正。WebP 需在平台侧预先转换。体积与跳转限制见[内容显示](../2-user-guide/1-display-content.md)。
 
 ## 相关资料
 

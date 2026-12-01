@@ -13,7 +13,7 @@ import SupportGrid from '@site/src/components/SupportGrid';
 # Product Information
 
 <div align="center">
-  <img src="/img/epaper-ek410-series/overview/product-front.webp" alt="CamThink EK410 front view" style={{ maxWidth: '420px', width: '100%', height: 'auto' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/product-front.webp" alt="CamThink EK410 front view" style={{ maxWidth: '420px', width: '100%', height: 'auto' }} />
 </div>
 
 ## Product Introduction
@@ -28,19 +28,19 @@ E-paper only draws power while refreshing; the last frame stays visible when pow
 
 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', margin: '16px 0 8px' }}>
   <figure style={{ margin: 0, textAlign: 'center' }}>
-    <img src="/img/epaper-ek410-series/overview/product-left45.webp" alt="EK410 front-left 45°" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+    <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/product-left45.webp" alt="EK410 front-left 45°" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
     <figcaption style={{ fontSize: '0.85rem', opacity: 0.75, marginTop: '6px' }}>Front-left 45°</figcaption>
   </figure>
   <figure style={{ margin: 0, textAlign: 'center' }}>
-    <img src="/img/epaper-ek410-series/overview/product-right45.webp" alt="EK410 front-right 45°" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+    <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/product-right45.webp" alt="EK410 front-right 45°" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
     <figcaption style={{ fontSize: '0.85rem', opacity: 0.75, marginTop: '6px' }}>Front-right 45°</figcaption>
   </figure>
   <figure style={{ margin: 0, textAlign: 'center' }}>
-    <img src="/img/epaper-ek410-series/overview/product-rear-left.webp" alt="EK410 rear-left" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+    <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/product-rear-left.webp" alt="EK410 rear-left" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
     <figcaption style={{ fontSize: '0.85rem', opacity: 0.75, marginTop: '6px' }}>Rear-left</figcaption>
   </figure>
   <figure style={{ margin: 0, textAlign: 'center' }}>
-    <img src="/img/epaper-ek410-series/overview/product-rear.webp" alt="EK410 rear" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+    <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/product-rear.webp" alt="EK410 rear" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
     <figcaption style={{ fontSize: '0.85rem', opacity: 0.75, marginTop: '6px' }}>Rear</figcaption>
   </figure>
 </div>
@@ -50,27 +50,27 @@ E-paper only draws power while refreshing; the last frame stays visible when pow
 The E Ink Spectra 6 panel renders black / white / yellow / red / blue / green. The samples below are front-facing renderings (not live photos).
 
 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', margin: '12px 0' }}>
-  <img src="/img/epaper-ek410-series/overview/six-color/alpine-lake.webp" alt="Six-color sample · alpine lake" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
-  <img src="/img/epaper-ek410-series/overview/six-color/desert-sunset.webp" alt="Six-color sample · desert sunset" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
-  <img src="/img/epaper-ek410-series/overview/six-color/crane.webp" alt="Six-color sample · red-crowned crane" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
-  <img src="/img/epaper-ek410-series/overview/six-color/panda.webp" alt="Six-color sample · giant panda" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/alpine-lake.webp" alt="Six-color sample · alpine lake" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/desert-sunset.webp" alt="Six-color sample · desert sunset" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/crane.webp" alt="Six-color sample · red-crowned crane" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/panda.webp" alt="Six-color sample · giant panda" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
 </div>
 
 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '8px', margin: '8px 0 16px' }}>
-  <img src="/img/epaper-ek410-series/overview/colors/black.webp" alt="Black" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
-  <img src="/img/epaper-ek410-series/overview/colors/white.webp" alt="White" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
-  <img src="/img/epaper-ek410-series/overview/colors/yellow.webp" alt="Yellow" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
-  <img src="/img/epaper-ek410-series/overview/colors/red.webp" alt="Red" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
-  <img src="/img/epaper-ek410-series/overview/colors/blue.webp" alt="Blue" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
-  <img src="/img/epaper-ek410-series/overview/colors/green.webp" alt="Green" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/black.webp" alt="Black" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/white.webp" alt="White" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/yellow.webp" alt="Yellow" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/red.webp" alt="Red" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/blue.webp" alt="Blue" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/green.webp" alt="Green" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
 </div>
 
 ### Key Capabilities
 
 - **Six-color e-paper**: E Ink Spectra 6, 1200 × 1600 / 282 PPI, black / white / red / yellow / blue / green; reflective paper-like display that holds without power.
 - **Battery install, wireless updates**: built-in 5000 mAh Li-polymer, USB Type-C charging; push content from the browser Web UI and reuse one unit across events and spaces.
-- **Dual provisioning**: long-press MAIN for SoftAP + Web console; long-press PAGE for BLE CT-Prov (NeoLinker). Mutually exclusive in-process.
-- **Multiple content sources**: local upload, image URL, canvas editor and Markdown, previewed in the browser before push.
+- **Dual provisioning**: long-press MAIN for SoftAP + Web console; long-press PAGE for BLE CT-Prov (NeoLinker). Mutually exclusive in-process; short-press MAIN leaves whichever is up. MAIN+PAGE ~2.5 s then release powers off; ~6 s factory-resets. Deep-sleep wake reconnects only.
+- **Multiple content sources**: local upload, image URL, canvas editor and Markdown, previewed in the browser before push; web canvas supports Land / Port (default landscape).
 - **NeoMind / open source**: device type `ek410_Eink`; works with open-source NeoMind; firmware and Web UI at [github.com/camthink-ai/EK410](https://github.com/camthink-ai/EK410).
 - **Power policy and OTA**: always-on / scheduled refresh / hibernate; HTTPS OTA with dual-partition rollback.
 
@@ -271,8 +271,8 @@ flowchart TB
   AO --> REQ1[Accept refresh anytime<br/>Web Push / MQTT / URL]
   REQ1 --> CORE1[Native frame → full refresh → hold]
   CORE1 --> AO
-  AO -.->|Optional Sleep now<br/>if SoftAP is off| SLEEP1[Deep sleep · LED off · image held]
-  SLEEP1 -->|MAIN → SoftAP<br/>PAGE → BLE| AO
+  AO -.->|Optional Sleep now / MAIN+PAGE power-off<br/>if SoftAP is off| SLEEP1[Deep sleep · LED off · image held]
+  SLEEP1 -->|MAIN / PAGE / timer<br/>reconnect only| AO
 
   MODE -->|Timed refresh| TW[Wake · join network]
   TW --> WU{wakeUrl set?}
@@ -283,11 +283,11 @@ flowchart TB
   CORE2 --> WIN
   WIN -->|Window ends or max| DS[Deep sleep sleepMin minutes]
   DS -->|Timer fires| TW
-  DS -->|MAIN / PAGE| TW
+  DS -->|MAIN / PAGE<br/>reconnect only| TW
 
   MODE -->|Hibernate| HB[Deep sleep soon<br/>no auto cycle]
   HB --> HOLD[Image held · wait for key]
-  HOLD -->|MAIN→SoftAP / PAGE→BLE| AWAKE[Awake: provision / push]
+  HOLD -->|MAIN / PAGE<br/>reconnect only| AWAKE[Awake: long-press to provision / push]
   AWAKE -->|Save Hibernate again or Sleep now| HB
 
   classDef boot fill:#f5f5f5,stroke:#666666,color:#333333
@@ -310,7 +310,7 @@ flowchart TB
 | :--- | :--- | :--- |
 | **Always on** | Always awake; **anytime** Web / MQTT push; hold after refresh | Debug, frequent edits, MQTT always online |
 | **Timed refresh** | Wake → optional **wakeUrl** refresh → push during `wakeSec` → sleep `sleepMin` → loop | Signage: new art every N minutes, lower power |
-| **Hibernate** | Deep sleep holds art; **no timer wake**; MAIN / PAGE only, then push | Rare updates, maximum battery life |
+| **Hibernate** | Deep sleep holds art; **no timer wake**; MAIN / PAGE wake reconnects only (no auto SoftAP / BLE), then push or long-press to provision | Rare updates, maximum battery life |
 
 :::note Constraints that block a refresh (not mode-specific)
 - **SoftAP up**: usually stays awake; `Sleep now` is refused.
@@ -346,13 +346,13 @@ EK410 targets **indoor commercial signage**: information that changes between se
         {
           title: 'Department / meeting / directory signs',
           description: 'Keep posted information current without replacing paper inserts; push wirelessly when calendars change.',
-          image: '/img/epaper-ek410-series/overview/scenarios/meeting.webp',
+          image: 'https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/meeting.webp',
           imageAlt: 'Meeting room plaque rendering',
         },
         {
           title: 'Equipment-room status',
           description: 'Summarize racks or alert digests where paper signs are hard to keep current.',
-          image: '/img/epaper-ek410-series/overview/scenarios/equipment.webp',
+          image: 'https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/equipment.webp',
           imageAlt: 'Equipment room status rendering',
         },
       ]
@@ -363,13 +363,13 @@ EK410 targets **indoor commercial signage**: information that changes between se
         {
           title: 'Nameplates, agendas, welcome signs',
           description: 'Reassign displays between sessions and reuse them across events; six colors for headings, times and notices.',
-          image: '/img/epaper-ek410-series/overview/scenarios/production.webp',
+          image: 'https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/production.webp',
           imageAlt: 'Event board rendering',
         },
         {
           title: 'Wayfinding / parking guidance',
           description: 'Zone guidance or temporary notices; push remotely when content changes while static frames draw no power.',
-          image: '/img/epaper-ek410-series/overview/scenarios/parking.webp',
+          image: 'https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/parking.webp',
           imageAlt: 'Guidance sign rendering',
         },
       ]
@@ -380,13 +380,13 @@ EK410 targets **indoor commercial signage**: information that changes between se
         {
           title: 'Boutique retail & branded counters',
           description: 'Product information, counter promotions and brand stories — curated displays with planned, occasional updates.',
-          image: '/img/epaper-ek410-series/overview/scenarios/supermarket.webp',
+          image: 'https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/supermarket.webp',
           imageAlt: 'Retail counter rendering',
         },
         {
           title: 'Warehouse / bin labels',
           description: 'Location IDs, outbound queues and shift status; refresh when inventory or tasks change via platform rules.',
-          image: '/img/epaper-ek410-series/overview/scenarios/warehouse.webp',
+          image: 'https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/warehouse.webp',
           imageAlt: 'Warehouse board rendering',
         },
       ]

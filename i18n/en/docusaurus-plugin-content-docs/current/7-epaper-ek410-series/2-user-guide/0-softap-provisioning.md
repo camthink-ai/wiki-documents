@@ -20,13 +20,13 @@ Click **Network** on the left. Three sections: **Wi‑Fi**, **MQTT**, **Provisio
 By default the nearby list is **collapsed** (only **Show networks** / **Refresh**):
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/network.png" alt="Network page default (list collapsed)" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network.png" alt="Network page default (list collapsed)" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 Click **Show networks** (or **Refresh** after a successful scan) to expand; **tap a row to fill SSID**:
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/network-scan-expanded.png" alt="Show networks expanded nearby AP list" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network-scan-expanded.png" alt="Show networks expanded nearby AP list" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ---
@@ -39,7 +39,7 @@ Click **Show networks** (or **Refresh** after a successful scan) to expand; **ta
 | :--- | :--- |
 | Button | **Long-press MAIN ~2.5 s** → blue blink; guide page on panel |
 | Web | **Network** → provisioning method → **Open SoftAP** |
-| Close hotspot | Close on banner / provisioning section; or idle timeout |
+| Close hotspot | **Short-press MAIN**; or close on banner / provisioning section; or idle timeout |
 | API | `POST /api/v1/network/openSoftAp` / `closeSoftAp` (may return before toggle completes—poll `getDevInfo.softapUp`) |
 
 ### Connection parameters (phone / PC)
@@ -76,7 +76,7 @@ For provisioning with NeoLinker on a computer, without manually joining the hots
 | 2 | LED **cyan blink**; SoftAP / web server stops |
 | 3 | Open [NeoLinker](/docs/neolinker/overview) on your computer; look for advertise name **`EK410-XXXXXX`** (**hyphen** `-`, SoftAP MAC last 3 bytes — not the underscore SoftAP SSID) |
 | 4 | Complete the CT-Prov/1 configuration as NeoLinker prompts |
-| 5 | Exit: long-press PAGE again, ~2 min idle, `session.close`, or long-press MAIN for SoftAP |
+| 5 | Exit: **short-press MAIN**, long-press PAGE again, ~2 min idle, `session.close`, or long-press MAIN for SoftAP |
 
 `openBleProv` may pass `{idleSec}` (CI). Max window same as SoftAP, ~15 minutes. Protocol: [`docs/ct_prov.md`](https://github.com/camthink-ai/EK410/blob/main/docs/ct_prov.md); HTTP can POST JSON to `/api/v1/ctprov` on STA IP too.
 

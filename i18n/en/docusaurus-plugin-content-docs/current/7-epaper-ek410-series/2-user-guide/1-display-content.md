@@ -27,15 +27,16 @@ Screenshots and control names below follow the **English** UI (**System → Pref
 
 | Control | Role | Tip |
 | :--- | :--- | :--- |
+| **Land / Port** | Canvas orientation; shared by all three modes and Overview | Default landscape; stored in browser `localStorage` |
 | **Original** | Source / design colors — **not** final ink look | Compare only |
 | **E-ink 6** | Browser Floyd–Steinberg + Spectra 6 preview | **Always check before Push** |
 | **Layout guides** | Safe area, midlines, resolution badge | Use while composing |
-| **Push to screen** | Refresh the panel with the **current** mode’s preview | No power-off; do not spam clicks |
+| **Push to screen** | Refresh the panel with the **current** mode’s preview; shows **Pushing…** and stays disabled until done | No power-off mid-refresh; wait for this push to finish |
 
-Panel palette: **black / white / yellow / red / blue / green** only. Logical canvas is always **1600×1200**. Trust **E-ink 6** for photos, gradients, and fine text.
+Panel palette: **black / white / yellow / red / blue / green** only. Web canvas defaults to **1600×1200** landscape; portrait is **1200×1600**. Firmware coordinates, MQTT `render_canvas`, and on-device URL fetches stay landscape-logical. Portrait push uses `uploadFrame`. Trust **E-ink 6** for photos, gradients, and fine text.
 
 :::warning During a full refresh
-The API returns busy; hammering **Push to screen** fails easily. Check **System → Event log** or UART on failure.
+The device answers immediately with `panel busy` / render busy; MQTT is paused for the ~20–40 s DRF. Extra clicks do nothing useful. Check **System → Event log** on failure.
 :::
 
 ---
@@ -49,7 +50,7 @@ Top tab **Image**. Center: **Content preview**. Right: **Image source**.
 First open may show a sample gradient (*Sample · replace by upload*) — it is **not** pushed until you upload / load preview and Push.
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/display-image.png" alt="Display · Image: Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-image.png" alt="Display · Image: Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ### Controls
@@ -59,7 +60,7 @@ First open may show a sample gradient (*Sample · replace by upload*) — it is 
 | **Upload image** | Dashed **Click or drop** — **JPG / PNG / WebP** |
 | **URL** | Reachable image URL (device needs Internet) |
 | **Load preview** | Device fetches via STA (`proxyImage`). On SoftAP the phone often has no Internet — **must use device fetch** |
-| **Fit → Cover** | Fill 1600×1200, may crop |
+| **Fit → Cover** | Fill the current canvas (1600×1200 land / 1200×1600 port), may crop |
 | **Fit → Contain** | Entire image, may letterbox — **best first choice** |
 | **Fit → Stretch** | Force fill, may distort |
 | **Load from panel** | Pull Flash `lastfrm` into the preview for edit-and-push |
@@ -97,7 +98,7 @@ Layered layouts on a solid background: titles, body text, color bars, QR codes, 
 Top tab **Editor**. Center: **Layout preview** (draggable). Left tool strip; right **Quick add / Canvas / Layers / Properties**.
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/display-editor.png" alt="Display · Editor: tools + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-editor.png" alt="Display · Editor: tools + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 On phones, **Add / Layers** bottom sheets replace the right rail — same concepts.
@@ -139,7 +140,7 @@ Starter sample layers (*CamThink EK410*, *Hello, world*, swatch, QR) can be edit
 
 | Item | Notes |
 | :--- | :--- |
-| Canvas | Logical **1600×1200** WYSIWYG after quantize |
+| Canvas | Follows top-bar **Land / Port** (default 1600×1200); WYSIWYG after quantize. Portrait push uses `uploadFrame` |
 | Elements | Prefer **≤ 48**; QR prefer **≤ 2** |
 | Font | No color emoji in panel font — replaced with text symbols |
 | Push path | Layer JSON → device `renderCanvas` → full refresh |
@@ -158,7 +159,7 @@ Notices, agendas, bullet lists. Mapped to a canvas layout then pushed. Not for p
 Top tab **Markdown**. Left: **Write Markdown**. Right: **Layout preview** (badge like *Markdown → canvas · E-ink 6*).
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/display-markdown.png" alt="Display · Markdown: editor + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-markdown.png" alt="Display · Markdown: editor + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 :::important Not Word-style live WYSIWYG
@@ -227,19 +228,20 @@ MQTT `display_url` and power **Wake image** (`wakeUrl`) decode on-device — **n
 | Format | Notes |
 | :--- | :--- |
 | Native frame | 960000-byte 4bpp; can stream in chunks (more resilient to PSRAM fragmentation) |
-| JPEG / PNG | On-device decode; **baseline JPEG only** (progressive → `JPEG decode fail`); huge images may downscale in **Speed** mode |
+| JPEG / PNG | On-device decode; **baseline colour JPEG only**. Progressive → `progressive JPEG not supported`; grayscale → `grayscale JPEG not supported`. Phone portraits with EXIF Orientation are upright before dither. Huge images may downscale in **Speed** mode |
 | WebP | **Unsupported** (2MB PSRAM) — convert to JPEG / PNG first |
 
 **System → Preferences → URL image: Quality / Speed** affects only this path — **not** browser Image-mode local upload.
 
-Other on-device URL limits (`displayUrl` / `proxyImage` / `wakeUrl`, firmware 1.3.10):
+Other on-device URL limits (`displayUrl` / `proxyImage` / `wakeUrl`, firmware **1.3.11**):
 
 - Nominal size cap ~**1280 KB**; acceptance depends on the largest free **PSRAM block** (`need …KB, max block …KB`).
+- Chunked / length-less transfers shrink the reservation to the bytes received before decode (avoids a smeared tiny decode).
 - HTTP(S) follows at most **5 redirects**; https never downgrades to http.
 - Frequent `getDevInfo` polls can leave TCP control blocks that shrink the free block — wait and retry, or use a native frame / smaller image.
 - `GET /api/v1/system/getDiag` reports `heap` / `stackMin` — use for debugging, not as a status poll.
 
-MQTT may pause during URL / OTA downloads (`deferred_heap` / temporary stop) and should resume afterward.
+MQTT may pause during URL / OTA downloads **and during a full refresh**, then resume. Lean 30 s heartbeats omit the ~160 KB preview except after a frame change.
 
 ---
 
@@ -247,11 +249,12 @@ MQTT may pause during URL / OTA downloads (`deferred_heap` / temporary stop) and
 
 | Symptom | Notes |
 | :--- | :--- |
-| Full refresh 20–40 s | Normal; do not power off |
-| Busy / render busy | Wait for the previous job |
-| Spam Push | Fails or no-ops |
+| Full refresh 20–40 s | Normal; do not power off; button shows **Pushing…** |
+| `panel busy` / render busy | Wait for the previous job; do not `uploadFrame` mid-refresh |
+| Spam Push | No-ops or immediate busy |
 | SoftAP URL / Markdown images fail | Join home Wi‑Fi so the device can fetch |
 | Tab switch changes preview | Mode state is independent; Push uses the **active** tab only |
+| Portrait looks sideways | Switch the web canvas to **Port** before Push; hang the panel to match |
 
 ---
 

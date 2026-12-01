@@ -25,11 +25,15 @@ EK410 通过 MQTT 接入 NeoMind 平台。设备类型为 `ek410_Eink`，配置�
 
 主题由固件按 `deviceId` 自动生成，Web 控制台与配置接口中均为只读。遗嘱消息（LWT）发布到上行主题（`type=status`、retain）。
 
+**1.3.11 起**：平时心跳为瘦遥测（约几十到百余字节），**不带**约 160 KB 的 `frame_preview_b64`；仅在画面变更后（以及开机恢复了 `lastfrm` 时武装一次）附带预览。全刷约 20–40 秒期间 MQTT 会暂停，结束后恢复。
+
 ## 上行报文
 
 上行 JSON 为扁平结构，用 `type` 区分三类报文：
 
 ### 遥测（`telemetry`，每 30 秒）
+
+瘦心跳示例（无预览）：
 
 ```json
 {
@@ -40,7 +44,7 @@ EK410 通过 MQTT 接入 NeoMind 平台。设备类型为 `ek410_Eink`，配置�
   "rssi_dbm": -58,
   "heap_free": 120000,
   "uptime_s": 3600,
-  "fwVersion": "1.3.10",
+  "fwVersion": "1.3.11",
   "panel": "EK410 7.09\" 1600x1200 6c",
   "battery_percent": 85,
   "battery_mv": 4000,
@@ -49,6 +53,8 @@ EK410 通过 MQTT 接入 NeoMind 平台。设备类型为 `ek410_Eink`，配置�
   "ts": 3600
 }
 ```
+
+帧变更后的遥测还会带上 `frame_preview_b64` / `frame_preview_mime` / `frame_preview_w` / `frame_preview_h`（约 161 KB base64 预览），供 NeoMind 设备类型 `ek410_Eink` 展示当前屏。
 
 ### 状态（`status`）
 
@@ -102,9 +108,9 @@ EK410 通过 MQTT 接入 NeoMind 平台。设备类型为 `ek410_Eink`，配置�
 
 ## 刷新与队列约束
 
-- 全刷约 20–40 秒，由显示任务异步执行；刷新进行中新指令回 `cmd_ack`（`error` / `render busy`）。
+- 全刷约 20–40 秒，由显示任务异步执行；刷新进行中新指令回 `cmd_ack`（`error` / `render busy`），MQTT 本身也会暂停。
 - 指令队列满时直接回 `cmd_ack`（`device busy`）。
-- OTA / URL 大图下载期间 MQTT 可能暂时停止，结束后恢复。
+- OTA / URL 大图下载期间 MQTT 可能暂时停止，结束后恢复；退出 BLE 配网后固件会重建 Wi‑Fi / MQTT（勿再依赖旧连接）。
 - MQTT 不驱动状态灯；设备在线状态以遥测心跳与 LWT 为准。
 
 ## 相关资料

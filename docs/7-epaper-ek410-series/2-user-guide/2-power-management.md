@@ -12,7 +12,7 @@ tags: [EK410, 用户指南, 电源]
 电源相关都在 **系统** 页的 **工作模式** 卡片（同一页还有偏好、OTA，见截图）。也可用 API `getPowerParam` / `setPowerParam` 或 MQTT `set_power`。设置写入 NVS，重启仍有效。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/system.png" alt="系统页含工作模式" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/power-management/system.png" alt="系统页含工作模式" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ---
@@ -68,17 +68,19 @@ tags: [EK410, 用户指南, 电源]
 
 ---
 
-## 深睡后如何唤醒
+## 关机（按键）与深睡唤醒
 
 | 操作 | 结果 |
 | :--- | :--- |
-| 短按 / 长按 **MAIN** | 唤醒并进入 SoftAP（蓝灯） |
-| 短按 / 长按 **PAGE** | 唤醒并进入 BLE（青灯） |
+| **MAIN + PAGE** 按住约 **2.5 秒松手** | **关机**（深睡）；之后只有 **MAIN** 可唤醒 |
+| **MAIN + PAGE** 按住约 **6 秒及以上** | **恢复出厂**（覆盖关机；保留 `deviceId`） |
+| 深睡后短按 / 长按 **MAIN** | **只唤醒并重新联网**（开机刷屏期间橙灯闪），**不**自动开 SoftAP |
+| 深睡后短按 / 长按 **PAGE** | 同样只唤醒联网，**不**自动开 BLE（若此前是 MAIN+PAGE 关机，PAGE 唤醒无效） |
 | 定时器（仅定时刷新） | 到点自动醒，可拉唤醒图 |
 | 硬件 **RESET** | 退出配网 handoff，恢复上次画面 |
 
 :::note 醒着时短按 MAIN / PAGE
-**不会**开关 SoftAP / BLE（灯色也不变），但会取消当前休眠计时并在松开后**重新布防**在线窗（定时刷新模式下尤其明显：短按等于「再醒一会儿」）。若需要开配网，仍须**长按约 2.5 秒**。
+SoftAP 或 BLE **开着时**：短按 **MAIN** 会**退出**配网。两者都关着时：短按不会开 SoftAP / BLE，但会取消当前休眠计时并在松开后**重新布防**在线窗（定时刷新下尤其明显）。要开配网仍须**长按约 2.5 秒**。
 :::
 
 ---

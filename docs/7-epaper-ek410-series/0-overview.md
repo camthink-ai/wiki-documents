@@ -13,7 +13,7 @@ import SupportGrid from '@site/src/components/SupportGrid';
 # Product Information
 
 <div align="center">
-  <img src="/img/epaper-ek410-series/overview/product-front.webp" alt="CamThink EK410 正面" style={{ maxWidth: '420px', width: '100%', height: 'auto' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/product-front.webp" alt="CamThink EK410 正面" style={{ maxWidth: '420px', width: '100%', height: 'auto' }} />
 </div>
 
 ## 产品简介
@@ -28,19 +28,19 @@ CamThink EK410 是一款 **7.09″ 六色电子纸标牌（E-Paper Signage）**�
 
 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', margin: '16px 0 8px' }}>
   <figure style={{ margin: 0, textAlign: 'center' }}>
-    <img src="/img/epaper-ek410-series/overview/product-left45.webp" alt="EK410 左前 45°" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+    <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/product-left45.webp" alt="EK410 左前 45°" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
     <figcaption style={{ fontSize: '0.85rem', opacity: 0.75, marginTop: '6px' }}>左前 45°</figcaption>
   </figure>
   <figure style={{ margin: 0, textAlign: 'center' }}>
-    <img src="/img/epaper-ek410-series/overview/product-right45.webp" alt="EK410 右前 45°" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+    <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/product-right45.webp" alt="EK410 右前 45°" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
     <figcaption style={{ fontSize: '0.85rem', opacity: 0.75, marginTop: '6px' }}>右前 45°</figcaption>
   </figure>
   <figure style={{ margin: 0, textAlign: 'center' }}>
-    <img src="/img/epaper-ek410-series/overview/product-rear-left.webp" alt="EK410 后侧" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+    <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/product-rear-left.webp" alt="EK410 后侧" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
     <figcaption style={{ fontSize: '0.85rem', opacity: 0.75, marginTop: '6px' }}>后侧</figcaption>
   </figure>
   <figure style={{ margin: 0, textAlign: 'center' }}>
-    <img src="/img/epaper-ek410-series/overview/product-rear.webp" alt="EK410 背面" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+    <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/product-rear.webp" alt="EK410 背面" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
     <figcaption style={{ fontSize: '0.85rem', opacity: 0.75, marginTop: '6px' }}>背面</figcaption>
   </figure>
 </div>
@@ -50,27 +50,27 @@ CamThink EK410 是一款 **7.09″ 六色电子纸标牌（E-Paper Signage）**�
 E Ink Spectra 6 六色面板可呈现黑 / 白 / 黄 / 红 / 蓝 / 绿；以下为设备正面屏幕效果示意（渲染图，非实拍）。
 
 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', margin: '12px 0' }}>
-  <img src="/img/epaper-ek410-series/overview/six-color/alpine-lake.webp" alt="六色效果 · 高山湖泊" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
-  <img src="/img/epaper-ek410-series/overview/six-color/desert-sunset.webp" alt="六色效果 · 沙漠日落" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
-  <img src="/img/epaper-ek410-series/overview/six-color/crane.webp" alt="六色效果 · 丹顶鹤" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
-  <img src="/img/epaper-ek410-series/overview/six-color/panda.webp" alt="六色效果 · 大熊猫" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/alpine-lake.webp" alt="六色效果 · 高山湖泊" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/desert-sunset.webp" alt="六色效果 · 沙漠日落" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/crane.webp" alt="六色效果 · 丹顶鹤" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/panda.webp" alt="六色效果 · 大熊猫" style={{ width: '100%', height: 'auto', borderRadius: '6px' }} />
 </div>
 
 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '8px', margin: '8px 0 16px' }}>
-  <img src="/img/epaper-ek410-series/overview/colors/black.webp" alt="黑色" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
-  <img src="/img/epaper-ek410-series/overview/colors/white.webp" alt="白色" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
-  <img src="/img/epaper-ek410-series/overview/colors/yellow.webp" alt="黄色" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
-  <img src="/img/epaper-ek410-series/overview/colors/red.webp" alt="红色" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
-  <img src="/img/epaper-ek410-series/overview/colors/blue.webp" alt="蓝色" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
-  <img src="/img/epaper-ek410-series/overview/colors/green.webp" alt="绿色" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/black.webp" alt="黑色" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/white.webp" alt="白色" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/yellow.webp" alt="黄色" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/red.webp" alt="红色" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/blue.webp" alt="蓝色" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/green.webp" alt="绿色" style={{ width: '100%', height: 'auto', borderRadius: '4px' }} />
 </div>
 
 ### 核心能力
 
 - **六色电子纸显示**：E Ink Spectra 6，1200 × 1600 / 282 PPI，黑 / 白 / 红 / 黄 / 蓝 / 绿；反射式类纸显示，断电保持。
 - **电池安装、无线换图**：内置 5000 mAh 可充电锂电，USB Type-C 充电；浏览器 Web UI 推送内容，同一块屏可在会议、职场与活动间复用。
-- **双通道配网**：长按 MAIN 开启 SoftAP + Web 控制台；长按 PAGE 进入 BLE CT-Prov（NeoLinker）。二者进程内互斥。
-- **多种内容来源**：本地上传、图片 URL、画布编辑器、Markdown，均可在浏览器预览后上屏。
+- **双通道配网**：长按 MAIN 开启 SoftAP + Web 控制台；长按 PAGE 进入 BLE CT-Prov（NeoLinker）。二者进程内互斥；短按 MAIN 可退出当前配网。MAIN+PAGE 约 2.5 秒松手关机，约 6 秒恢复出厂。深睡唤醒只重新联网。
+- **多种内容来源**：本地上传、图片 URL、画布编辑器、Markdown，均可在浏览器预览后上屏；网页支持横 / 竖画布（默认横屏）。
 - **NeoMind / 开源**：设备类型 `ek410_Eink`；可与 NeoMind 开源部署联用；固件与 Web UI 见 [github.com/camthink-ai/EK410](https://github.com/camthink-ai/EK410)。
 - **灵活电源与 OTA**：常开 / 定时刷新 / 休眠；HTTPS OTA + 双分区回滚。
 
@@ -271,8 +271,8 @@ flowchart TB
   AO --> REQ1[随时可接刷新请求<br/>Web Push / MQTT / URL]
   REQ1 --> CORE1[生成原生帧 → 全刷 → 保持]
   CORE1 --> AO
-  AO -.->|可选 Sleep now<br/>且非 SoftAP| SLEEP1[深睡 · 灯灭 · 画面保持]
-  SLEEP1 -->|MAIN 醒→SoftAP<br/>PAGE 醒→BLE| AO
+  AO -.->|可选 Sleep now / MAIN+PAGE 关机<br/>且非 SoftAP| SLEEP1[深睡 · 灯灭 · 画面保持]
+  SLEEP1 -->|MAIN / PAGE / 定时器<br/>只唤醒联网| AO
 
   MODE -->|Timed refresh 定时刷新| TW[醒来 · 联网]
   TW --> WU{配置了 wakeUrl?}
@@ -283,11 +283,11 @@ flowchart TB
   CORE2 --> WIN
   WIN -->|窗结束或达上限| DS[深睡 sleepMin 分钟]
   DS -->|定时器到点| TW
-  DS -->|MAIN / PAGE 按键| TW
+  DS -->|MAIN / PAGE 按键<br/>只唤醒联网| TW
 
   MODE -->|Hibernate 休眠| HB[尽快深睡<br/>无自动周期]
   HB --> HOLD[画面保持 · 等按键]
-  HOLD -->|MAIN→SoftAP / PAGE→BLE| AWAKE[醒后可配网 / 推屏]
+  HOLD -->|MAIN / PAGE<br/>只唤醒联网| AWAKE[醒后长按可配网 / 推屏]
   AWAKE -->|再次保存休眠或 Sleep now| HB
 
   classDef boot fill:#f5f5f5,stroke:#666666,color:#333333
@@ -310,7 +310,7 @@ flowchart TB
 | :--- | :--- | :--- |
 | **Always on（常开）** | 一直醒着，**随时** Web / MQTT 推屏；画面刷完即保持 | 调试、频繁改内容、要 MQTT 常在线 |
 | **Timed refresh（定时刷新）** | 醒 →（可选 **wakeUrl** 自动刷一屏）→ `wakeSec` 内可再推屏 → 睡 `sleepMin` → 循环 | 看板：隔 N 分钟换图，省电 |
-| **Hibernate（休眠）** | 深睡保画，**无定时自醒**；MAIN / PAGE 才醒，醒后再推屏 | 长期不改画面、极度省电 |
+| **Hibernate（休眠）** | 深睡保画，**无定时自醒**；MAIN / PAGE 唤醒后只重新联网（不自动 SoftAP / BLE），再推屏或长按配网 | 长期不改画面、极度省电 |
 
 :::note 与显示无关但会影响「能不能刷」的约束
 - **SoftAP 开着时**：一般不入睡（避免配网中途睡死）；`Sleep now` 会被拒绝。
@@ -346,13 +346,13 @@ EK410 面向**室内商用标牌**：信息随场次、活动或活动档期变�
         {
           title: '部门牌 / 会议室标识 / 通讯录',
           description: '保持岗位与会议室信息最新，无需更换纸质插页；日程变化时无线推送。',
-          image: '/img/epaper-ek410-series/overview/scenarios/meeting.webp',
+          image: 'https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/meeting.webp',
           imageAlt: '会议室门牌示意',
         },
         {
           title: '机房与设备状态',
           description: '汇总机柜或告警摘要；适合弱电间等不便频繁换纸的位置。',
-          image: '/img/epaper-ek410-series/overview/scenarios/equipment.webp',
+          image: 'https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/equipment.webp',
           imageAlt: '机房状态示意',
         },
       ]
@@ -363,13 +363,13 @@ EK410 面向**室内商用标牌**：信息随场次、活动或活动档期变�
         {
           title: '讲者名牌 / 议程 / 欢迎牌',
           description: '场次之间重新指派画面，同一设备跨活动复用；六色区分标题、时段与须知。',
-          image: '/img/epaper-ek410-series/overview/scenarios/production.webp',
+          image: 'https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/production.webp',
           imageAlt: '活动信息板示意',
         },
         {
           title: '停车与动线指引',
           description: '显示分区指引或临时公告；内容变化时远程推送，日常常显不耗电。',
-          image: '/img/epaper-ek410-series/overview/scenarios/parking.webp',
+          image: 'https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/parking.webp',
           imageAlt: '引导牌示意',
         },
       ]
@@ -380,13 +380,13 @@ EK410 面向**室内商用标牌**：信息随场次、活动或活动档期变�
         {
           title: '精品零售 / 品牌柜台',
           description: '商品说明、柜台促销与品牌故事；适合有计划的低频更新陈列。',
-          image: '/img/epaper-ek410-series/overview/scenarios/supermarket.webp',
+          image: 'https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/supermarket.webp',
           imageAlt: '零售柜台示意',
         },
         {
           title: '仓储与库位标识',
           description: '库位号、出库队列与班次状态；变化时由平台规则触发刷新。',
-          image: '/img/epaper-ek410-series/overview/scenarios/warehouse.webp',
+          image: 'https://resources.camthink.ai/wiki/img/epaper-ek410-series/overview/warehouse.webp',
           imageAlt: '仓储看板示意',
         },
       ]

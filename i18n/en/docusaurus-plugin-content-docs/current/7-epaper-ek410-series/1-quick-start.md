@@ -10,7 +10,7 @@ tags: [EK410, quick start, provisioning]
 # Quick Guide
 
 <div align="center">
-  <img src="/img/epaper-ek410-series/quick-start/hero-effect.webp" alt="EK410 display effect sample" style={{ maxWidth: '520px', width: '100%', height: 'auto' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/quick-start/hero-effect.webp" alt="EK410 display effect sample" style={{ maxWidth: '520px', width: '100%', height: 'auto' }} />
 </div>
 
 This page walks you from **unboxing to the first image on the panel**. Each step says which key to press, which button to click, and what “success” looks like. Field tables and deep troubleshooting live in the user guide.
@@ -45,12 +45,12 @@ Typical package: e-paper unit ×1, desktop support rod ×1, USB Type-C cable ×1
 Locate controls on the top edge, back, and bottom edge:
 
 <div align="center">
-  <img src="/img/epaper-ek410-series/quick-start/interfaces.png" alt="EK410 buttons and ports" style={{ maxWidth: '640px', width: '100%', height: 'auto' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/quick-start/interfaces.png" alt="EK410 buttons and ports" style={{ maxWidth: '640px', width: '100%', height: 'auto' }} />
 </div>
 
 | Label in diagram | Location | Firmware name | Day-one use |
 | :--- | :--- | :--- | :--- |
-| **Button** | Top edge | **MAIN** | Hold ~2.5 s → SoftAP; short-press from deep sleep → wake into SoftAP |
+| **Button** | Top edge | **MAIN** | Hold ~2.5 s → SoftAP; short-press from deep sleep → wake and reconnect only (no auto SoftAP) |
 | **Reset** | Top pinhole | **RESET** | Hardware reset |
 | **Switch button** | Back side key | **PAGE** | Hold ~2.5 s → BLE (skip for this tutorial) |
 | **LED** | Bottom edge | Status LED | See **Status LED** below |
@@ -64,37 +64,38 @@ Locate controls on the top edge, back, and bottom edge:
 | Key | How to press | What the device does | LED |
 | :--- | :--- | :--- | :--- |
 | **MAIN** (Button) | **Hold ~2.5 s**, then release | Opens SoftAP hotspot + Web console; closes BLE first if it was up | **Blue blink** |
-| **MAIN** | **Short press** (while awake) | No provisioning action; LED unchanged | Unchanged |
-| **MAIN** | Deep sleep: **short or long press** | Wakes and enters SoftAP | **Blue blink** after wake |
+| **MAIN** | **Short press** (while awake) | SoftAP or BLE up → **leave provisioning**; otherwise no provision action (re-arms the cycle online window) | After exit: green or orange by join state |
+| **MAIN** | Deep sleep: **short or long press** | **Wake and reconnect only** — does **not** auto-open SoftAP | **Orange blink** during boot paint, then usually solid green |
 | **PAGE** (Switch) | **Hold ~2.5 s**, then release | Opens BLE CT-Prov (NeoLinker); **hold again** to close BLE | **Cyan blink** while open |
 | **PAGE** | **Short press** (while awake) | No page-turn feature yet; LED unchanged | Unchanged |
-| **PAGE** | Deep sleep: **short or long press** | Wakes and enters BLE | **Cyan blink** after wake |
-| **MAIN + PAGE** | **Hold both ~6 s** (releasing early cancels) | Factory reset (keeps `deviceId`), then reboot | **Red fast blink**, then reboot |
+| **PAGE** | Deep sleep: **short or long press** | **Wake and reconnect only** — does **not** auto-open BLE | Same as MAIN deep-sleep wake (orange → green) |
+| **MAIN + PAGE** | **Hold ~2.5 s, then release** | **Power off** (deep sleep; **MAIN** wake only afterward) | Off |
+| **MAIN + PAGE** | **Hold ~6 s or longer** | **Factory reset** (overrides power-off; keeps `deviceId`), then reboot | **Red fast blink**, then reboot |
 | **RESET** (pinhole) | Brief press / poke | Hardware reset; exits SoftAP / BLE; restores last e-paper frame (CamThink logo if empty) | May go off during reset, then follow boot LED rules |
 | **BOOT** | Hold ~50 ms at power-on | Factory reset (service). **Holding through reset** enters ROM download mode | Do not use on day one |
 
 :::tip Two rules to remember
-Day-one Wi‑Fi setup: **hold top-edge MAIN ~2.5 s → blue LED**. For BLE: **hold back PAGE ~2.5 s → cyan LED**. SoftAP and BLE **cannot run at the same time**.
+Day-one Wi‑Fi setup: **hold top-edge MAIN ~2.5 s → blue LED**. For BLE: **hold back PAGE ~2.5 s → cyan LED**. SoftAP and BLE **cannot run at the same time**. Leave provisioning with a **short MAIN press**. Power off: MAIN+PAGE ~2.5 s then release; factory: hold ~6 s.
 :::
 
 #### Status LED
 
-Bottom-edge **LED** is an RGB status light (driven by an I/O expander). **MQTT does not change the LED**—use Overview / Network badges. Short presses on MAIN / PAGE do **not** flash blue/cyan; only long-press provisioning claims those colors.
+Bottom-edge **LED** is an RGB status light (driven by an I/O expander). **MQTT does not change the LED**—use Overview / Network badges. Long-press provisioning claims blue/cyan; a short MAIN press while provision is up exits and returns to green / orange.
 
 | Color / pattern | Meaning | What you should do |
 | :--- | :--- | :--- |
 | **Solid green** | Running normally: STA joined, or idle not yet provisioned | Never provisioned → hold MAIN for SoftAP; already on LAN → open `http://<STA-IP>` |
-| **Blue blink** (~1 Hz) | SoftAP is on | Join `EK410_<MAC6>` (**SoftAP MAC** suffix — often differs from STA `devMac` by the last octet), open `http://192.168.4.1` |
-| **Orange blink** (~1 Hz) | Connecting / reconnecting to home Wi‑Fi (when SoftAP is off) | Wait; if it stalls, fix password on Network or move closer to the AP |
-| **Cyan blink** (~1 Hz) | BLE CT-Prov window open | Use NeoLinker; or hold PAGE again to exit; or hold MAIN to switch to SoftAP |
+| **Blue blink** (~1 Hz) | SoftAP is on | Join `EK410_<MAC6>` (**SoftAP MAC** suffix — often differs from STA `devMac` by the last octet), open `http://192.168.4.1`; short-press MAIN to close the hotspot |
+| **Orange blink** (~1 Hz) | Connecting / reconnecting to home Wi‑Fi; also during boot paint after a deep-sleep wake | Wait; if it stalls, fix password on Network or move closer to the AP |
+| **Cyan blink** (~1 Hz) | BLE CT-Prov window open | Use NeoLinker; or short-press MAIN / hold PAGE again to exit; or hold MAIN to switch to SoftAP |
 | **Red short blink / pulse** | Transient fault (SoftAP / BLE open failed, OTA / panel error, …) | **Never stays solid**; check whether green / blue / orange returns; if it repeats, Event log or UART |
 | **Purple fast blink** (~4 Hz) | OTA firmware update in progress | **Do not unplug**; wait for reboot |
-| **Off** | Deep sleep: LED and panel power cut; image remains on the e-paper | **Short-press MAIN** → SoftAP, or short-press PAGE → BLE |
+| **Off** | Deep sleep / power-off: LED and panel power cut; image remains on the e-paper | **Short-press MAIN** to wake (reconnect only); hold MAIN again for SoftAP |
 
 :::note
 - While SoftAP is up, expect **blue blink** first (even if STA is also joining). Do not use “no orange” to judge Wi‑Fi success—use Connected + IP on the Web UI.
 - BLE idle timeout (~2 minutes) exits normally; afterward you usually get solid green (online) or orange (joining)—**not** sticky red.
-- During the long boot panel paint (~tens of seconds) the LED may stay off briefly, then follow the table—normal.
+- During boot panel paint (~tens of seconds): a cold start may leave the LED off briefly; after a deep-sleep wake expect **orange blink**, then green when STA is up.
 :::
 
 ## 1. Power on and confirm the unit is awake
@@ -110,8 +111,8 @@ Bottom-edge **LED** is an RGB status light (driven by an I/O expander). **MQTT d
 | Solid green | Never provisioned → step 2 SoftAP |
 | Blue blinking | SoftAP already on → step 3 |
 | Orange blinking | Connecting / reconnecting Wi‑Fi → wait, or fix password later on Network |
-| Cyan blinking | BLE open → long-press PAGE to exit, or use NeoLinker |
-| Off | Deep sleep → **short-press MAIN** to wake (enters SoftAP), then continue |
+| Cyan blinking | BLE open → short-press MAIN or long-press PAGE to exit, or use NeoLinker |
+| Off | Deep sleep / power-off → **short-press MAIN** to wake (reconnect only), then hold MAIN for SoftAP |
 
 **Success:** Boot art on the panel, or an LED that is not stuck off.
 
@@ -151,7 +152,7 @@ Hotspot rules (fixed):
 Open **Overview** (default):
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/quick-start/overview.png" alt="Overview page" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/quick-start/overview.png" alt="Overview page" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 Check:
@@ -186,7 +187,7 @@ When home Wi‑Fi works, Overview shows an **IP** (e.g. `192.168.31.241`). Join 
 Open **Network** (or **Configure network** on Overview). On desktop you get three regions:
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/network.png" alt="Network page default: list collapsed, Show networks visible" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network.png" alt="Network page default: list collapsed, Show networks visible" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 | Region | Label | Role |
@@ -210,7 +211,7 @@ Wi‑Fi card controls:
 By default the list is **collapsed** (image above). Click **Show networks** (or **Refresh**—a successful scan also opens the list) to pick an AP:
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/network-scan-expanded.png" alt="Show networks expanded: nearby SSID list; tap a row to fill SSID" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network-scan-expanded.png" alt="Show networks expanded: nearby SSID list; tap a row to fill SSID" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 | In the expanded state | Meaning |
@@ -258,7 +259,7 @@ Stay on **Network**, right-hand **MQTT** card (same page as Wi‑Fi):
 After expanding **MQTT topics**:
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/network-mqtt-topics.png" alt="MQTT topics expanded: read-only Uplink / Downlink" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/quick-start/network-mqtt-topics.png" alt="MQTT topics expanded: read-only Uplink / Downlink" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 **Do this:**
@@ -279,7 +280,7 @@ Full fields: [Provisioning and connectivity](./2-user-guide/0-softap-provisionin
 
 ## 6. Display page: three modes in detail + first push
 
-Open **Display** (or **Edit screen** on Overview). The three top tabs are **mutually exclusive**; the logical canvas is always **1600×1200**. **Push** only sends the **active** tab’s preview.
+Open **Display** (or **Edit screen** on Overview). The three top tabs are **mutually exclusive**; beside them **Land / Port** switches the canvas — default **1600×1200** landscape, portrait **1200×1600** (stored in browser `localStorage`; Overview follows). **Push** only sends the **active** tab’s preview.
 
 | Tab | In one line | In this guide |
 | :--- | :--- | :--- |
@@ -307,14 +308,14 @@ While refreshing the API returns busy — **do not power off or spam Push**. On 
 Prepare a **JPG / PNG / WebP** (any orientation).
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/display-image.png" alt="Display · Image: Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-image.png" alt="Display · Image: Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 **What you see:**
 
 | Area | Notes |
 | :--- | :--- |
-| Center **Content preview** | 1600×1200; first open may show a sample gradient (*Sample · replace by upload*) — **not** auto-pushed |
+| Center **Content preview** | Current orientation (default 1600×1200); first open may show a sample gradient (*Sample · replace by upload*) — **not** auto-pushed |
 | Right **Image source** | Upload, URL, Fit, load from panel |
 
 **Image source controls:**
@@ -348,7 +349,7 @@ Prepare a **JPG / PNG / WebP** (any orientation).
 **Best for:** meeting-room / desk signs — stack **text / boxes / QR / small images**. For a full-screen photo, go back to **Image**.
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/display-editor.png" alt="Display · Editor: tools + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-editor.png" alt="Display · Editor: tools + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 **Regions:**
@@ -390,7 +391,7 @@ Prepare a **JPG / PNG / WebP** (any orientation).
 **Best for:** notices, agendas, bullet lists. Left = Markdown source; right = **mapped layout preview** — not Word-style live WYSIWYG.
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/display-markdown.png" alt="Display · Markdown: Write Markdown + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-markdown.png" alt="Display · Markdown: Write Markdown + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 :::important
@@ -440,7 +441,7 @@ Overlong content may **truncate** (toast): shorten text, then Generate again.
 Open **System**. Top to bottom you get several cards:
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/system.png" alt="System page card overview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/power-management/system.png" alt="System page card overview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 | Card | What you can change |

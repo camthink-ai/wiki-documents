@@ -6,6 +6,11 @@ All notable changes to the CamThink Wiki documentation will be documented in thi
 
 > This changelog reflects updates starting from **2025-12-23**. Major changes prior to this date are not recorded.
 
+## [2026-11-30]
+
+### Added
+- **Document Recognition solution**: New Edge AI solution docs (Solution Description + Engineering Guide, CN/EN) — NE302 web-upgraded to the Docsnap branch firmware auto-captures a document/label on on-device detection (DocAligner model, flash cue on publish), the image lands on NeoMind where the PP-OCR pipeline turns text into virtual metrics on the dashboard; covers BOM, topology, the web firmware/model upgrade flow, four-step verification, a field reference with a real capture example, and an image set published to the CDN (CN/EN).
+
 ## [2026-11-27]
 
 ### Added

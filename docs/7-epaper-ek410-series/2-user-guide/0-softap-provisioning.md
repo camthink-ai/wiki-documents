@@ -20,13 +20,13 @@ SoftAP 与 BLE 配网窗口**同一固件、运行时互斥**：开一个会关�
 默认附近网络列表是**收起**的（只见 **Show networks** / **Refresh**）：
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/network.png" alt="网络页默认（列表收起）" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network.png" alt="网络页默认（列表收起）" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 点 **Show networks**（或 **Refresh** 扫描成功后）展开列表，**点选一行即可填入 SSID**：
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/network-scan-expanded.png" alt="Show networks 展开后的附近网络列表" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network-scan-expanded.png" alt="Show networks 展开后的附近网络列表" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ---
@@ -39,7 +39,7 @@ SoftAP 与 BLE 配网窗口**同一固件、运行时互斥**：开一个会关�
 | :--- | :--- |
 | 按键 | **长按 MAIN 约 2.5 秒** → 蓝灯闪；屏幕出引导页 |
 | 网页 | 「网络」→ 配网方式 → **开启 SoftAP** |
-| 关热点 | 配网方式 / SoftAP 横幅上的关闭；或空闲超时自动关 |
+| 关热点 | **短按 MAIN**；或配网方式 / SoftAP 横幅上的关闭；或空闲超时自动关 |
 | API | `POST /api/v1/network/openSoftAp` / `closeSoftAp`（切换完成前可能先返回，请轮询 `getDevInfo.softapUp`） |
 
 ### 连接参数（给手机 / 电脑）
@@ -76,7 +76,7 @@ SoftAP 与 BLE 配网窗口**同一固件、运行时互斥**：开一个会关�
 | 2 | 状态灯变为**青色闪烁**；SoftAP / 网页服务会停掉 |
 | 3 | 打开电脑上的 [NeoLinker](/docs/neolinker/overview)，在扫描列表中找广播名 **`EK410-XXXXXX`**（**连字符** `-`，后缀同 SoftAP MAC 末 3 字节；注意不是热点名里的下划线 `_`） |
 | 4 | 按 NeoLinker 提示完成 CT-Prov/1 配置 |
-| 5 | 退出：再长按 PAGE、空闲约 2 分钟、`session.close`，或长按 MAIN 切回 SoftAP |
+| 5 | 退出：**短按 MAIN**、再长按 PAGE、空闲约 2 分钟、`session.close`，或长按 MAIN 切回 SoftAP |
 
 `openBleProv` 可带 `{idleSec}`（CI 用）。最长窗口与 SoftAP 一样约 15 分钟。协议细节见固件仓 [`docs/ct_prov.md`](https://github.com/camthink-ai/EK410/blob/main/docs/ct_prov.md)；HTTP 侧也可对 `POST /api/v1/ctprov` 发 JSON 信封（STA IP 同样可达）。
 

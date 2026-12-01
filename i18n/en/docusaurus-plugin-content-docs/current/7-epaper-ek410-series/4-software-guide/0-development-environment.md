@@ -69,9 +69,9 @@ Firmware versions follow Semantic Versioning and are maintained across these fil
 ```bash
 python3 tools/bump_version.py --show
 python3 tools/bump_version.py --check
-python3 tools/bump_version.py 1.3.10
+python3 tools/bump_version.py 1.3.11
 # edit CHANGELOG.md, commit, then:
-git tag -a v1.3.10 -m "EK410 v1.3.10"
+git tag -a v1.3.11 -m "EK410 v1.3.11"
 ```
 
 Release image helpers:

@@ -47,17 +47,17 @@ A full-white fill is therefore `0x11`; any byte is a combination of two codes fr
 
 ## Refresh Behavior
 
-- **Full refresh**: every content update is a full-panel refresh, about 20–40 seconds; it runs asynchronously on the display task and concurrent requests return `render busy`.
+- **Full refresh**: every content update is a full-panel refresh, about 20–40 seconds; it runs asynchronously on the display task and concurrent requests return `render busy` / `panel busy`; MQTT is paused for that window.
 - **Image retention**: the panel keeps the image with no power after refreshing; static display consumes nothing.
 - **Event-driven**: there is no continuous refresh or partial "playback"; the update rate is decided by the content source (web operation, URL refresh, scheduled wake, MQTT command).
 - Snapshot: every successful user refresh writes the native frame to the `lastfrm` partition for Web console preview and API reads.
 
 ## Image Adaptation Tips
 
-- Compose full-screen images at **1600 × 1200** landscape; other aspect ratios are cropped or letterboxed per the chosen fit mode.
+- Firmware / MQTT / URL paths use a **1600 × 1200** landscape logical canvas; the SoftAP page can also switch to **1200 × 1600** portrait (browser-side; push via `uploadFrame`).
 - Let the Web console's Floyd–Steinberg dithering handle photos and gradients — avoid manual posterization.
 - Prefer the editor mode for text and thin lines (vector compositing is sharper than scaled bitmaps).
-- Device-side fetching supports **baseline** JPEG / PNG / native frames only; progressive JPEG fails; convert WebP on the platform beforehand. Size and redirect limits: [Displaying content](../2-user-guide/1-display-content.md).
+- Device-side fetching supports **baseline colour** JPEG / PNG / native frames only; progressive → `progressive JPEG not supported`, grayscale → `grayscale JPEG not supported`; JPEG EXIF Orientation is applied. Convert WebP on the platform beforehand. Size and redirect limits: [Displaying content](../2-user-guide/1-display-content.md).
 
 ## Related Pages
 

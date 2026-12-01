@@ -87,8 +87,8 @@ EK410 在 SoftAP 与局域网（STA IP）提供同一套 HTTP API。基址：
 | :--- | :--- | :--- |
 | POST | `/api/v1/display/renderText` | 全屏文字 `{text,color,bg,scale}` |
 | POST | `/api/v1/display/renderCanvas` | 画布 `{bg,items[]}`（≤ 48 项，≤ 2 个二维码） |
-| POST | `/api/v1/display/uploadFrame` | 上传 960000 字节原生 4bpp 帧并全刷 |
-| POST | `/api/v1/display/displayUrl` | 设备拉取 URL（原生帧 / JPEG / PNG；http 与 https） |
+| POST | `/api/v1/display/uploadFrame` | 上传 960000 字节原生 4bpp 帧并全刷；面板忙时立刻 `panel busy` 并丢弃正文 |
+| POST | `/api/v1/display/displayUrl` | 设备拉取 URL（原生帧 / JPEG / PNG；http 与 https；JPEG 认 EXIF；渐进 / 灰度按名拒绝） |
 | POST | `/api/v1/display/proxyImage` | 设备代拉图片字节供浏览器预览 |
 | GET | `/api/v1/display/getLastFrameMeta` | 快照元信息 |
 | GET | `/api/v1/display/lastFrame` | 读取 960000 字节原生帧 |
@@ -97,11 +97,11 @@ EK410 在 SoftAP 与局域网（STA IP）提供同一套 HTTP API。基址：
 ### 推荐推图路径
 
 - **Web 控制台（SoftAP / 浏览器）**：`proxyImage`（或本地上传 / `lastFrame`）→ 浏览器 Spectra 6 量化 → `uploadFrame`。
-- **平台 / 唤醒路径**：MQTT `display_url` 或电源 `wakeUrl` → 设备 `displayUrl`。设备侧不支持 WebP；**仅 baseline JPEG**；URL 最多 5 跳；体积受 PSRAM 最大块约束（见[内容显示](../2-user-guide/1-display-content.md)）。
+- **平台 / 唤醒路径**：MQTT `display_url` 或电源 `wakeUrl` → 设备 `displayUrl`。设备侧不支持 WebP；**仅 baseline 彩色 JPEG**（认 EXIF Orientation）；URL 最多 5 跳；体积受 PSRAM 最大块约束（见[内容显示](../2-user-guide/1-display-content.md)）。
 
 ### 屏幕快照与并发
 
-成功的用户刷屏会把原生帧写入 `lastfrm`（画面未变时跳过擦写）。全刷约 20–40 秒，同一时刻仅一个刷新任务，忙时返回 `render busy`。
+成功的用户刷屏会把原生帧写入 `lastfrm`（画面未变时跳过擦写）。全刷约 20–40 秒，同一时刻仅一个刷新任务；忙时 `uploadFrame` 立刻 `panel busy`（丢弃未读正文），其它路径多为 `render busy`。全刷期间 MQTT 暂停。
 
 ## 调用示例
 

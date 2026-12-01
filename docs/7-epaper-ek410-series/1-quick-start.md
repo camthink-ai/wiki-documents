@@ -10,7 +10,7 @@ tags: [EK410, 快速入门, 配网]
 # Quick Guide
 
 <div align="center">
-  <img src="/img/epaper-ek410-series/quick-start/hero-effect.webp" alt="EK410 屏幕效果示意" style={{ maxWidth: '520px', width: '100%', height: 'auto' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/quick-start/hero-effect.webp" alt="EK410 屏幕效果示意" style={{ maxWidth: '520px', width: '100%', height: 'auto' }} />
 </div>
 
 本页按**第一次开箱到屏幕上出现你的第一张图**写操作步骤。每一步都写清：按哪个键、点哪个按钮、成功时长什么样。字段细表与排障见用户指南。
@@ -45,12 +45,12 @@ tags: [EK410, 快速入门, 配网]
 先认清机身位置（顶边 / 背面 / 底边）：
 
 <div align="center">
-  <img src="/img/epaper-ek410-series/quick-start/interfaces.png" alt="EK410 按键与接口示意" style={{ maxWidth: '640px', width: '100%', height: 'auto' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/quick-start/interfaces.png" alt="EK410 按键与接口示意" style={{ maxWidth: '640px', width: '100%', height: 'auto' }} />
 </div>
 
 | 图中标注 | 位置 | 固件名 / 说明 | 上手用途 |
 | :--- | :--- | :--- | :--- |
-| **Button** | 顶边 | **MAIN** | 长按约 2.5 秒 → 开 SoftAP；深睡短按 → 唤醒进 SoftAP |
+| **Button** | 顶边 | **MAIN** | 长按约 2.5 秒 → 开 SoftAP；深睡短按 → 只唤醒联网（不自动开热点） |
 | **Reset** | 顶边针孔 | **RESET** | 硬件复位 |
 | **Switch button** | 背面侧键 | **PAGE** | 长按约 2.5 秒 → BLE 配网（本教程可先不做） |
 | **LED** | 底边 | 状态灯 | 见下方「状态灯说明」 |
@@ -64,37 +64,38 @@ tags: [EK410, 快速入门, 配网]
 | 按键 | 怎么按 | 设备做什么 | 状态灯 |
 | :--- | :--- | :--- | :--- |
 | **MAIN**（图中 Button） | **长按约 2.5 秒**再松开 | 打开 SoftAP 热点与 Web 控制台；若当时在 BLE 配网，会先关掉 BLE | **蓝色闪烁** |
-| **MAIN** | **短按**（醒着时） | 无配网动作；灯色不变 | 保持原状 |
-| **MAIN** | 深睡时 **短按或长按** | 唤醒，并进入 SoftAP | 醒后 **蓝色闪烁** |
+| **MAIN** | **短按**（醒着时） | SoftAP 或 BLE 开着 → **退出配网**；否则无配网动作（定时刷新下会重新布防在线窗） | SoftAP/BLE 退出后按联网状态变绿或橙 |
+| **MAIN** | 深睡时 **短按或长按** | **只唤醒并重新联网**，不自动开 SoftAP | 开机刷屏期间 **橙闪**，连上后多为绿常亮 |
 | **PAGE**（图中 Switch） | **长按约 2.5 秒**再松开 | 进入 BLE CT-Prov（NeoLinker）；**再长按一次**关闭 BLE | **青色闪烁**（开着时） |
 | **PAGE** | **短按**（醒着时） | 当前固件无翻页业务；灯色不变 | 保持原状 |
-| **PAGE** | 深睡时 **短按或长按** | 唤醒，并进入 BLE | 醒后 **青色闪烁** |
-| **MAIN + PAGE** | **同时按住约 6 秒**（中途松开无效） | 恢复出厂设置（保留 `deviceId`），随后重启 | 触发时 **红色快闪**，再重启 |
+| **PAGE** | 深睡时 **短按或长按** | **只唤醒并重新联网**，不自动开 BLE | 同 MAIN 深睡唤醒（橙闪 → 绿） |
+| **MAIN + PAGE** | **按住约 2.5 秒松手** | **关机**（深睡；之后只有 **MAIN** 能唤醒） | 灭灯 |
+| **MAIN + PAGE** | **按住约 6 秒及以上** | **恢复出厂**（覆盖关机；保留 `deviceId`），随后重启 | 触发时 **红色快闪**，再重启 |
 | **RESET**（针孔） | 短按 / 顶针复位 | 硬件复位；退出 SoftAP / BLE，恢复上次墨水画面（无画面则 CamThink logo） | 复位过程中可能灭灯，再按开机逻辑点亮 |
 | **BOOT** | 上电瞬间按住约 50 ms | 恢复出厂（检修用）；**复位全程按住**会进 ROM 下载模式 | 首次上手请勿按 |
 
 :::tip 上手记住两句
-日常配网：**长按顶边 MAIN ≈ 2.5 秒 → 看蓝灯**。换 BLE：**长按背面 PAGE ≈ 2.5 秒 → 看青灯**。SoftAP 与 BLE **不能同时开**。
+日常配网：**长按顶边 MAIN ≈ 2.5 秒 → 看蓝灯**。换 BLE：**长按背面 PAGE ≈ 2.5 秒 → 看青灯**。SoftAP 与 BLE **不能同时开**。退出配网可 **短按 MAIN**。关机：MAIN+PAGE 按约 2.5 秒松手；出厂：按满约 6 秒。
 :::
 
 #### 状态灯说明
 
-底边 **LED** 为 RGB 状态灯（由扩展芯片驱动）。**MQTT 连接状态不改灯色**——看 Overview / Network 页徽章即可。短按 MAIN / PAGE **不会**特意闪蓝或青，只有长按配网动作才抢占灯色。
+底边 **LED** 为 RGB 状态灯（由扩展芯片驱动）。**MQTT 连接状态不改灯色**——看 Overview / Network 页徽章即可。长按配网会抢占灯色；配网开着时短按 MAIN 退出后灯色回到绿 / 橙。
 
 | 灯色 / 形态 | 含义 | 你该怎么做 |
 | :--- | :--- | :--- |
 | **绿色常亮** | 正常运行：已连上家里 Wi‑Fi，或尚未配网的待机 | 未配过网 → 长按 MAIN 开 SoftAP；已配网 → 可用 STA IP 开网页 |
-| **蓝色闪烁**（约 1 Hz） | SoftAP 已开启 | 手机连 `EK410_<MAC6>`（**SoftAP MAC** 后缀，常与网页里的 STA `devMac` 差末字节），打开 `http://192.168.4.1` |
-| **橙色闪烁**（约 1 Hz） | 正在连接 / 重连家里 Wi‑Fi（SoftAP 未开时） | 等结果；久不成功到 Network 页改密码或靠近路由器 |
-| **青色闪烁**（约 1 Hz） | BLE CT-Prov 窗口打开 | 用 NeoLinker；或再长按 PAGE 退出；也可长按 MAIN 改开 SoftAP |
+| **蓝色闪烁**（约 1 Hz） | SoftAP 已开启 | 手机连 `EK410_<MAC6>`（**SoftAP MAC** 后缀，常与网页里的 STA `devMac` 差末字节），打开 `http://192.168.4.1`；短按 MAIN 可关热点 |
+| **橙色闪烁**（约 1 Hz） | 正在连接 / 重连家里 Wi‑Fi；深睡唤醒后开机刷屏时也是橙闪 | 等结果；久不成功到 Network 页改密码或靠近路由器 |
+| **青色闪烁**（约 1 Hz） | BLE CT-Prov 窗口打开 | 用 NeoLinker；或短按 MAIN / 再长按 PAGE 退出；也可长按 MAIN 改开 SoftAP |
 | **红色短闪 / 脉冲** | 瞬时故障（SoftAP / BLE 打开失败、OTA / 面板异常等） | **不会常亮**；看完是否恢复绿 / 蓝 / 橙；反复出现查 Event log 或串口 |
 | **紫色快闪**（约 4 Hz） | OTA 固件升级进行中 | **勿断电**；等升级结束自动重启 |
-| **灭灯** | 深睡：灯与面板供电已关；画面仍保持在墨水屏上 | **短按 MAIN** 唤醒进 SoftAP，或短按 PAGE 唤醒进 BLE |
+| **灭灯** | 深睡 / 关机：灯与面板供电已关；画面仍保持在墨水屏上 | **短按 MAIN** 唤醒（只联网，不进 SoftAP）；要配网再长按 MAIN |
 
 :::note
 - SoftAP 开着时优先显示**蓝闪**（即使同时在连家里网，也不要用「有没有橙灯」判断 STA 是否成功——以网页 Connected + IP 为准）。
 - BLE 空闲约 2 分钟会自动退出；退出后若已联网多为绿常亮，若仍在连网则为橙闪，**不会**一直卡在红灯。
-- 开机刷屏（约数十秒）期间灯可能先灭再按状态点亮，属正常。
+- 开机刷屏（约数十秒）期间：冷启动可能先灭灯；深睡唤醒后为**橙闪**，刷完再按联网状态变绿。
 :::
 
 ## 1. 上电，确认设备醒着
@@ -110,8 +111,8 @@ tags: [EK410, 快速入门, 配网]
 | 绿色常亮 | 未配过网 → 做第 2 步开 SoftAP |
 | 蓝色闪烁 | SoftAP 已开 → 直接做第 3 步连热点 |
 | 橙色闪烁 | 正在连 / 重连 Wi‑Fi → 等结果，或稍后到 Network 页改密码 |
-| 青色闪烁 | 正在 BLE → 再长按 PAGE 退出，或改用 NeoLinker |
-| 灭灯 | 深睡 → **短按 MAIN** 唤醒（会进 SoftAP），再继续 |
+| 青色闪烁 | 正在 BLE → 短按 MAIN 或再长按 PAGE 退出，或改用 NeoLinker |
+| 灭灯 | 深睡 / 关机 → **短按 MAIN** 唤醒（只联网），再长按 MAIN 开 SoftAP |
 
 **成功标准：** 能看到开机画面或状态灯不是一直灭着不理人。
 
@@ -151,7 +152,7 @@ tags: [EK410, 快速入门, 配网]
 点 **Overview**（默认就在这页）：
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/quick-start/overview.png" alt="Overview 页" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/quick-start/overview.png" alt="Overview 页" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 对照检查：
@@ -186,7 +187,7 @@ tags: [EK410, 快速入门, 配网]
 点 **Network**（或 Overview 的 **Configure network**）后，桌面大致是三块：
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/network.png" alt="Network 页默认：列表收起，可见 Show networks" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network.png" alt="Network 页默认：列表收起，可见 Show networks" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 | 区域 | 英文界面上的名字 | 作用 |
@@ -210,7 +211,7 @@ Wi‑Fi 卡片常用控件：
 默认列表是**收起**的（上图）。点 **Show networks**（或先点 **Refresh**，扫描成功后列表也会展开），才会看到可点选的附近网络：
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/network-scan-expanded.png" alt="Show networks 展开：附近 SSID 列表，点选后填入 SSID" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network-scan-expanded.png" alt="Show networks 展开：附近 SSID 列表，点选后填入 SSID" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 | 你在展开态会看到 | 含义 |
@@ -258,7 +259,7 @@ Wi‑Fi 卡片常用控件：
 点开 **MQTT topics** 后：
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/network-mqtt-topics.png" alt="MQTT topics 展开：Uplink / Downlink 只读主题" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/quick-start/network-mqtt-topics.png" alt="MQTT topics 展开：Uplink / Downlink 只读主题" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 **操作：**
@@ -279,7 +280,7 @@ Wi‑Fi 卡片常用控件：
 
 ## 6. Display 页：三个模式详解 + 推第一张图
 
-点 **Display**（或 Overview 的 **Edit screen**）。顶栏三个 Tab **互斥**，逻辑画布都是 **1600×1200**；推屏只推**当前选中 Tab** 的预览。
+点 **Display**（或 Overview 的 **Edit screen**）。顶栏三个 Tab **互斥**；旁有 **横 / 竖**（Land / Port）切换画布——默认 **1600×1200** 横屏，竖屏为 **1200×1600**（偏好存在浏览器本地，Overview 同步）。推屏只推**当前选中 Tab** 的预览。
 
 | Tab | 一句话 | 本教程 |
 | :--- | :--- | :--- |
@@ -307,14 +308,14 @@ Wi‑Fi 卡片常用控件：
 准备一张 **JPG / PNG / WebP**（竖图、横图均可）。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/display-image.png" alt="Display · Image：Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-image.png" alt="Display · Image：Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 **你会看到：**
 
 | 区域 | 说明 |
 | :--- | :--- |
-| 中间 **Content preview** | 1600×1200 预览；首次可能是示例渐变（*Sample · replace by upload*），**不会自动上屏** |
+| 中间 **Content preview** | 当前取向的预览（默认 1600×1200）；首次可能是示例渐变（*Sample · replace by upload*），**不会自动上屏** |
 | 右侧 **Image source** | 上传、URL、Fit、读回当前屏 |
 
 **Image source 控件：**
@@ -348,7 +349,7 @@ Wi‑Fi 卡片常用控件：
 **适合：** 会议室门牌、工位牌 — 叠**文字 / 色块 / 二维码 / 小图**，不是整屏换照片（整屏换图请回 Image）。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/display-editor.png" alt="Display · Editor：工具 + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-editor.png" alt="Display · Editor：工具 + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 **页面分区：**
@@ -390,7 +391,7 @@ Wi‑Fi 卡片常用控件：
 **适合：** 公告、日程、条目列表。左边写 Markdown，右边是**布局映射预览**，不是 Word 边写边排版。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/display-markdown.png" alt="Display · Markdown：Write Markdown + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-markdown.png" alt="Display · Markdown：Write Markdown + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 :::important
@@ -442,7 +443,7 @@ Wi‑Fi 卡片常用控件：
 点侧栏 **System**。页面自上而下是多张卡片：
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="/img/epaper-ek410-series/user-guide/system.png" alt="System 页卡片总览" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/power-management/system.png" alt="System 页卡片总览" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 | 卡片 | 你能改什么 |
