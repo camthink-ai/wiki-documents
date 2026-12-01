@@ -73,11 +73,11 @@ Order: **upgrade firmware & model (web) → camera bring-up → deploy NeoMind �
 
 ### 4.1 Upgrade firmware and swap the model (web upgrade, required)
 
-> **Important**: the camera firmware must be web-upgraded to the **Docsnap branch firmware** (download link: to be added); otherwise the camera will not auto-capture when a document appears. Both the firmware and the model are uploaded through the camera's web pages — **no SWD flashing involved**.
+> **Important**: the camera firmware must be web-upgraded to the **Docsnap branch firmware** (firmware package on the [Docsnap Beta Releases](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta) page); otherwise the camera will not auto-capture when a document appears. Both the firmware and the model are uploaded through the camera's web pages — **no SWD flashing involved**.
 
 Once upgraded, the on-device document-detection model **DocPresence** (DocAligner model package, Presence-Only 256 input, model version v4.9.1.0, detection confidence threshold 0.30) triggers an automatic capture when paper or a label appears, and the fill light gives a **soft single flash once the photo publishes successfully** over MQTT.
 
-1. Obtain the Docsnap branch firmware package and the DocAligner model package (firmware download link: to be added; model download in the BOM above)
+1. Obtain the Docsnap branch firmware package and the DocAligner model package (firmware package on the [Docsnap Beta Releases](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta) page, source branch [feature/docsnap](https://github.com/camthink-ai/ne302/tree/feature/docsnap); model download in the BOM above)
 2. **Upgrade the firmware over the web**: in the camera web UI go to **System Settings → Firmware Upgrade**, upload the Docsnap branch firmware `_pkg.bin` and confirm; wait for the device to reboot automatically. Keep power stable and do not power off or refresh during the upgrade. See [NE302 System Maintenance](/docs/neoeyes-ne302-series/user-guide/ne302-system-maintenance)
 3. **Upload the model over the web**: on **Function Debug → Camera Settings** → Current Model click **upload** and choose the DocAligner package (`ne302_Model_v4.9.1.0_pkg.bin`); after upload and verification the model reloads automatically — the device UI displays it as `DocAligner Presence-Only 256 (lcnet050 cut)` (internal naming for DocPresence). For fixed-image validation see [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
 

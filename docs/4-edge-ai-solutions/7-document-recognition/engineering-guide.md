@@ -73,11 +73,11 @@ flowchart LR
 
 ### 4.1 升级固件并更换模型(Web 升级,必需)
 
-> **重要**:相机固件需通过 Web 升级为 **Docsnap 分支固件**(固件获取链接:待补充),否则放入文件不会自动抓拍。固件与模型均经相机 Web 页面上传,**无需 SWD 烧录**。
+> **重要**:相机固件需通过 Web 升级为 **Docsnap 分支固件**(固件包下载:[Docsnap Beta Releases](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta)),否则放入文件不会自动抓拍。固件与模型均经相机 Web 页面上传,**无需 SWD 烧录**。
 
 固件升级后,设备端文档检测模型 **DocPresence**(DocAligner 模型包,Presence-Only 256 输入,模型版本 v4.9.1.0,检出置信度阈值 0.30)识别到纸张/面单即自动抓拍,照片 **MQTT 发布成功后**补光灯柔闪一次。
 
-1. 获取 Docsnap 分支固件包与 DocAligner 模型包(固件获取链接待补充;模型包下载见上方 BOM)
+1. 获取 Docsnap 分支固件包与 DocAligner 模型包(固件包下载:[Docsnap Beta Releases](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta),源码分支:[feature/docsnap](https://github.com/camthink-ai/ne302/tree/feature/docsnap);模型包下载见上方 BOM)
 2. **Web 升级固件**:相机 Web 界面 → **系统设置 → 固件升级**,上传 Docsnap 分支固件 `_pkg.bin` 并确认升级,等待设备自动重启;升级过程保持供电稳定,勿断电、勿刷新页面。固件升级说明见 [NE302 System Maintenance](/docs/neoeyes-ne302-series/user-guide/ne302-system-maintenance)
 3. **Web 上传模型**:**功能调试 → 相机设置** → Current Model → `upload`(上传),选择 DocAligner 模型包(`ne302_Model_v4.9.1.0_pkg.bin`),上传与校验完成后模型自动重载,界面显示串为 `DocAligner Presence-Only 256 (lcnet050 cut)`(即 DocPresence 的内部命名)——固定图片验证方法见 [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
 
