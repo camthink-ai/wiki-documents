@@ -89,6 +89,8 @@ Complete the setup in six steps, mapped to subsections 4.1–4.6:
 5. Configure the dashboard field cards
 6. Configure the Webhook push
 
+> **Note**: the tool policy, prompt, 12-field list, dashboard cards and Webhook subscriptions below target the **DPD test waybill** used to validate this solution — they are a **sample configuration**. When replicating, adapt the prompt and field list to your own document type and business fields (see 5.3); every other step stays the same.
+
 ### 4.1 Confirm the MiniCPM vision model is enabled
 
 1. Top-right **Settings → LLM Backends**: the currently enabled built-in model shows as a card — confirm **MiniCPM-V-4.7-1B** is there (in our environment it runs as the Vision companion next to the main engine, carried by the llama.cpp CUDA runtime)
