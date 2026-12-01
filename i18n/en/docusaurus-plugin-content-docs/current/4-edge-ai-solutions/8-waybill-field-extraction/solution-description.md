@@ -61,7 +61,7 @@ Starter setup: **1 × NE302 (Docsnap firmware + DocAligner model package) + 1 ×
 2. **Event trigger** — the device's `image_data` metric update fires the AI Agent, no human action
 3. **Vision recognition** — the Agent calls MiniCPM-V-4.7-1B to extract fields per the prompt, with built-in self-check rules correcting common misreads (Track/Ref mix-ups, placeholder digits, truncated addresses)
 4. **Field write-back** — the Agent writes each recognized value into the device virtual metrics `virtual.ocr.*`
-5. **Three consumers** — device detail page, 12 dashboard field cards, Webhook event push, all in sync
+5. **Three consumers** — device detail page, dashboard field cards, Webhook event push, all in sync
 6. **Into the business system** — the system receives structured fields straight from the Webhook, no re-parsing
 
 ## Key Features

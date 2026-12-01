@@ -27,7 +27,7 @@ Not a fit: you need the **full text with text-box coordinates** (use the PP-OCR 
 
 The sample configuration extracts the following 12 waybill fields (using the DPD waybill from our validation as the example; the field list is customizable — see 5.3), each written back as a device virtual metric `virtual.ocr.<field>`:
 
-| Field | Virtual metric | Meaning | Real sample value |
+| Field | Virtual metric | Meaning | Reference value on the sample waybill |
 |---|---|---|---|
 | tracking_no | `virtual.ocr.tracking_no` | Tracking number (the 4 digit groups by the barcode) | 1550 1804 9197 451 |
 | reference | `virtual.ocr.reference` | Reference number (Ref line, usually 8 digits) | 10448206 |
@@ -222,7 +222,7 @@ Rules for the shell calls:
 
 1. **Data Explorer → Data Push → Create Target**
 2. **Target Type** = **Webhook**, enter the business system's Webhook URL; **Schedule** = **Event-driven**; data scope as source patterns — for per-field subscription list each one, e.g. `device:<device-id>:virtual.ocr.carrier`, `device:<device-id>:virtual.ocr.tracking_no`, etc.
-3. Configure retries (default 3, exponential backoff) and batching as needed; save and start
+3. Configure retries and batching as needed (sample: 3 retries with exponential backoff); save and start
 4. Place a waybill — the business endpoint should receive a push shaped like this (one per subscribed field):
 
 ```json
@@ -253,7 +253,7 @@ All four checks passing completes site acceptance:
 ### 5.1 Field semantics
 
 - One virtual metric per field, string type; values are the literal text from the waybill, long addresses joined to one line (comma + space)
-- Fields not visible are written as null or skipped — downstream treats "null value" as "field missing"
+- Fields not visible on the current waybill are recorded as null in the recognition result but **not written back** — the device metric keeps the previous capture's value; compare the metric timestamp against the capture time instead of treating a non-empty value as "this waybill has this field"
 - Accuracy must be validated on site: dense digit regions (segmented tracking numbers) are a known weakness of small vision models; keep manual review for business-critical fields
 
 ### 5.2 Webhook consumption advice
@@ -275,7 +275,7 @@ All four checks passing completes site acceptance:
 | Dashboard cards blank | Card data sources must be device metrics; binding the Agent's `ai:` data source is not rendered by frontend components |
 | Field value truncated to first letter | The write-back command's value was not wrapped in single quotes (spaces truncated); check the prompt's quoting rule is unchanged |
 | Field value has extra quotes | The model added an extra layer of quotes; confirm the "no quotes inside values" rule is still in the prompt and run once more |
-| Agent not triggering | Edit Agent → section 3: confirm the trigger type is Event and the source device is checked; a tripped Failure breaker resets when the agent is re-saved |
+| Agent not triggering | Edit Agent → section 3: confirm the trigger type is Event and the source device is checked; consecutive failures trip the Failure breaker — investigate the failure cause first (see the row above), then resume the agent |
 | Recognition timeout / execution failed | Settings → LLM Backends: confirm the model is Running; if GPU memory was squeezed out the service stops — reserve memory and re-activate |
 | tracking_no missing groups / mixed | Dense digit regions are a known weakness of small vision models: improve angle and fill light, or strengthen that field's self-check description in the prompt; if still short, evaluate a larger model |
 | Fields persistently null | The field is not visible on the current waybill — normal; if persistently null, check shooting distance and the waybill's share of the frame |
