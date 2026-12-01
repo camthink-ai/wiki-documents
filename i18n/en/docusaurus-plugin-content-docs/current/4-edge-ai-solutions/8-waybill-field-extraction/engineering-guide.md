@@ -95,6 +95,8 @@ Complete the setup in six steps, mapped to subsections 4.1–4.6:
 2. If not enabled: click **Switch Model** and pick the MiniCPM vision model from the built-in catalog — it downloads automatically on first use, no API key, fully offline
 3. Once enabled, the model appears in the **Model** dropdown of the AI Agent editor
 
+**About MiniCPM**: MiniCPM is an end-side LLM series open-sourced by OpenBMB (the open-source organization built by ModelBest together with Tsinghua University's NLP lab), focused on delivering strong performance at small parameter sizes; **MiniCPM-V** is its multimodal branch, positioned for on-device image understanding with an emphasis on OCR and document capabilities. **MiniCPM-V-4.7-1B** in the NeoMind built-in catalog belongs to this series — in this solution it runs locally on the NeoMind host through the llama.cpp runtime, with no API key required. Open-source repo: [OpenBMB/MiniCPM](https://github.com/OpenBMB/MiniCPM)
+
 ![LLM Backends: built-in model catalog and vision model runtime state](https://resources.camthink.ai/wiki/img/edge-ai-solutions/waybill-field-extraction/engineering-guide/llm-backends.png)
 
 *Settings → LLM Backends: MiniCPM-V-4.7-1B running as the vision companion (llama.cpp CUDA runtime), selectable in the Agent's Model dropdown*

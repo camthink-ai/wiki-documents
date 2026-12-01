@@ -95,6 +95,8 @@ flowchart LR
 2. 若未启用:点 **Switch Model**,在内置模型目录中选择 MiniCPM 视觉模型——首次选择自动下载,无需 API Key、完全离线
 3. 启用后,该模型即出现在 AI Agent 编辑页的 **Model** 下拉中
 
+**关于 MiniCPM**:MiniCPM 是 OpenBMB(面壁智能与清华大学共同建设的开源组织)开源的端侧大模型系列,主打"小参数量、高性能";**MiniCPM-V** 是其中的多模态分支,官方定位强调图像文字识别(OCR)与文档理解能力,适合在边缘设备与本地服务器上运行。NeoMind 内置目录中的 **MiniCPM-V-4.7-1B** 即来自该系列——在本方案中经 llama.cpp 运行时于 NeoMind 主机本地推理,不需要任何 API Key。开源仓库:[OpenBMB/MiniCPM](https://github.com/OpenBMB/MiniCPM)
+
 ![LLM Backends:内置模型目录与视觉模型运行状态](https://resources.camthink.ai/wiki/img/edge-ai-solutions/waybill-field-extraction/engineering-guide/llm-backends.png)
 
 *Settings → LLM Backends:MiniCPM-V-4.7-1B 作为视觉伴随模型运行(llama.cpp CUDA 运行时),Agent 的 Model 下拉即可选择*

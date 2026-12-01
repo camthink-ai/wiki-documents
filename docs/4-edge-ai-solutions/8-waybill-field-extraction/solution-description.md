@@ -19,7 +19,7 @@ tags: [NE302, AI Agent, MiniCPM, 面单字段提取]
 
 本方案的思路是:**抓拍一张面单,直接得到可入库的业务字段。**
 
-在采集点位放一台 CamThink **NeoEyes NE302**(Docsnap 分支固件),面单进入视野即自动抓拍,图像经 MQTT 回传 NeoMind。平台上一个 **AI Agent** 监听该设备的图像指标,事件触发后调用内置的 **MiniCPM-V-4.7-1B 视觉语言模型**,按提示词从面单中抽取字段,并逐项写回设备虚拟指标(`virtual.ocr.*`):设备详情页、仪表板字段卡片、Webhook 推送三处同步可见。识别哪些字段由提示词与字段清单决定——**字段完全自定义**,改字段不改代码。
+在采集点位放一台 CamThink **NeoEyes NE302**(Docsnap 分支固件),面单进入视野即自动抓拍,图像经 MQTT 回传 NeoMind。平台上一个 **AI Agent** 监听该设备的图像指标,事件触发后调用内置的 **MiniCPM-V-4.7-1B 视觉语言模型**(OpenBMB 开源的 MiniCPM 端侧多模态模型系列,以小参数量实现较强的 OCR 与文档理解能力,见 [OpenBMB/MiniCPM](https://github.com/OpenBMB/MiniCPM)),按提示词从面单中抽取字段,并逐项写回设备虚拟指标(`virtual.ocr.*`):设备详情页、仪表板字段卡片、Webhook 推送三处同步可见。识别哪些字段由提示词与字段清单决定——**字段完全自定义**,改字段不改代码。
 
 > **前置条件**:NE302 使用与[文档识别方案](../7-document-recognition/engineering-guide)相同的 Docsnap 分支固件(含端侧文档检测模型,实现"放入即拍");NeoMind 主机需预留 GPU 显存运行 MiniCPM 视觉模型(内置模型,首次使用自动下载)。
 
