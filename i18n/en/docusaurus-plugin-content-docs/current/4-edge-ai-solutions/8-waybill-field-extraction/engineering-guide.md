@@ -21,7 +21,7 @@ The core action: **place a waybill in the camera's view, and the fields land in 
 | Finance / customer service | Waybills, receipts | Receiver and contact-phone search and reconciliation |
 | Any "image → structured fields" entry | Various documents | Replaces manual photo-reading entry |
 
-Not a fit: you need the **full text with text-box coordinates** (use the PP-OCR pipeline of the [Document Recognition solution](../7-document-recognition/engineering-guide) — complementary to this one); or the layout is extremely messy and fields must be 100% accurate (small vision models have field-level errors — keep a manual-review channel).
+Not a fit: you need the **full text with text-box coordinates** (use the PP-OCR pipeline of the [Document Recognition solution](../document-recognition/engineering-guide) — complementary to this one); or the layout is extremely messy and fields must be 100% accurate (small vision models have field-level errors — keep a manual-review channel).
 
 ### Extraction scope: the 12 fields of the sample configuration (customizable)
 
@@ -49,7 +49,7 @@ Fields not visible on the current waybill are written as null or skipped. To add
 | # | Item | Model / Spec | Qty | Purpose |
 |---|---|---|---|---|
 | 1 | **NE302 camera** | 38 × 38 mm mini AI camera, white fill-light LED | 1 per point | Waybill capture, image upload |
-| 2 | Solution firmware | NE302 **Docsnap branch firmware** ([download `ne302_App_signed_*_pkg.bin`](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta)) + DocAligner model package ([download](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin)); upgrade steps in [Document Recognition 4.1](../7-document-recognition/engineering-guide) | 1 set | On-device document detection, "place and shoot" |
+| 2 | Solution firmware | NE302 **Docsnap branch firmware** ([download `ne302_App_signed_*_pkg.bin`](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta)) + DocAligner model package ([download](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin)); upgrade steps in [Document Recognition 4.1](../document-recognition/engineering-guide) | 1 set | On-device document detection, "place and shoot" |
 | 3 | NeoMind host | NG4500 AI Box / server / PC with **GPU memory reserved** for MiniCPM-V-4.7-1B (built-in catalog) | 1 set | Device access, Agent recognition, field write-back, dashboard, Webhook |
 
 > Recognition is done by the vision-language model on the NeoMind host — no extra camera-side model is needed for it; the DocAligner package only provides the on-device "place and shoot" detection trigger.
@@ -105,7 +105,7 @@ Complete the setup in six steps, mapped to subsections 4.1–4.6:
 
 ### 4.2 Register the NE302 device
 
-Identical to the [Document Recognition solution](../7-document-recognition/engineering-guide): point the camera's Data Transmission page at the NeoMind host (built-in broker, port 1883), then add a `ne302_camera` device on the platform with the same device ID as the camera. Afterwards place a waybill — the device detail page should show an `image_data` metric update.
+Identical to the [Document Recognition solution](../document-recognition/engineering-guide): point the camera's Data Transmission page at the NeoMind host (built-in broker, port 1883), then add a `ne302_camera` device on the platform with the same device ID as the camera. Afterwards place a waybill — the device detail page should show an `image_data` metric update.
 
 ### 4.3 Create the waybill recognition Agent
 
@@ -301,6 +301,6 @@ All four checks passing completes site acceptance:
 ## Learn More
 
 - [Solution Description](solution-description)
-- [Document Recognition solution: full-text OCR with text coordinates](../7-document-recognition/engineering-guide)
+- [Document Recognition solution: full-text OCR with text coordinates](../document-recognition/engineering-guide)
 - [NeoEyes NE302 Product Overview](/docs/neoeyes-ne302-series/ne302-overview)
 - [NeoMind Platform Docs](../../neomind/product-overview/what-is-neomind)

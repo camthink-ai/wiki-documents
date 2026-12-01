@@ -21,7 +21,7 @@ tags: [NE302, AI Agent, 面单字段提取, 工程实施]
 | 财务 / 客服 | 面单、回执 | 收件人、联系电话检索与对账 |
 | 任何"图片 → 结构化字段"录入 | 各类单据 | 替代人工看图录入 |
 
-不适用的场景:需要面单**全文文字与文字框坐标**(用[文档识别方案](../7-document-recognition/engineering-guide)的 PP-OCR 流水线,与本方案互补);版面极端混乱且要求字段 100% 准确(小参数量视觉模型存在字段级误差,需保留人工复核通道)。
+不适用的场景:需要面单**全文文字与文字框坐标**(用[文档识别方案](../document-recognition/engineering-guide)的 PP-OCR 流水线,与本方案互补);版面极端混乱且要求字段 100% 准确(小参数量视觉模型存在字段级误差,需保留人工复核通道)。
 
 ### 识别范围:样例配置的 12 个字段(可自定义)
 
@@ -49,7 +49,7 @@ tags: [NE302, AI Agent, 面单字段提取, 工程实施]
 | # | 组成 | 型号 / 规格 | 数量 | 用途 |
 |---|---|---|---|---|
 | 1 | **NE302 相机** | 38 × 38 mm 迷你 AI 相机,白光补光 LED | 每点位 1 台 | 面单抓拍、图像上报 |
-| 2 | 方案固件 | NE302 **Docsnap 分支固件**([下载固件包 `ne302_App_signed_*_pkg.bin`](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta)) + DocAligner 模型包([下载](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin)),升级步骤见[文档识别方案 4.1](../7-document-recognition/engineering-guide) | 1 套 | 端侧单据检出,"放入即拍" |
+| 2 | 方案固件 | NE302 **Docsnap 分支固件**([下载固件包 `ne302_App_signed_*_pkg.bin`](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta)) + DocAligner 模型包([下载](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin)),升级步骤见[文档识别方案 4.1](../document-recognition/engineering-guide) | 1 套 | 端侧单据检出,"放入即拍" |
 | 3 | NeoMind 主机 | NG4500 AI Box / 服务器 / 个人电脑,**预留 GPU 显存**运行 MiniCPM-V-4.7-1B(内置模型目录) | 1 套 | 设备接入、Agent 识别、字段写回、仪表板、Webhook |
 
 > 面单识别由 NeoMind 主机上的视觉语言模型完成,相机端无需额外模型;DocAligner 模型包仅负责端侧"放入即拍"的检出触发。
@@ -105,7 +105,7 @@ flowchart LR
 
 ### 4.2 接入 NE302 设备
 
-与[文档识别方案](../7-document-recognition/engineering-guide)的设备接入完全相同:相机"数据传输"页指向 NeoMind 主机(内置 Broker,端口 1883),平台侧添加 `ne302_camera` 类型设备,设备 ID 与相机一致。完成后放一份面单,设备详情页应出现 `image_data` 指标更新。
+与[文档识别方案](../document-recognition/engineering-guide)的设备接入完全相同:相机"数据传输"页指向 NeoMind 主机(内置 Broker,端口 1883),平台侧添加 `ne302_camera` 类型设备,设备 ID 与相机一致。完成后放一份面单,设备详情页应出现 `image_data` 指标更新。
 
 ### 4.3 创建面单识别 Agent
 
@@ -301,6 +301,6 @@ Rules for the shell calls:
 ## 了解更多
 
 - [方案说明](solution-description)
-- [文档识别方案:面单全文识别与文字坐标](../7-document-recognition/engineering-guide)
+- [文档识别方案:面单全文识别与文字坐标](../document-recognition/engineering-guide)
 - [NeoEyes NE302 产品概述](/docs/neoeyes-ne302-series/ne302-overview)
 - [NeoMind 平台文档](../../neomind/product-overview/what-is-neomind)

@@ -13,7 +13,7 @@ tags: [NE302, AI Agent, MiniCPM, 面单字段提取]
 
 ## 方案背景
 
-快递、仓储、代收场景里,面单照片往往只是"留档"——业务系统真正需要的是能直接入库的字段:运单号、承运商、服务类型、收件人、联系电话。人工看图录入慢且易错;[文档识别方案](../7-document-recognition/solution-description)能把面单全文识别成文字清单,但业务系统还要自己从文字堆里抽字段。很多系统的诉求其实更直接:**图片进去,字段出来。**
+快递、仓储、代收场景里,面单照片往往只是"留档"——业务系统真正需要的是能直接入库的字段:运单号、承运商、服务类型、收件人、联系电话。人工看图录入慢且易错;[文档识别方案](../document-recognition/solution-description)能把面单全文识别成文字清单,但业务系统还要自己从文字堆里抽字段。很多系统的诉求其实更直接:**图片进去,字段出来。**
 
 这条捷径如今在本地硬件上就能走通:OpenBMB(面壁智能与清华大学共同建设的开源组织)开源的 **MiniCPM** 端侧模型系列,以小参数量提供了不错的图像文字识别(OCR)与文档理解能力,其中多模态分支 **MiniCPM-V** 无需任何云 API 即可读懂面单与单据(见 [OpenBMB/MiniCPM](https://github.com/OpenBMB/MiniCPM))。本方案正是基于它:运行在 NeoMind 内的 MiniCPM-V 模型,把每张抓拍面单直接变成业务字段。
 
@@ -23,7 +23,7 @@ tags: [NE302, AI Agent, MiniCPM, 面单字段提取]
 
 在采集点位放一台 CamThink **NeoEyes NE302**(Docsnap 分支固件),面单进入视野即自动抓拍,图像经 MQTT 回传 NeoMind。平台上一个 **AI Agent** 监听该设备的图像指标,事件触发后调用内置的 **MiniCPM-V-4.7-1B 视觉语言模型**,按提示词从面单中抽取字段,并逐项写回设备虚拟指标(`virtual.ocr.*`):设备详情页、仪表板字段卡片、Webhook 推送三处同步可见。识别哪些字段由提示词与字段清单决定——**字段完全自定义**,改字段不改代码。
 
-> **前置条件**:NE302 使用与[文档识别方案](../7-document-recognition/engineering-guide)相同的 Docsnap 分支固件(含端侧文档检测模型,实现"放入即拍");NeoMind 主机需预留 GPU 显存运行 MiniCPM 视觉模型(内置模型,首次使用自动下载)。
+> **前置条件**:NE302 使用与[文档识别方案](../document-recognition/engineering-guide)相同的 Docsnap 分支固件(含端侧文档检测模型,实现"放入即拍");NeoMind 主机需预留 GPU 显存运行 MiniCPM 视觉模型(内置模型,首次使用自动下载)。
 
 整个链路只有三步:**放入 → 自动抓拍 → 字段入库**。识别在 NeoMind 主机本地完成(MiniCPM 本地推理),图像与字段数据不出内网。
 
@@ -51,7 +51,7 @@ flowchart LR
 | 2 | 方案固件 | NE302 **Docsnap 分支固件**([下载固件包 `ne302_App_signed_*_pkg.bin`](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta)) + DocAligner 模型包([下载](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin)) | 1 套 | 端侧单据检出,"放入即拍" |
 | 3 | NeoMind 主机 | NG4500 AI Box / 服务器 / 个人电脑,**预留 GPU 显存**运行 MiniCPM-V-4.7-1B(内置模型目录,首次使用自动下载) | 1 套 | 设备接入、Agent 识别、字段写回、仪表板、Webhook |
 
-> 与[文档识别方案](../7-document-recognition/solution-description)共用同一台 NE302 与同一套固件/模型包即可,两个方案互不冲突:一个出全文文字与坐标框,一个出结构化业务字段。
+> 与[文档识别方案](../document-recognition/solution-description)共用同一台 NE302 与同一套固件/模型包即可,两个方案互不冲突:一个出全文文字与坐标框,一个出结构化业务字段。
 
 起步配置:**1 台 NE302(Docsnap 固件 + DocAligner 模型包)+ 1 台带 GPU 的 NeoMind 主机**;Agent、仪表板、Webhook 全部在平台界面配置,不引入外部脚本。
 
@@ -81,6 +81,6 @@ flowchart LR
 ## 了解更多
 
 - [工程指南:模型启用 / Agent 配置 / 仪表板 / Webhook / 运维](engineering-guide)
-- [文档识别方案:面单全文识别与文字坐标(与本方案互补)](../7-document-recognition/solution-description)
+- [文档识别方案:面单全文识别与文字坐标(与本方案互补)](../document-recognition/solution-description)
 - [NeoEyes NE302 产品概述](/docs/neoeyes-ne302-series/ne302-overview)
 - [NeoMind 平台文档](../../neomind/product-overview/what-is-neomind)
