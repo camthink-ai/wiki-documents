@@ -19,6 +19,7 @@ tags: [用户指南, NE503, Dashboard]
 | Stream Preview | 实时画面 | **Go to Media** |
 | Applications | 应用状态和资源占用 | **View all** |
 | Gyroscope Calibration | Pitch、Roll 和水平状态 | 安装角度 / EIS 检查 |
+| GNSS 定位 | 当前定位信息（搭载 GNSS 模块的设备显示，选配） | — |
 | Monitor | CPU、NPU、内存等趋势 | 定位周期性负载、卡顿或掉帧 |
 | Device Info | 设备名、IP、MAC、版本和构建日期 | 提供给支持人员 |
 

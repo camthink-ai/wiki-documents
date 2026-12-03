@@ -151,6 +151,10 @@ Privacy Mask covers a fixed area; AI Auto Mask follows detected targets. They op
 
 Use Zoom, Focus, and One-shot AF to adjust the lens. Reset to 1.0x returns to minimum zoom. Available controls depend on the installed lens: fixed-focus lenses hide motor controls such as Zoom and Focus.
 
+**Auto Iris**
+
+The AF0832 lens provides an **Auto Iris** toggle; when enabled, the lens controls the iris automatically to adapt to lighting changes.
+
 **Presets**
 
 **Save current** stores the current zoom and focus position as a preset; saved presets can be recalled with one click, which suits fixed-point scenarios that repeatedly return to the same field of view. Lens positions and presets persist across reboots.

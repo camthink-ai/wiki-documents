@@ -19,6 +19,7 @@ The home page after login. Use it to confirm device status and open feature page
 | Stream Preview | Live camera feed | **Go to Media** |
 | Applications | App status and resource usage | **View all** |
 | Gyroscope Calibration | Pitch, Roll, and level status | Mounting angle / EIS check |
+| GNSS Location | Current location info (shown on units with a GNSS module, optional) | — |
 | Monitor | CPU, NPU, memory, and other trends | Locate periodic load, stutter, or frame drops |
 | Device Info | Device name, IP, MAC, version, and build date | Share with support |
 

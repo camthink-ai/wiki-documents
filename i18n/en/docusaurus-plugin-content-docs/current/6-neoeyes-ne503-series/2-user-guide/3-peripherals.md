@@ -17,6 +17,7 @@ Configure audio, alarm input, and access-control outputs on the **Peripherals** 
 - **Alarm Input**: alarm input switch. The current firmware does not report it to the event bus/API; use external wiring for linkage.
 - **Alarm Input Level**: `High` / `Low` trigger level; not effective in the current firmware.
 - **Wiegand CH0 / CH1**: two outputs for access-control controllers; not for card readers.
+- **RS-485**: the device connects to an RS-485 bus through the MCU; received data frames can be subscribed in real time through the API (Python SDK v0.8.2+ provides `subscribe_rs485_rx()`). See the [Developer Guide](../3-software-guide/1-developer-guide.md) for the interface.
 
 > NE503 provides one alarm-input channel. Follow the hardware documentation for wiring and power requirements.
 
