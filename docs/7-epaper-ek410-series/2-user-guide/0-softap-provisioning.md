@@ -68,7 +68,7 @@ SoftAP 与 BLE 配网窗口**同一固件、运行时互斥**：开一个会关�
 
 ## BLE CT-Prov（NeoLinker）
 
-适合用电脑上的 NeoLinker 配置、不想手动连热点的场景。NeoLinker 是 Windows / macOS 桌面工具（macOS 为实验性支持）。
+适合用电脑上的 NeoLinker 配置、不想手动连热点的场景。NeoLinker 是 Windows / macOS 桌面工具。
 
 | 步骤 | 操作 |
 | :--- | :--- |
@@ -81,7 +81,7 @@ SoftAP 与 BLE 配网窗口**同一固件、运行时互斥**：开一个会关�
 `openBleProv` 可带 `{idleSec}`（CI 用）。最长窗口与 SoftAP 一样约 15 分钟。协议细节见固件仓 [`docs/ct_prov.md`](https://github.com/camthink-ai/EK410/blob/main/docs/ct_prov.md)；HTTP 侧也可对 `POST /api/v1/ctprov` 发 JSON 信封（STA IP 同样可达）。
 
 :::tip 用 NeoLinker 走 SoftAP
-长按 MAIN 开启 SoftAP 后，NeoLinker 也能自动连接 `EK410_<MAC6>` 热点完成同样的 Wi-Fi / MQTT 配置，无需手动输入热点密码。NeoLinker 对 EK410 的支持（BLE 与 SoftAP 两路）尚未真机验证，详见 [NeoLinker 文档](/docs/neolinker/overview)。
+长按 MAIN 开启 SoftAP 后，NeoLinker 也能自动连接 `EK410_<MAC6>` 热点并打开设备的配置网页，在网页里完成同样的 Wi-Fi / MQTT 配置，无需手动输入热点密码。详见 [NeoLinker 文档](/docs/neolinker/overview)。
 :::
 
 ---

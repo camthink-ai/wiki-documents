@@ -1,5 +1,5 @@
 ---
-description: NeoLinker 安装与环境说明：下载解压即用、WebView2 Evergreen 运行时、蓝牙适配器要求、语言与主题设置、macOS 实验性支持，以及各通道对运行环境的要求。
+description: NeoLinker 安装与环境说明：下载解压即用、WebView2 Evergreen 运行时、蓝牙适配器要求、语言与主题设置、macOS 的构建与权限，以及各通道对运行环境的要求。
 keywords: [NeoLinker, 安装, WebView2, 蓝牙适配器, 系统要求, Windows, macOS]
 tags: [NeoLinker, 安装配置]
 sidebar_label: "Install & Setup"
@@ -7,7 +7,7 @@ sidebar_label: "Install & Setup"
 
 # 安装与环境
 
-NeoLinker 是免安装的绿色软件：解压即用。在 Windows 上，运行环境的要求集中在**WebView2 运行时**与**蓝牙适配器**两点；macOS 的要求见下文「macOS（实验性）」一节。
+NeoLinker 是免安装的绿色软件：解压即用。在 Windows 上，运行环境的要求集中在**WebView2 运行时**与**蓝牙适配器**两点；macOS 的要求见下文「macOS」一节。
 
 ## 下载与运行
 
@@ -22,18 +22,20 @@ NeoLinker 是免安装的绿色软件：解压即用。在 Windows 上，运行�
 | 项目 | 要求 | 说明 |
 | ---- | ---- | ---- |
 | 操作系统 | Windows 10/11 x64 | 主支持平台 |
-| 操作系统 | macOS（Apple 芯片） | 实验性支持：发现与加入设备热点已在真机上试过，其余功能通过 CI 的编译与测试 |
-| 运行时 | WebView2 Evergreen | 仅 Windows 需要；Windows 11 及多数已更新的 Windows 10 自带；NE503 内嵌管理页依赖它 |
-| 蓝牙 | 支持 BLE 的蓝牙适配器 | 仅 BLE 通道需要；softAP / LAN 通道不需要 |
+| 操作系统 | macOS（Apple 芯片） | 构建产物未签名，首次打开时需右键选择"打开"，见下文 |
+| 运行时 | WebView2 Evergreen | 仅 Windows 需要；Windows 11 及多数已更新的 Windows 10 自带；应用内打开的设备网页依赖它（热点设备的配置页、NE503 管理页） |
+| 蓝牙 | 支持 BLE 的蓝牙适配器 | 仅 BLE 通道需要；热点 / LAN 通道不需要（已发布的 v0.3.0 除外，见[故障排除](./5-troubleshooting.md)） |
 | 网络 | WLAN 网卡 / 以太网 | softAP 通道用 WLAN；LAN 通道（CT-Disc）用以太网或同网段 WLAN |
 
 ## WebView2 Evergreen 运行时（Windows）
 
-应用内嵌浏览器（NE503 设备管理页）基于 WebView2。若启动或打开管理页时提示缺少运行时：
+应用内嵌浏览器（热点设备的配置网页、NE503 管理页）基于 WebView2。若启动或打开设备网页时提示缺少运行时：
 
 1. 打开 [WebView2 下载页](https://developer.microsoft.com/microsoft-edge/webview2/)；
 2. 下载 **Evergreen Standalone** 安装包（x64）并安装；
 3. 重启 NeoLinker。
+
+内嵌浏览器启动失败时，面板上可以改用系统浏览器打开设备网页。
 
 ## 蓝牙适配器（BLE 通道）
 
@@ -46,15 +48,9 @@ NeoLinker 是免安装的绿色软件：解压即用。在 Windows 上，运行�
 - 界面支持**中文 / English** 双语与**亮 / 暗**双主题；
 - 在应用右上角或**设置页**切换，选择会被持久化，下次启动保持。
 
-## macOS（实验性）
+## macOS
 
-macOS 版能通过 CI（静态检查、测试，以及在 macOS runner 上的 release 构建），功能与 Windows 对齐：BLE / softAP / 局域网发现、配网、回执、自检页的 Wi-Fi 状态、应用内嵌设备管理页和摄像头扫码。目前在一台 Mac（Apple 芯片、macOS 26）上用 CI 构建配合 NE101 试过：弹出定位授权后热点能出现，NeoLinker 能加入热点。其余路径都只有编译级验证。在下面几项通过真机确认之前，请视为实验性：
-
-- 内嵌管理页经明文 http 加载 softAP 页面（一次测试中加载成功，另一次失败，失败原因尚未查明），以及经自签名证书加载 NE503 管理页；
-- 经 CT-Disc 发现局域网内的 NE503（在这台 Mac 上还没有成功过）；
-- `mobile_scanner` 的摄像头选择与识别率；
-- 设备网页在系统网页视图（WKWebView）下的焦点行为；
-- 拒绝定位授权时的表现、两个设置跳转入口，以及退出设备热点后恢复原 Wi-Fi。
+macOS 版支持 Apple 芯片，功能与 Windows 一致：BLE / 设备热点 / 局域网发现、配网、回执、自检页的 Wi-Fi 状态、应用内设备网页和摄像头扫码。设备热点的发现与加入已在 macOS 26 的真机上验证过。
 
 获取构建：到 [NeoLinker 的 Actions](https://github.com/camthink-ai/NeoLinker/actions/workflows/ci.yml) 手动运行 `ci` 工作流并勾选 **build**，完成后下载 `neolinker-macos-arm64` 产物。产物未签名：首次打开时在应用上右键选择"打开"。因为没有签名，换用新的构建后，系统可能会重新询问下面两项权限。
 

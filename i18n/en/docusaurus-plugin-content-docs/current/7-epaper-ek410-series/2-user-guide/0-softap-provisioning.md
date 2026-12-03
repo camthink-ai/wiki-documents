@@ -68,7 +68,7 @@ While provisioning the device is **APSTA**: hotspot and home Wi‑Fi can coexist
 
 ## BLE CT-Prov (NeoLinker)
 
-For provisioning with NeoLinker on a computer, without manually joining the hotspot. NeoLinker is a Windows / macOS desktop tool (macOS support is experimental).
+For provisioning with NeoLinker on a computer, without manually joining the hotspot. NeoLinker is a Windows / macOS desktop tool.
 
 | Step | Action |
 | :--- | :--- |
@@ -81,7 +81,7 @@ For provisioning with NeoLinker on a computer, without manually joining the hots
 `openBleProv` may pass `{idleSec}` (CI). Max window same as SoftAP, ~15 minutes. Protocol: [`docs/ct_prov.md`](https://github.com/camthink-ai/EK410/blob/main/docs/ct_prov.md); HTTP can POST JSON to `/api/v1/ctprov` on STA IP too.
 
 :::tip Using NeoLinker over SoftAP
-After long-pressing MAIN to open SoftAP, NeoLinker can also join the `EK410_<MAC6>` hotspot automatically and apply the same Wi-Fi / MQTT configuration, so there is no need to type the hotspot password. NeoLinker's EK410 support (BLE and SoftAP) has not been verified on real hardware yet. See the [NeoLinker docs](/docs/neolinker/overview).
+After long-pressing MAIN to open SoftAP, NeoLinker can also join the `EK410_<MAC6>` hotspot automatically and open the device's configuration page, where the same Wi-Fi / MQTT configuration is done, so there is no need to type the hotspot password. See the [NeoLinker docs](/docs/neolinker/overview).
 :::
 
 ---

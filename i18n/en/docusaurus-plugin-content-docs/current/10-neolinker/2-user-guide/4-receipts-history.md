@@ -10,7 +10,7 @@ NeoLinker treats "what was configured, and when" as a first-class concern: **eve
 
 ## Device receipts
 
-After a successful delivery, the result page shows the session's **plain-text receipt**, organized per device, including:
+After a successful delivery, the result page shows the session's **plain-text receipt**, organized per device, including (only in-app sessions over BLE produce a receipt — a configuration completed on a hotspot device's own web page does not):
 
 - Device identity (model / serial number, …);
 - The list of config sections written in this session and the stored count;
@@ -18,11 +18,11 @@ After a successful delivery, the result page shows the session's **plain-text re
 
 <img src="/img/neolinker/receipt-en.webp" alt="Result page receipt card" />
 
-The receipt can be **exported** directly for archiving — a plain-text format that is easy to file with work orders or keep for audit trails.
+The receipt can be **copied** or **exported** directly for archiving — a plain-text format that is easy to file with work orders or keep for audit trails.
 
 ## Session history
 
-The **History** page in the sidebar lists past sessions with details and export. During a run, "what was configured on this unit" is one serial-number lookup away.
+The **Session history** page in the sidebar lists past sessions with details and export. During a run, "what was configured on this unit" is one serial-number lookup away.
 
 <img src="/img/neolinker/history-en.webp" alt="Session history page: the sessions recorded in this launch" />
 
@@ -32,7 +32,7 @@ The history list holds only sessions from the current launch and is cleared when
 
 ## The production-line loop
 
-The result page has a **Configure next device** button: one click returns to the scan page for the next session. Repeat "scan / pick up the next unit → connect → deliver → receipt" — that loop is the main workflow NeoLinker is designed around.
+The result page has a **Provision next device** button: one click returns to the scan page for the next session. Repeat "scan / pick up the next unit → connect → deliver → receipt" — that loop is the main workflow NeoLinker is designed around.
 
 ---
 
