@@ -37,7 +37,7 @@ tags: [NE302, PP-OCR, 文档识别, 工程实施]
 | # | 采购项 | 型号 / 规格 | 数量 | 用途 |
 |---|---|---|---|---|
 | 1 | **NE302 相机** | 38 × 38 mm 迷你 AI 相机,白光补光 LED | 每点位 1 台 | 端侧单据检测、自动抓拍、闪光提示 |
-| 2 | 方案固件 | NE302 **Docsnap 分支固件**(见 4.1) | 1 套 | 文档检测自动触发 |
+| 2 | 方案固件 | NE302 **Docsnap 分支固件**([下载固件包](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta);升级见 4.1) | 1 套 | 文档检测自动触发 |
 | 3 | 文档检测模型 | DocAligner 模型包(DocPresence v4.9.1.0,[下载](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin)) | 1 套 | 上传到相机(见 4.1 第 3 步) |
 | 4 | 供电附件 | USB Type-C 电源 / USB 电池组 | 每点位 1 套 | 相机供电 |
 | 5 | 网络附件 | Wi-Fi(含 HaLow)/ Cat-1 模组 / 以太网 | 按需 | 图像回传 |
@@ -65,34 +65,56 @@ flowchart LR
 
 - 相机与 NeoMind 主机之间 MQTT 可达;Broker 可用 NeoMind 内置 MQTT 服务,也可对接外部 Broker(在设备"数据传输"页配置)
 - 图像大于 1 MiB 时设备自动分片上报,平台自动重组,实施侧无需额外配置
-- 相机休眠期间断网,恢复后按设备重试策略补传;以"抓拍设置 → 记录"页核对每次抓拍状态
 
 ## 4. 方案搭建
 
-按以下顺序:**升级固件与模型(Web) → 相机上线自检 → 部署 NeoMind → 接入设备 → 安装扩展 → 配置流水线 → 联调**。
+按以下顺序完成 7 步,对应小节 4.1–4.7:
+
+1. 升级固件与模型(Web 升级)
+2. 相机上线与抓拍自检
+3. 部署 NeoMind
+4. 接入 NE302 设备
+5. 安装 PP-OCR 扩展
+6. 配置仪表板流水线
+7. 联调(四环验证)
 
 ### 4.1 升级固件并更换模型(Web 升级,必需)
 
-> **重要**:相机固件需通过 Web 升级为 **Docsnap 分支固件**(固件获取链接:待补充),否则放入文件不会自动抓拍。固件与模型均经相机 Web 页面上传,**无需 SWD 烧录**。
+> **重要**:固件与模型是本方案的必需前提,均通过相机 Web 页面上传,**无需 SWD 烧录**;固件须升级为 **Docsnap 分支固件**,否则放入文件不会自动抓拍。
 
-固件升级后,设备端文档检测模型 **DocPresence**(DocAligner 模型包,Presence-Only 256 输入,模型版本 v4.9.1.0,检出置信度阈值 0.30)识别到纸张/面单即自动抓拍,照片 **MQTT 发布成功后**补光灯柔闪一次。
+**第 1 步 · 下载要升级的文件**(本方案只需要以下两个,Releases 页的其他文件与本方案无关):
 
-1. 获取 Docsnap 分支固件包与 DocAligner 模型包(固件获取链接待补充;模型包下载见上方 BOM)
-2. **Web 升级固件**:相机 Web 界面 → **系统设置 → 固件升级**,上传 Docsnap 分支固件 `_pkg.bin` 并确认升级,等待设备自动重启;升级过程保持供电稳定,勿断电、勿刷新页面。固件升级说明见 [NE302 System Maintenance](/docs/neoeyes-ne302-series/user-guide/ne302-system-maintenance)
-3. **Web 上传模型**:**功能调试 → 相机设置** → Current Model → `upload`(上传),选择 DocAligner 模型包(`ne302_Model_v4.9.1.0_pkg.bin`),上传与校验完成后模型自动重载,界面显示串为 `DocAligner Presence-Only 256 (lcnet050 cut)`(即 DocPresence 的内部命名)——固定图片验证方法见 [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
+| 升级文件 | 获取方式 |
+|---|---|
+| 固件 App 包:`ne302_App_signed_*_pkg.bin`(docsnap-beta 分区的最新版) | [Docsnap Beta Releases](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta) |
+| 文档检测模型包:`ne302_Model_v4.9.1.0_pkg.bin`(本方案专用) | [下载](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin) |
+
+> 注意:Releases 页的 `ne302_Model_v4.0.0.0_pkg.bin` 是通用基础模型,**不是**本方案的文档检测模型,勿下载错;源码分支 [feature/docsnap](https://github.com/camthink-ai/ne302/tree/feature/docsnap) 仅供自行构建固件时使用。
+
+**第 2 步 · Web 升级固件**:相机 Web 界面 → **系统设置 → 固件升级**,上传 `ne302_App_signed_*_pkg.bin`(应用程序导入框)并确认,等待设备自动重启;升级过程保持供电稳定,勿断电、勿刷新页面(升级说明见 [NE302 System Maintenance](/docs/neoeyes-ne302-series/user-guide/ne302-system-maintenance))
+
+**第 3 步 · Web 上传模型**:**功能调试 → 相机设置** → Current Model → `upload`(上传),选择 DocAligner 模型包;上传校验完成后模型自动重载,界面显示串为 `DocAligner Presence-Only 256 (lcnet050 cut)`(即 DocPresence 的内部命名);固定图片验证方法见 [NE302 AI Model Validation](/docs/neoeyes-ne302-series/user-guide/ne302-ai-model-validation)
 
 ![相机 Web 界面:当前模型已加载 DocPresence,实时取景中面单位于投放区](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/engineering-guide/camera-live-view.png)
 
 *功能调试页:当前模型 DocAligner Presence-Only 256(即 DocPresence),实时取景可见面单处于投放区*
 
-> 版本说明:设备 Web UI 显示的 Software Version 是固件自报串,可能与交付包版本号不一致——版本以 Docsnap 固件包为准。`ai_doc` 自动抓拍由固件与文档检测模型在运行时完成,不占用唤醒源配置项(唤醒源仍为 IO-PIR / 远程控制 / 定时抓拍)。方案固件已通过六天浸泡与四项真机验收。
+> **版本说明**:设备 Web UI 显示的 Software Version 是固件自报串,可能与交付包版本号不一致——版本以 Docsnap 固件包为准。
+
+升级完成后,设备端自动具备以下行为,无需任何额外配置:
+
+- **单据检出即抓拍**:文档检测模型 **DocPresence**(Presence-Only 256 输入,v4.9.1.0,检出置信度阈值 0.30)识别到纸张/面单即自动抓拍
+- **发布成功闪光提示**:照片经 MQTT 发布成功后,补光灯柔闪一次,提示"可以拿走"
+- **不占唤醒源**:`ai_doc` 抓拍由固件与模型在运行时完成,不占用唤醒源配置项(唤醒源仍为 IO-PIR / 远程控制 / 定时抓拍)
+
+以上行为已通过六天浸泡与四项真机验收。
 
 ### 4.2 相机上线与抓拍自检
 
 1. 完成 NE302 组装、供电与联网,流程见 [NE302 快速入门](/docs/neoeyes-ne302-series/ne302-quick-start)
 2. 浏览器访问相机 Web 界面并登录
 3. 在**硬件管理**中调整取景与补光;低照度点位先执行一次真实触发,在"记录"页确认补光效果(仅看预览不足以判断)
-4. **理解闪光提示**:闪灯(补光灯柔闪一次,约 250 ms)的含义是**照片已发布成功、进入上传链路**,而非仅"拍完"。该提示由方案固件直接驱动,**行为固定、不可配置**,与 Hardware Management → Lighting Management 的补光设置相互独立——该页只决定补光灯的照明状态(常亮/关闭/自定义),不影响闪光提示。断网时照片本地保留、不闪灯,网络恢复后自动补传(补传成功不补闪)
+4. **理解闪光提示**:闪灯(约 250 ms 柔闪)= **照片已发布成功**,而非仅"拍完";该行为固定、不可配置,与 Lighting Management 的补光设置无关。断网时不闪灯,照片本地保留、恢复后自动补传
 5. 把一张测试单据放入视野,打开**抓拍设置 → 记录**:应出现对应时间的记录,触发类型为 `ai_doc`,同时补光灯闪烁一次
 6. 记录状态为"已发送"前,先完成 4.4 的上报配置;本地验证可暂时选"仅存储"
 

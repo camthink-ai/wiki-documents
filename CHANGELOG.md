@@ -13,6 +13,9 @@ All notable changes to the CamThink Wiki documentation will be documented in thi
 
 ## [2026-12-01]
 
+### Added
+- **Waybill Field Extraction solution**: New Edge AI solution docs (Solution Description + Engineering Guide, CN/EN) — an NE302 (Docsnap firmware) auto-captures a waybill, a NeoMind AI Agent powered by the built-in MiniCPM-V-4.7-1B vision model extracts 12 customizable fields per the prompt on image_data events, writes each field back as a device virtual metric (virtual.ocr.*), and the fields are consumed on the device detail page, 12 dashboard cards and an event-driven Webhook push; covers BOM, topology, the three-section Agent form walkthrough with the full extraction prompt, dashboard binding, data-push configuration, prompt customization and operations. All steps are UI-configured, validated live on neomind.camthink.ai (CN/EN).
+
 ### Changed
 - **NeoLinker docs reflect macOS hardware testing**: "Install & Setup" and "Troubleshooting" no longer say the macOS build has never been run on hardware — hotspot discovery and the hotspot join have been tried on macOS 26, everything else is still validated by CI — and the checklist gains CT-Disc discovery of an NE503, the location deny path, the settings shortcuts and the Wi-Fi restore. Added the Location Services and Local Network permissions; rewrote the macOS AP troubleshooting entry (the first scan prompts for location, the AP card links to the setting) and added a Local Network check under "NE503 not discovered on the LAN"; the softAP section of "Discover Devices" now lists the per-system prerequisites (zh + en).
 

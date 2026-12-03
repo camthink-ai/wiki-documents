@@ -333,8 +333,12 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
   {/* ================= Latest Updates ================= */}
   <h2 className="docs-section-title">Latest Docs</h2>
   <div className="latest-docs-grid">
-    <Link to="/docs/edge-ai-solutions/document-recognition/solution-description" className="update-card">
+    <Link to="/docs/edge-ai-solutions/waybill-field-extraction/solution-description" className="update-card">
       <span className="update-badge">NEW</span>
+      <div className="update-title">Waybill Field Extraction Solution</div>
+      <div className="update-meta"><span>Solution</span></div>
+    </Link>
+    <Link to="/docs/edge-ai-solutions/document-recognition/solution-description" className="update-card">
       <div className="update-title">Document Recognition Solution</div>
       <div className="update-meta"><span>Solution</span></div>
     </Link>
@@ -349,10 +353,6 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
     </Link>
     <Link to="/docs/edge-ai-solutions/people-counting/solution-description" className="update-card">
       <div className="update-title">People Counting Solution</div>
-      <div className="update-meta"><span>Solution</span></div>
-    </Link>
-    <Link to="/docs/edge-ai-solutions/vision-scene-understanding/solution-description" className="update-card">
-      <div className="update-title">Vision LLM Scene Understanding</div>
       <div className="update-meta"><span>Solution</span></div>
     </Link>
   </div>

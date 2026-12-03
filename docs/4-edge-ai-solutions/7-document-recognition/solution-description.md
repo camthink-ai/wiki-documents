@@ -21,7 +21,7 @@ tags: [NE302, PP-OCR, 文档识别, NeoMind]
 
 在采集点位放一台 CamThink **NeoEyes NE302** 迷你 AI 相机(38 × 38 mm,USB Type-C 供电),通过 Web 升级 **Docsnap 分支固件**后,相机端侧模型持续判断画面中是否出现单据/文件:识别到即**自动抓拍**,照片经 MQTT 发布成功后补光灯**柔闪一次**,提示"已收录,可以拿走";移走文件后设备自动重武装,下一份直接开始。图像回传 **NeoMind 平台**,与设备绑定的 **PP-OCR 流水线**自动对每张图像做文字检测与识别,识别出的文字、坐标与耗时以虚拟指标写入平台,在仪表板上与抓拍原图同屏呈现,并可经平台的"数据推送"能力对接业务系统;断网时照片本地保留、恢复后自动补传。
 
-> **前置条件**:NE302 固件需通过 Web 升级为 **Docsnap 分支固件**(固件获取链接:待补充);升级与验证步骤见[工程指南](./engineering-guide)。
+> **前置条件**:NE302 固件需通过 Web 升级为 **Docsnap 分支固件**(固件包下载:[Docsnap Beta Releases](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta));升级与验证步骤见[工程指南](./engineering-guide)。
 
 整个链路只有三步:**放入 → 自动拍 → 自动认**。识别全程在 NeoMind 主机上本地完成(PP-OCR 本地推理),原始图像与文字数据不出本地网络。
 
@@ -46,7 +46,7 @@ flowchart LR
 | # | 组成 | 型号 / 规格 | 数量 | 职责 |
 |---|---|---|---|---|
 | 1 | 边缘 AI 相机 | NeoEyes **NE302**(STM32N6,白光补光 LED,双色指示灯) | 每点位 1 台 | 端侧单据检测、自动抓拍、闪光提示 |
-| 2 | 方案固件 | NE302 **Docsnap 分支固件**(固件获取链接待补充) | 1 套 | 端侧识别、自动抓拍与闪光提示 |
+| 2 | 方案固件 | NE302 **Docsnap 分支固件**([下载固件包 `ne302_App_signed_*_pkg.bin`](https://github.com/camthink-ai/ne302/releases#release-docsnap-beta),源码分支 [feature/docsnap](https://github.com/camthink-ai/ne302/tree/feature/docsnap)) | 1 套 | 端侧识别、自动抓拍与闪光提示 |
 | 3 | 文档检测模型 | DocAligner 模型包(DocPresence v4.9.1.0,[下载 ne302_Model_v4.9.1.0_pkg.bin](https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/ne302_Model_v4.9.1.0_pkg.bin)) | 1 套 | 经相机"功能调试 → 相机设置"上传 |
 | 4 | 供电与安装附件 | USB Type-C 电源(或 USB 电池组)/ 磁吸与支架 | 按需 | 相机部署配套 |
 | 5 | 网络 | Wi-Fi(含 HaLow)/ Cat-1 / 以太网 | 按需 | 图像回传 |
