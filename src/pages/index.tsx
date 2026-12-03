@@ -262,12 +262,11 @@ export default function Home(): JSX.Element {
                             </div>
                         </article>
 
-                        {/* TODO(image): 临时占位图，后续替换为 NeoLinker 真实界面截图（1200×600） */}
                         <article className="software-card">
                             <img
-                                className="dashboard-shot"
-                                src="/img/home/neolinker-banner.png"
-                                alt="NeoLinker"
+                                className="dashboard-shot no-zoom"
+                                src="/img/home/neolinker-banner.webp"
+                                alt="NeoLinker device scan window"
                                 loading="lazy"
                                 width={1200}
                                 height={600}

@@ -10,7 +10,7 @@ NeoLinker is a **free and open-source** (Apache-2.0) desktop tool for **CamThink
 
 It is a **companion tool, not firmware**: put a device into configuration mode, pick it up in NeoLinker, and let the wizard do the rest. The UI is bilingual (English / 中文) with light and dark themes.
 
-<img src="/img/neolinker/placeholders/overview-en.png" alt="NeoLinker main window (placeholder — to be replaced)" />
+<img src="/img/neolinker/overview-en.webp" alt="NeoLinker main window: the device scan page in the dark theme" />
 
 ## Key Features
 

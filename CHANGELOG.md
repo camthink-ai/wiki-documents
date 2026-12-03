@@ -6,6 +6,11 @@ All notable changes to the CamThink Wiki documentation will be documented in thi
 
 > This changelog reflects updates starting from **2025-12-23**. Major changes prior to this date are not recorded.
 
+## [2026-12-02]
+
+### Changed
+- **NeoLinker docs show the real interface**: the ten placeholder images in the NeoLinker section (overview, quick start, discover devices, provision, receipts & history) are replaced with renders of the actual UI in both languages, with sample device data — the overview shows the scan page in the dark theme, the other pages in the light theme; "Receipts & History" also gains a screenshot of the session history; the landing-page software card shows the scan page instead of a placeholder banner (zh + en).
+
 ## [2026-12-01]
 
 ### Changed
