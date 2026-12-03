@@ -16,11 +16,25 @@ Before starting, confirm that:
 
 - The target is an NE503 device and the Web console or SSH is available.
 - Web upgrade uses an administrator account; SSH deployment requires `root` privileges.
-- The release package embeds an OS compatibility range (for example, v1.1.0 requires OS 1.12.0). Verify `System OS Version` under `Settings → Device Info`.
+- The release package embeds an OS compatibility range (for example, v1.2.0 requires OS 1.13.0, and v1.1.0 requires OS 1.12.0). Verify `System OS Version` under `Settings → Device Info`.
 - `/data` is writable and has enough space: `df -h /data`. Package extraction, deployment staging, and rollback backups all consume space. Since v1.1.0, deployment uses hard links for immutable release files to reduce peak usage, but historical upgrade files are not cleaned automatically.
 - Record the current `Firmware Version`. Keep power and network connectivity stable during the upgrade.
 
-## 2. Upgrade Through the Web Console
+## 2. Upgrade Notes
+
+**v1.2.0 supports OS 1.13.0 only**; devices on OS 1.12.0 must upgrade the OS first. The order is the reverse of older releases: **upgrade the OS first, then the aipc firmware** (the application package, shown as `Firmware Version` in Device Info).
+
+| Component | Path |
+|:---|:---|
+| OS | 1.10.0 / 1.11.0 → 1.12.0 → 1.13.0 |
+| aipc firmware | older versions → 1.0.0 / 1.1.0 → 1.1.1 → 1.2.0 |
+
+- **Standard flow**: upgrade the aipc firmware to **v1.1.1** → upgrade the OS to **1.13.0** → upgrade the aipc firmware to **1.2.0**. A device on OS 1.13.0 with aipc v1.1.1 can go straight to v1.2.0.
+- **Rollback**: after upgrading to OS 1.13.0 + aipc v1.2.0, OTA rollback to OS 1.12.0 / aipc v1.1.1 is not supported; rolling back to v1.1.1 or earlier also requires downgrading the OS to 1.12.0.
+- **MCU**: upgraded automatically at device boot (only versions below v0.1.9); an application rollback does not downgrade it.
+- **Before upgrading**: back up the configuration; make sure `/data` has enough free space; download both the `.tar.gz` and `.sha256` files and verify with `sha256sum --check`.
+
+## 3. Upgrade Through the Web Console
 
 Use this method when the device is running and reachable through the Web console.
 
@@ -37,7 +51,7 @@ Use this method when the device is running and reachable through the Web console
 
 **Success:** the device is online again, you can sign in, and `Firmware Version` shows the target version. If `Device offline` appears, check power and network, then click `Re-detect`.
 
-## 3. Install or Upgrade Through SSH
+## 4. Install or Upgrade Through SSH
 
 Use `deploy.sh` when the Web entry is unavailable or command-line deployment is required:
 
@@ -67,7 +81,7 @@ Common options:
 | `--status` | Show the current version and backup information |
 | `--rollback` | Restore the previous version from the latest backup |
 
-## 4. Verify or Roll Back
+## 5. Verify or Roll Back
 
 After signing in again, open `Settings → Device Info` and confirm that `Firmware Version` has changed.
 
@@ -81,7 +95,7 @@ Confirm `Version` in the `MCU` section of the output:
 
 ```text
 MCU:
-  Version:      0.1.8.0
+  Version:      0.1.9.0
 ```
 
 Verify the version through SSH:
@@ -98,7 +112,7 @@ cat /data/aipc/VERSION
 
 Rollback requires an available device backup.
 
-## 5. Related Documentation
+## 6. Related Documentation
 
 - [Troubleshooting](../5-troubleshooting.md) — Service, network, and storage issues
 - [NeoRuntime deployment guide](https://github.com/camthink-ai/neoruntime/blob/main/docs/deployment/DEPLOYMENT.md) — `deploy.sh` reference

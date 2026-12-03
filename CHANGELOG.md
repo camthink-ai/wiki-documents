@@ -6,6 +6,11 @@ All notable changes to the CamThink Wiki documentation will be documented in thi
 
 > This changelog reflects updates starting from **2025-12-23**. Major changes prior to this date are not recorded.
 
+## [2026-12-03]
+
+### Changed
+- **NeoEyes NE503 docs synced with NeoRuntime v1.2.0 (OS 1.13.0) release**: Added an Upgrade Notes section to the software deployment page — the upgrade order changes since v1.2.0 (confirm aipc firmware v1.1.1 first, then OS 1.12.0 → 1.13.0, then aipc v1.1.1 → v1.2.0), the full OS and aipc upgrade paths, rollback restrictions (no OTA rollback to OS 1.12.0 / aipc v1.1.1 after OS 1.13.0 + aipc v1.2.0; rolling back to v1.1.1 or earlier requires OS 1.12.0), the MCU auto-upgrade rule (boot-time only, versions below v0.1.9, not downgraded by application rollback), and pre-upgrade checks including SHA-256 verification. Updated the OS compatibility example to v1.2.0 / OS 1.13.0 and the MCU example to 0.1.9.0. Documented the Auto Iris toggle for the AF0832 lens (Control tab, screenshot refreshed), the optional GNSS location card on the dashboard, and RS-485 frame subscription via the API (Python SDK v0.8.2+) in peripherals (full bilingual support).
+
 ## [2026-12-01]
 
 ### Added
