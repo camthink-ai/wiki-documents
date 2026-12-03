@@ -367,6 +367,9 @@
   "footer.item.neomind": {
     "message": "NeoMind Platform"
   },
+  "footer.item.neolinker": {
+    "message": "NeoLinker Provisioning Tool"
+  },
   "home.meta.description": {
     "message": "From device setup to model deployment, find everything you need to build with CamThink."
   },
@@ -421,6 +424,9 @@
   "home.software.toolstack.desc": {
     "message": "Train, optimize, and deploy models to your edge devices."
   },
+  "home.software.neolinker.desc": {
+    "message": "Provisioning tool for CamThink devices: multi-channel discovery, wizard-style configuration, per-device receipts."
+  },
   "home.tasks.title": {
     "message": "What do you want to build?"
   },
@@ -444,6 +450,9 @@
   },
   "home.latest.toolstack": {
     "message": "AI ToolStack: Model deployment"
+  },
+  "home.latest.neolinker": {
+    "message": "NeoLinker: Device provisioning tool"
   },
   "home.help.title": {
     "message": "Need a hand?"
