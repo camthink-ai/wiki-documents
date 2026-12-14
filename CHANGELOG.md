@@ -6,20 +6,46 @@ All notable changes to the CamThink Wiki documentation will be documented in thi
 
 > This changelog reflects updates starting from **2025-12-23**. Major changes prior to this date are not recorded.
 
+## [2026-12-11]
+
+### Changed
+- **NeoLinker downloads and history guidance**: use a permanent latest-release URL for Windows and macOS packages; document history lookup, individual receipt details, copying, and single-receipt export. Distinguish the v0.4.0 release from development changes to macOS settings persistence and history actions (zh + en).
+
 ## [2026-12-03]
 
 ### Changed
+- **NeoLinker docs match what the app really does**: the device-hotspot channel is described as it ships — NeoLinker joins the hotspot and opens the device's own configuration page; there is no in-app session or receipt over softAP, so the NE301 is configured on its own web page, and the delivery preview, one-click reconnect, draft handling, and on-page delivery errors are worded as in the UI. The EK410 notes follow firmware 1.3.13 (Wi-Fi + MQTT rollback and the provisioning window closing after MQTT is saved since 1.3.12, MAIN click to leave since 1.3.11), the MQTT server address is documented as editable, the macOS build is no longer labelled experimental, and v0.3.0's two known issues (nothing is scanned when Bluetooth is unavailable; no MQTT server-address field) are listed (zh + en). Screenshots are re-rendered from the current build with an NE101 as the session device. The NE301 Bluetooth channel is listed as supported (a double click on the capture button opens its provisioning window), and open-ended status wording (planned, adapted but unverified, least field-tested, module-dependent) is removed from the support tables; the EK410 hotspot guide and the NE101 / NE301 quick-start tips are aligned.
+
 - **NeoEyes NE503 docs synced with NeoRuntime v1.2.0 (OS 1.13.0) release**: Added an Upgrade Notes section to the software deployment page — the upgrade order changes since v1.2.0 (confirm aipc firmware v1.1.1 first, then OS 1.12.0 → 1.13.0, then aipc v1.1.1 → v1.2.0), the full OS and aipc upgrade paths, rollback restrictions (no OTA rollback to OS 1.12.0 / aipc v1.1.1 after OS 1.13.0 + aipc v1.2.0; rolling back to v1.1.1 or earlier requires OS 1.12.0), the MCU auto-upgrade rule (boot-time only, versions below v0.1.9, not downgraded by application rollback), and pre-upgrade checks including SHA-256 verification. Updated the OS compatibility example to v1.2.0 / OS 1.13.0 and the MCU example to 0.1.9.0. Documented the Auto Iris toggle for the AF0832 lens (Control tab, screenshot refreshed), the optional GNSS location card on the dashboard, and RS-485 frame subscription via the API (Python SDK v0.8.2+) in peripherals (full bilingual support).
+
+## [2026-12-02]
+
+### Changed
+- **NeoLinker docs show the real interface**: the ten placeholder images in the NeoLinker section (overview, quick start, discover devices, provision, receipts & history) are replaced with renders of the actual UI in both languages, with sample device data — the overview shows the scan page in the dark theme, the other pages in the light theme; "Receipts & History" also gains a screenshot of the session history; the landing-page software card shows the scan page instead of a placeholder banner (zh + en).
 
 ## [2026-12-01]
 
 ### Added
 - **Waybill Field Extraction solution**: New Edge AI solution docs (Solution Description + Engineering Guide, CN/EN) — an NE302 (Docsnap firmware) auto-captures a waybill, a NeoMind AI Agent powered by the built-in MiniCPM-V-4.7-1B vision model extracts 12 customizable fields per the prompt on image_data events, writes each field back as a device virtual metric (virtual.ocr.*), and the fields are consumed on the device detail page, 12 dashboard cards and an event-driven Webhook push; covers BOM, topology, the three-section Agent form walkthrough with the full extraction prompt, dashboard binding, data-push configuration, prompt customization and operations. All steps are UI-configured, validated live on neomind.camthink.ai (CN/EN).
 
+### Changed
+- **NeoLinker docs reflect macOS hardware testing**: "Install & Setup" and "Troubleshooting" no longer say the macOS build has never been run on hardware — hotspot discovery and the hotspot join have been tried on macOS 26, everything else is still validated by CI — and the checklist gains CT-Disc discovery of an NE503, the location deny path, the settings shortcuts and the Wi-Fi restore. Added the Location Services and Local Network permissions; rewrote the macOS AP troubleshooting entry (the first scan prompts for location, the AP card links to the setting) and added a Local Network check under "NE503 not discovered on the LAN"; the softAP section of "Discover Devices" now lists the per-system prerequisites (zh + en).
+
 ## [2026-11-30]
 
 ### Added
 - **Document Recognition solution**: New Edge AI solution docs (Solution Description + Engineering Guide, CN/EN) — NE302 web-upgraded to the Docsnap branch firmware auto-captures a document/label on on-device detection (DocAligner model, flash cue on publish), the image lands on NeoMind where the PP-OCR pipeline turns text into virtual metrics on the dashboard; covers BOM, topology, the web firmware/model upgrade flow, four-step verification, a field reference with a real capture example, and an image set published to the CDN (CN/EN).
+
+## [2026-11-27]
+
+### Added
+- **NeoLinker provisioning tool docs (new section)**: New `NeoLinker` category under Software Platform (`docs/10-neolinker/`, zh + en), 7 pages: overview (positioning, how it works, model support, system requirements), Quick Start, Install & Setup, Discover Devices, Provision a Device, Receipts & History, and Troubleshooting, plus links to the CT-Prov / CT-Disc protocol specs. Screenshots are placeholders for now.
+
+### Changed
+- **NeoLinker entry points wiki-wide**: Added NeoLinker to the docs-home "Latest Docs" cards, the landing page's software card and latest-docs strip, the Footer software column, and the "Software Platform" sidebar group; all paths come from `siteLinks.cjs`.
+- **NeoLinker tips in the NE101 / NE301 / NE503 / EK410 quick starts**: Linked to the NeoLinker docs at the provisioning step (zh + en).
+- **NeoLinker wording corrected in the EK410 docs**: NeoLinker is a Windows / macOS desktop tool, not a mobile app, and can provision the EK410 over SoftAP as well as BLE (not yet verified on hardware); links now point to the NeoLinker docs page (zh + en).
+- **NeoLinker docs cover EK410 and macOS**: EK410 (firmware 1.3.10) added to the model, channel and address tables, with its softAP try-connect-before-save and non-atomic Wi-Fi / MQTT behaviour; new macOS (experimental) section and matching troubleshooting entries; noted that the released v0.3.0 and earlier are Windows-only with NE101 / NE301 / NE503 (zh + en).
 
 ## [2026-11-24]
 

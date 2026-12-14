@@ -76,6 +76,11 @@ const LATEST_DOCS = [
         title: <Translate id="home.latest.toolstack">AI ToolStack：模型部署</Translate>,
         url: LINKS.software.aiToolStack,
     },
+    {
+        badge: <Translate id="home.latest.badge.platform">平台</Translate>,
+        title: <Translate id="home.latest.neolinker">NeoLinker：设备配网工具</Translate>,
+        url: LINKS.latest.neolinker,
+    },
 ];
 
 export default function Home(): JSX.Element {
@@ -251,6 +256,27 @@ export default function Home(): JSX.Element {
                                     <Translate id="home.software.toolstack.desc">训练、优化模型，并部署到边缘设备。</Translate>
                                 </p>
                                 <Link to={LINKS.software.aiToolStack}>
+                                    <Translate id="home.software.viewDocs">查看文档</Translate>
+                                    <span aria-hidden="true"> →</span>
+                                </Link>
+                            </div>
+                        </article>
+
+                        <article className="software-card">
+                            <img
+                                className="dashboard-shot no-zoom"
+                                src="/img/home/neolinker-banner.webp"
+                                alt="NeoLinker device scan window"
+                                loading="lazy"
+                                width={1200}
+                                height={600}
+                            />
+                            <div>
+                                <h2>NeoLinker</h2>
+                                <p>
+                                    <Translate id="home.software.neolinker.desc">CamThink 设备配网工具：三路发现、向导式配置、回执留痕。</Translate>
+                                </p>
+                                <Link to={LINKS.software.neolinker}>
                                     <Translate id="home.software.viewDocs">查看文档</Translate>
                                     <span aria-hidden="true"> →</span>
                                 </Link>
