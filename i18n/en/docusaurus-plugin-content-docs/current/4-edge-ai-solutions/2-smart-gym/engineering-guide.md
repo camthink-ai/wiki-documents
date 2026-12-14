@@ -59,7 +59,7 @@ General requirements:
 
 ## 4. Building the Solution
 
-Work in this order: platform first, then the extension bound to the camera, then the one-command camera install, then the four-link commissioning.
+Work in this order: complete **NE503 camera setup** first (bring online → security settings → verify view → one-command gym app install), then install the NeoMind platform and the smart-gym extension, then run the four-link commissioning.
 
 ### 4.1 Deploy the Gym Application on the NE503
 
@@ -242,7 +242,7 @@ curl -fsSL https://raw.githubusercontent.com/camthink-ai/NeoMind/main/scripts/in
 
 1. Browse to `http://<host-ip>:9375`
 2. Register the admin account (email + password — keep it safe: platform encryption keys derive from it)
-3. Confirm the "Extensions" page in the left navigation opens correctly
+3. Confirm **Settings → AI & Capabilities → Extensions** opens correctly
 
 Full platform installation details (manual deploy / HTTPS reverse proxy / volume backup): see [Install & Upgrade](../../neomind/user-guide/install-setup).
 
@@ -250,14 +250,14 @@ Full platform installation details (manual deploy / HTTPS reverse proxy / volume
 
 **Install the extension (two ways):**
 
-- **Local import (offline delivery)**: platform web → **Extensions → Import** → select `gym-tracker-*.nep` from the package → it appears in the extension list after import
-- **Marketplace (online)**: platform web → **Extension Marketplace** → search "Gym Tracker" → Install (available once the extension is published)
+- **Local import (offline delivery)**: platform web → **Settings → AI & Capabilities → Extensions → Upload** → select `gym-tracker-*.nep` from the package → it appears in the extension list after import
+- **Marketplace (online)**: platform web → **Settings → AI & Capabilities → Extensions → Marketplace** → search "Gym Tracker" → Install (available once the extension is published)
 
 ![Extension marketplace: one-click Gym Tracker install](/img/solutions/smart-gym/extension-marketplace.webp)
 
 *Marketplace: search "Gym Tracker" and install in one click; offline delivery uses Upload Extension*
 
-![Upload extension: drop the .nep package to install](/img/solutions/smart-gym/extension-upload.webp)
+![Upload extension: drop the .nep package to install](https://resources.camthink.ai/NeoMind/v150/extensions-upload.png)
 
 *Offline delivery: the Upload Extension dialog — drop or pick the `.nep` package, Upload & Install*
 

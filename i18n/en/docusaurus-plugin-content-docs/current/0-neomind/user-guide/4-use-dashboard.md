@@ -1,78 +1,104 @@
 ---
-description: "NeoMind dashboard guide: create and edit dashboards, component library (value card / charts / toggle / image / video / map), real-time data, data source binding, public sharing links, and mobile responsiveness."
-keywords: [NeoMind, dashboard, widget, real-time, sharing]
+description: "NeoMind dashboard guide: Dashboard 2.0 (Host & System Monitor template and 27 built-in widgets), Edit Mode undo/redo & JSON export/import, system/AI data sources, headless snapshots & EK410 e-ink frame URLs, public sharing, and mobile responsiveness."
+keywords: [NeoMind, dashboard, widget, system-health, snapshot, EK410, real-time, sharing]
 tags: [NeoMind, User Guide]
 sidebar_label: "Use Dashboards"
 ---
 
 # Use Dashboards
 
-The dashboard is NeoMind's core visualization surface. Drag widgets onto a canvas, bind them to device data sources, and watch telemetry, AI inference results, and device state update in real time.
+The dashboard is NeoMind's core visualization surface. Launch a host and platform monitor in one click from a built-in template, or drag any of 27 built-in widgets plus extension/community widgets onto a responsive grid and bind them to device, system, transform, or AI data sources.
 
 ## Overview
 
-Each dashboard is a **responsive grid** that can hold multiple widgets:
+A typical operations dashboard combines value cards, gauges, trend charts, live image feeds, and Agent execution monitoring on one screen:
+
+<img src="https://resources.camthink.ai/NeoMind/v150/dashboard-overview.png" alt="Finished dashboard — value cards, trend charts, image feed, and agent monitoring" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+
+If you choose the built-in **Host & System Monitor** template, you can inspect host resources and NeoMind runtime health immediately with zero hardware setup:
+
+<img src="https://resources.camthink.ai/NeoMind/v150/dashboard-system-monitor.png" alt="Host & System Monitor (system-health) template dashboard — host CPU/memory/GPU and NeoMind process metrics" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+
+Each dashboard is a **responsive 12-column grid** with:
 
 - **Real-time updates**: Data changes are pushed via WebSocket / SSE — widgets update within seconds
-- **Responsive layout**: Drag-and-drop editing on desktop; auto-stacked single column on mobile
-- **Shareable**: Generate public links with expiry times — no login required to view
-- **Multi-instance**: Register and switch between multiple NeoMind backend instances from the sidebar
+- **Responsive layout**: Drag-and-drop editing on desktop with 20-step undo/redo; auto-stacked single column on mobile
+- **Sharing & headless snapshots**: Generate expiring public links or headless Chrome-rendered PNG / JPEG / EK410 e-ink snapshot URLs
+- **Multi-instance**: Register and switch between multiple NeoMind backend instances under **Settings → General → Instances**
 
 ## Creating a Dashboard
 
-1. Click the **Visual Dashboard** icon in the left navigation to open the dashboard list
-2. In the **New Dashboard** area of the left sidebar, type a name into the inline name input (name only — there is no separate description field), then press Enter or click the create button
+Open **Visual Dashboard** in the left navigation and click the create button to open the full-screen **Create Dashboard** dialog:
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/dashboard-create-dialog.png" alt="Create dashboard dialog — enter the dashboard name" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/dashboard-create-dialog.png" alt="Create Dashboard dialog — Host & System Monitor, Blank Canvas, and Import JSON" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-3. The new dashboard enters edit mode automatically with an empty canvas
+The dialog sidebar provides two modes:
 
-> When no dashboards exist yet, the empty canvas page also offers two shortcuts: **Create Dashboard** (one-click default dashboard) and **Ask AI** (have the AI build one for you in natural language).
->
-> The dashboard list shows all created dashboards — click any name to view it:
+| Mode | Description |
+|------|-------------|
+| **From Template** | Pick **Host & System Monitor** (`system-health`, pre-populated with host CPU/memory/GPU/disk/network and NeoMind service monitors) or **Blank Canvas**, then enter a dashboard name |
+| **Import JSON** | Drag-and-drop or upload an exported `.json` dashboard file, or paste JSON directly (with an optional name override) |
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/dashboard-list.png" alt="Dashboard list — all created dashboards" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+You can also create dashboards via CLI:
 
-## View Mode vs Edit Mode
+```bash
+# Create an empty custom dashboard (default)
+neomind dashboard create --name "Production Overview"
 
-Dashboards have two modes, toggled via the **gear / checkmark icon** on the left side of the toolbar:
+# Create using the built-in host & system monitor template
+neomind dashboard create --name "System Monitor" --template system-health
+```
+
+> When no dashboards exist yet, the empty canvas page also offers **Create Dashboard** and **Ask AI** (have AI build a dashboard from natural language) shortcuts.
+
+## View Mode, Edit Toolbar & Screenshot Menu
+
+Dashboards have two modes, toggled via the **gear / checkmark icon** in the toolbar:
 
 | Mode | Description | Icon |
 |------|-------------|------|
-| **View Mode** (default) | Layout locked, shows real-time data only. This is what regular users and share link visitors see | Gear icon (Settings2) |
-| **Edit Mode** | Drag widgets to reposition/resize, add/delete widgets, edit configurations. Grid supports snap-to-align | Checkmark icon (Check) |
+| **View Mode** (default) | Layout locked, shows real-time data only. This is what regular users and share-link visitors see | Gear icon |
+| **Edit Mode** | Drag widgets to reposition/resize and add, delete, or configure widgets on a snap-to-align grid | Checkmark icon |
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/dashboard-view-empty.png" alt="Dashboard view mode — empty state prompting to enter edit mode" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+Entering Edit Mode reveals the full editing and export toolbar:
 
-> An empty dashboard in view mode shows "Enter edit mode to add your first component". Click the gear icon to enter edit mode, which reveals the **Add Component** button.
+<img src="https://resources.camthink.ai/NeoMind/v150/dashboard-edit-toolbar.png" alt="Dashboard edit mode toolbar — Add Component, Undo/Redo, Export/Import JSON, and Screenshot menu" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/dashboard-edit-mode.png" alt="Dashboard edit mode — empty state with Add Component button" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+| Toolbar Action | Description |
+|----------------|-------------|
+| **Add Component** | Open the component library sidebar to add built-in, extension, marketplace, or custom widgets |
+| **Undo / Redo** | Step backward/forward across up to 20 layout and widget mutations (`Ctrl/⌘ + Z`, `Ctrl/⌘ + Shift + Z`) |
+| **Density** | Switch grid spacing between `compact`, `normal`, and `spacious` |
+| **Export / Import JSON** | Download the full dashboard definition as `.json` or import one from JSON |
+| **Screenshot menu** | Click the camera button for three actions: **Download PNG** (save a live PNG immediately), **Copy Image URL** (copy a public headless snapshot URL), and **Send to AI** (attach the dashboard screenshot to AI Chat for analysis) |
 
-## Adding Widgets
+## Adding & Configuring Widgets
 
-### Component Library
+### Component Library (Dashboard 2.0)
 
-In edit mode, click **Add Component** to open the component library panel. The panel has four tabs:
+In edit mode, click **Add Component** to open the component library panel with four tabs:
+
+<img src="https://resources.camthink.ai/NeoMind/v150/dashboard-widget-library.png" alt="Component library — Dashboard 2.0 built-in widgets organized by category" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
 | Tab | Contents |
 |-----|----------|
-| **Components** | Platform built-in widgets, grouped by category (see below) |
-| **Extensions** | Dashboard widgets bundled by installed extensions (e.g. video stream player, detection view) — full catalog in [Extension Management](./9-extensions.md) |
+| **Components** | Platform built-in widgets (**27** widget types, including 7 new Dashboard 2.0 widgets) |
+| **Extensions** | Dashboard widgets bundled by installed extensions (e.g. video stream player, detection view) — see [Extension Management](./9-extensions.md) |
 | **Marketplace** | Install online from the [community widget repository](https://github.com/camthink-ai/NeoMind-Dashboard-Components) |
-| **Custom** | Import your own ZIP widget packages or server-path widgets |
+| **Custom** | Import your own `.zip` / `.tar.gz` / `.tgz` widget packages or server-path widgets |
 
-Built-in widgets are grouped by category:
-
-<img src="https://resources.camthink.ai/NeoMind/v1021b/dashboard-widget-library.png" alt="Component library — built-in widgets organized by category" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+Built-in widgets by category (items marked `New in 2.0` were added in Dashboard 2.0):
 
 #### Indicators
 
 | Widget | Purpose | Typical Use |
 |--------|---------|-------------|
 | **Value Card** | Large-font single value display with unit and threshold coloring | Temperature, humidity, counters |
-| **LED Indicator** | On/off status indicator light | Device online status, valve open/closed |
+| **LED Indicator** | On/off status indicator light | Device online status, valve state |
 | **Sparkline** | Mini trend line for compact layouts | Quick trend preview |
 | **Progress Bar** | Horizontal/vertical progress bar | CPU usage, storage utilization |
+| **Gauge** (`New in 2.0`) | Pure SVG arc (240°), semi-circle (180°), or ring (360°) gauge with thresholds | CPU load, pressure, voltage |
+| **KPI Group** (`New in 2.0`) | Multi-metric KPI card with icon, divided, list, or featured layouts | Room summary, multi-channel readings |
 
 #### Charts
 
@@ -81,7 +107,7 @@ Built-in widgets are grouped by category:
 | **Line Chart** | Time-series line trend | Temperature history, flow trends |
 | **Area Chart** | Filled time-series chart | Cumulative volume, inventory levels |
 | **Bar Chart** | Discrete data comparison | Production output by line, weekly stats |
-| **Pie Chart** | Proportion distribution | Device type breakdown, alert categories |
+| **Pie Chart** | Proportion / donut distribution | Device type breakdown, alert categories |
 
 #### Controls
 
@@ -95,185 +121,176 @@ Built-in widgets are grouped by category:
 |--------|---------|-------------|
 | **Agent Monitor Widget** | Agent selector, real-time status, statistics, and execution history | Monitoring inspection agents |
 | **AI Analyst** | Timeline-style AI analysis of images, metrics, and data sources | Data interpretation, anomaly attribution |
+| **Device Card** (`New in 2.0`) | Single-device summary card with status badge, metrics, and quick commands | Key device spotlight card |
+| **Alert Feed** (`New in 2.0`) | Live feed of system alerts and rule messages with acknowledge control | Operations alert console |
 
 #### Display & Content
 
 | Widget | Purpose | Typical Use |
 |--------|---------|-------------|
-| **Image Display** | Show latest image frame + AI annotation boxes | YOLO detection results, camera snapshots |
+| **Image Display** | Show latest image frame + AI annotation boxes | YOLO detection results, snapshots |
 | **Image History** | Browse historical images by time | Security playback, event tracing |
 | **Web Display** | Embed external webpage via iframe | Third-party panels, documentation |
 | **Markdown Display** | Rich text notes | Dashboard title, instructions |
+| **Section Header** (`New in 2.0`) | Visual divider and heading banner | Organizing dashboard sections |
+| **Status Table** (`New in 2.0`) | Dense table for multi-metric monitoring or device fleet overview | Site-wide device status matrix |
+| **Clock Banner** (`New in 2.0`) | Live digital clock and date banner with system fleet summary | Wallboard header strip |
 
-#### Spatial & Media
+#### Spatial & Media / Layout
 
 | Widget | Purpose | Typical Use |
 |--------|---------|-------------|
 | **Map Display** | GPS coordinates + trajectory | Vehicle tracking, asset distribution |
 | **Video Display** | RTSP / RTMP / HLS live video stream | NE301/NE101 live camera feed |
-| **Custom Layer** | Community or custom-built widgets | Any extension |
+| **Custom Layer** | Free-form container for devices, metrics, and commands | Floor plans, SCADA-style overlays |
 
-> Beyond built-in widgets, you can install more from the **Marketplace** tab in the component library, sourced from the [community marketplace](https://github.com/camthink-ai/NeoMind-Dashboard-Components).
+### Configuring Widgets & Data Source Binding
 
-### Configuring Widgets
-
-After selecting a widget type from the library, it's added to the canvas and a configuration panel opens. Key configuration areas:
+Click a widget in the library to add it to the canvas and open its configuration panel.
 
 **① Data Source Binding**
 
-Each widget needs a data source to display data. Data comes from the currently connected NeoMind instance; in the config panel, select:
+NeoMind supports five unified data source namespaces (source IDs are generated automatically when binding):
 
-| Selection | Description |
-|-----------|-------------|
-| **Device** | Choose which device's data to display |
-| **Metric** | Choose the specific metric (e.g. `temperature`, `humidity`) |
+| Source Prefix | Example | Meaning |
+|---------------|---------|---------|
+| `device` | `device:esp32-01:temperature` | Device-reported or AI-written metric |
+| `extension` | `extension:weather-forecast:temperature` | Metric provided by an installed extension |
+| `transform` | `transform:tf-01:avg_temp` | Transform-derived metric |
+| `system` | `system:host:cpu_usage` / `system:neomind:devices_online` | Persistent host (`system:host:*`) and NeoMind runtime (`system:neomind:*`) metrics |
+| `ai` | `ai:{agent_id}:{field}` | **AI Agent structured output fields** published for dashboards and rules |
 
-After selection, a **DataSourceId** is auto-generated in the format `{type}:{id}:{field}`:
+:::tip Common `system:` Metrics
 
-| Type | Example | Meaning |
-|------|---------|---------|
-| `device` | `device:esp32-01:temperature` | A device metric |
-| `extension` | `extension:weather-forecast:temperature` | An extension metric |
-| `transform` | `transform:tf-01:avg_temp` | A transform-derived metric |
+| Namespace | Example Metrics |
+|-----------|----------------|
+| `system:host` | `cpu_usage`, `memory_percent`, `used_memory_gb`, `disk_usage_percent`, `net_rx_kbps`, `net_tx_kbps`, `cpu_temp_c`, `gpu_usage`, etc. |
+| `system:neomind` | `process_cpu_percent`, `process_memory_mb`, `data_dir_mb`, `uptime_secs`, `devices_total`, `devices_online`, `active_alerts`, etc. |
 
-:::tip
-DataSourceId is auto-generated — no need to write it manually.
 :::
 
-**② Display Options**
+**② Display & Layout Options**
 
-Depending on widget type, you can configure:
-- **Title / Unit**: Name and unit shown above the widget
-- **Color / Threshold**: Change color when value exceeds threshold (e.g. temp > 30°C turns red)
-- **Time Range**: For chart widgets — presets (last 5 minutes to 24 hours, today / yesterday / this week) or custom
-- **Refresh Interval**: Data pull frequency (doesn't affect real-time push)
-
-**③ Layout Adjustment**
-
-- **Drag**: Hold and drag a widget to reposition — grid auto-aligns
-- **Resize**: Drag the bottom-right corner to resize
-- **Delete**: Select a widget, then press Delete key or click delete in the config panel
+- **Title / Unit / Thresholds**: Configure label, unit, and threshold color stops
+- **Time Range**: Preset windows (last 5 minutes to 24 hours, today / yesterday / this week) or custom range
+- **Drag & Resize**: Drag to snap onto the 12-column grid, drag bottom-right corner to resize, press Delete to remove
 
 ## Real-time Data Flow
 
-NeoMind pushes device data to the frontend via **WebSocket / SSE**:
+NeoMind pushes updates to the frontend via **WebSocket / SSE**:
 
-- Device publishes MQTT data → backend event bus → subscribed widgets refresh
-- End-to-end latency typically < 1 second (same datacenter)
+- Device / extension / AI updates → backend event bus → subscribed widgets refresh within seconds
 - On disconnect, the frontend auto-reconnects and backfills recent data
-
-For historical data queries, use the widget's "Time Range" setting (last 1 hour / 24 hours / custom, plus other presets).
 
 ## Data Explorer
 
-The **Data Explorer** page is a centralized place to browse all data sources on the platform — device metrics, extension metrics, and transform-derived metrics in one place. It is also the management entry for [data push](./7c-data-push.md) (the **Push** tab).
+The **Data Explorer** page lets you browse all data sources across `device`, `extension`, `transform`, `system`, and `ai` in one place, and also hosts the [Data Push](./7c-data-push.md) **Push** tab.
 
 Click any data source to open a **fullscreen detail view**:
 
-- **Left pane (current state)** — value card and metadata; numeric metrics also show a min / max / avg statistics grid
-- **Right pane (history)** — trend chart (numeric metrics only) + paginated history table
+- **Left panel (Current State)** — Value card and metadata, plus a min / max / avg summary grid for numeric metrics.
+- **Right panel (History)** — Trend chart (numeric metrics) plus a server-paginated history table (string, boolean, and image sources show the table only).
 
-:::note
-The history table uses **server-side pagination** — even very old data can be paged through, no longer limited by the frontend cache size. The trend chart shows the latest 500 points by default, with a hint when truncated. String / boolean / image metrics have no trend chart — table only.
-:::
+## Sharing Dashboards & Headless Snapshot URLs
 
-## Sharing Dashboards
+You can generate **public share links** or **headless server-rendered snapshot URLs** (ideal for unauthenticated displays, CamThink EK410 e-ink refreshes, and AI inspection):
 
-You can generate **public links** to share dashboards with unauthenticated users:
+<img src="https://resources.camthink.ai/NeoMind/v150/dashboard-share-dialog.png" alt="Share dialog — public links and headless snapshot URL builder" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-1. Click the **Share** icon in the dashboard toolbar
+1. Click **Share** in the dashboard toolbar
+2. Click **New Link**, set an expiry (1h to 30d or never), and optionally enable **interactive mode** (allows exposed command buttons, never layout edits)
+3. Copy the share link (`https://your-host/share/<token>`) or the **Snapshot Image URL** generated below
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/dashboard-share-dialog.png" alt="Share dialog — generate public link" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+### Headless Snapshot Endpoints & CLI
 
-2. Click **New Link** to generate a new link
-3. Set the expiry time (1 hour / 24 hours / 3 days / 7 days / 30 days / never)
-4. Copy the generated link (e.g. `https://your-host/share/<token>`)
-5. Recipients can view without an account (read-only)
+The backend renders the real Web dashboard via host-installed Chrome, Edge, or Chromium for 100% CSS and chart fidelity:
 
-:::note Interactive shares
-The share dialog supports an **interactive mode** — visitors may also press device-control buttons you expose (e.g. issue commands), but still cannot edit the dashboard layout.
-:::
+- **Public shared snapshot**: `GET /api/share/{token}/snapshot` (no login required, authorized by share token)
+- **Authenticated live snapshot**: `GET /api/dashboards/{id}/snapshot` (requires JWT or API key)
+
+Common presets and query parameters:
+
+| Parameter | Values / Examples | Description |
+|-----------|-------------------|-------------|
+| **Resolution presets** | `1920x1080` (default), `2560x1440`, `1440x900`, `1280x800`, `800x480`, `400x300`, `auto` | Target render dimensions |
+| **Fit modes** | `clip` (landscape crop), `fit` (scale entire board to fit), `full` (tall full capture) | Controls scaling and cropping within the viewport |
+| **Output formats** | `png` (default), `jpg`, `ek410-frame` | `ek410-frame` emits a native **960 KB** `1600×1200` Spectra 6 4bpp frame ready for EK410 `display_url` / `wakeUrl` |
+| **Extra controls** | `max_kb` (e.g. `700` / `300`), `theme` (`light` / `dark`), `rotate` (`0` / `90` / `180` / `270`) | File size cap, color theme, and rotation |
+
+You can also capture snapshots or mint a public `snapshot_url` via CLI:
+
+```bash
+# Render and save a 1920x1080 PNG snapshot locally
+neomind dashboard snapshot dash-001
+
+# Render an 800x480 JPEG under 700 KB and return a public live snapshot_url
+neomind dashboard snapshot dash-001 \
+  --width 800 --height 480 --fit fit --image-format jpg --max-kb 700 --share-url
+
+# Export an EK410 native 960 KB 4bpp frame directly
+neomind dashboard snapshot dash-001 --image-format ek410-frame -o /tmp/ek410.bin
+```
 
 :::warning Share links never expose sensitive data
-Share links never expose API keys or other dashboards. Except for device-control buttons explicitly enabled via interactive mode, visitors only see a read-only view of that specific dashboard. Links automatically expire after the set duration.
+Share links and snapshot endpoints never expose API keys or other dashboards; expired links and their snapshots stop working immediately.
 :::
 
 ## Mobile Experience
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/dashboard-mobile.png" alt="Dashboard on mobile — single column stacked layout" style={{width: '50%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/dashboard-mobile.png" alt="Dashboard on mobile — single-column stacked layout" style={{width: '50%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-- **Responsive breakpoint**: < 768px switches to single-column stacked layout
-- **Edit mode**: Drag-and-drop editing is disabled on mobile (screen too small) — edit on desktop
+- **Responsive breakpoint**: `< 768px` switches to a single-column stacked layout
+- **Edit mode**: Drag-and-drop editing is disabled on mobile — edit on desktop
 - **Touch interaction**: Charts support pinch-to-zoom and swipe-to-pan
-- **Mobile web**: Access `http://your-host:9375` directly in browser — no app install needed
+- **Mobile web**: Access `http://your-host:9375` directly in your browser — no app install needed
 
 ## Multi-Instance Dashboards
 
-If you manage multiple NeoMind backends (e.g. multiple edge servers in a factory), you can register them via **Instance Management (Instances)**, opened from the instance switcher in the left sidebar. Once registered, you can switch to an instance with one click — a dashboard shows the device data of the currently active instance.
+If you manage multiple NeoMind backends (e.g. multiple edge servers in a factory), register and test them under **Settings → General → Instances** (or open them from the sidebar instance switcher). Once registered, switch instances in one click — dashboards show data from the currently active instance.
 
 ## Community & Custom Widgets
 
-Built-in widgets cover common IoT visualization needs. For more widgets, NeoMind offers two ways to extend:
+The 27 built-in widget types cover common visualization needs. For more widgets, NeoMind offers two options:
 
 ### Option 1: Install from Marketplace
 
-Switch to the **Marketplace** tab in the component library to browse the community widget marketplace:
+Switch to the **Marketplace** tab in the component library to browse and install widgets from [NeoMind-Dashboard-Components](https://github.com/camthink-ai/NeoMind-Dashboard-Components). Installed widgets appear under the **Marketplace** category.
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/dashboard-marketplace.png" alt="Community widget marketplace — browse and install community widgets" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+### Option 2: Import Custom Packages (`.zip` / `.tar.gz` / `.tgz` / Directory)
 
-Each widget card shows:
+1. Switch to the **Custom** tab and click **Import Component**
+2. Upload a **`.zip`**, **`.tar.gz`**, or **`.tgz`** widget archive (or use **server-path import** on desktop/server deployments)
+3. The package must contain `manifest.json` (metadata) and `bundle.js` (IIFE React bundle)
 
-| Info | Description |
-|------|-------------|
-| **Widget name + icon** | Widget identifier |
-| **Version** | e.g. `v1.1.0` |
-| **Author** | e.g. `NeoMind Team`, `CamThink Team` |
-| **Description** | Brief summary of widget functionality |
-| **Install / Uninstall** | One-click install or remove |
-
-Click **Install** to add a widget. Once installed, it appears under the **Marketplace** category and can be added just like built-in widgets. Installed widgets show **Add Component** as the primary button; removal is done via the trash icon on the card.
-
-> Marketplace widgets come from the [NeoMind-Dashboard-Components](https://github.com/camthink-ai/NeoMind-Dashboard-Components) community repository, continuously updated.
-
-### Option 2: Import via ZIP Upload
-
-If you've developed your own widget or obtained a widget package from another source, you can upload it via **Import Component**:
-
-1. Switch to the **Custom** tab and click the **Import Component** button
-
-<img src="https://resources.camthink.ai/NeoMind/v1021b/dashboard-widget-import.png" alt="Import component dialog — upload ZIP widget package" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
-
-2. Click the upload zone to select a `.zip` file (or drag a file onto the zone); on desktop/server deployments you can alternatively use **server-path import** (switch to the Server path mode and enter the widget package's path on the server directly)
-3. The ZIP must contain `manifest.json` (widget metadata) and `bundle.js` (widget code)
-4. Click **Confirm Install** to complete the installation. Imported custom widgets are all managed under the **Custom** tab (widgets installed from the marketplace remain under Marketplace)
-
-> See [Developer Guide — Dashboard Component Development](../developer-guide/8-dashboard-component-dev.md) for the ZIP package structure.
-
-You can also install via CLI:
+You can also validate and install widget packages via CLI:
 
 ```bash
-# List available marketplace widgets
+# List all ready-to-use widgets (27 built-in types, installed custom/market, and extension widgets)
+neomind widget list
+
+# List installable marketplace widgets
 neomind widget market-list
 
 # Install a marketplace widget
 neomind widget market-install <widget-id>
 
-# Install from a local ZIP file
-neomind widget install /path/to/widget.zip
+# Validate a local directory, .zip, or .tar.gz / .tgz package before installing
+neomind widget validate ./my-widget.tgz
+
+# Install from a local directory, .zip, or .tar.gz / .tgz archive
+neomind widget install ./my-widget.tgz
 ```
 
 ### Building Custom Widgets
 
-Want to build your own? A NeoMind widget is essentially a ZIP package (`manifest.json` + `bundle.js`) written in React and bundled as an IIFE. Once built, upload it via Import Component to start using.
-
-See [Developer Guide — Dashboard Component Development](../developer-guide/8-dashboard-component-dev.md) for the full development workflow.
+Want to build your own? A NeoMind widget is a React IIFE package (`manifest.json` + `bundle.js`, scaffoldable via `neomind widget create`). See [Developer Guide — Dashboard Component Development](../developer-guide/8-dashboard-component-dev.md) for the full workflow.
 
 ## Next Steps
 
-- [AI Chat](./5-ai-chat.md) — Query device data in natural language
-- [AI Agent](./6-ai-agent.md) — Scheduled / event-triggered autonomous monitoring
+- [AI Chat](./5-ai-chat.md) — Query device data or analyze dashboard screenshots in natural language
+- [AI Agent](./6-ai-agent.md) — Scheduled / event-triggered autonomous monitoring and AI metric write-backs
 - [Automation Rules](./7-automation-rules.md) — Automatic alerts when data crosses thresholds
 
 ---
 
-*Last updated: 2026-09-08*
+*Last updated: 2026-12-12*

@@ -26,6 +26,7 @@ pub struct DeviceConfig {
     pub connection_config: ConnectionConfig, // protocol-specific config
     pub adapter_id: Option<String>,  // adapter managing this device
     pub last_seen: i64,              // last active timestamp (0 = never connected)
+    pub offline_timeout_secs: Option<u64>, // per-device offline threshold (seconds); None = template/global default
     // … remaining fields in source (crates/neomind-storage/src/device_registry.rs)
 }
 ```
@@ -37,7 +38,9 @@ The connection config is protocol-agnostic, supporting multiple protocols via `O
 ```rust
 pub struct ConnectionConfig {
     // MQTT-specific
+    #[serde(rename = "telemetryTopic")]
     pub telemetry_topic: Option<String>,   // uplink data topic
+    #[serde(rename = "commandTopic")]
     pub command_topic: Option<String>,     // downlink command topic
     pub json_path: Option<String>,         // JSON extraction path
 
@@ -86,6 +89,10 @@ pub struct MetricDefinition {
 
 > The DataSourceId format is `device:{device_id}:{metric_name}`. Dashboards and the rule engine reference device metrics by this ID.
 
+### 4-State Device Connection Model
+
+The platform tracks transport connectivity (`transport_connected`, emitted by the embedded `rmqtt` broker's connect/disconnect hooks) **independently** from data activity (whether telemetry arrived within `offline_timeout`), yielding four states: `online` (transport connected + recent data), `connectedIdle` (transport connected, no recent data), `offline` (seen before, stale data, transport disconnected), and `disconnected` (transport disconnected, no recent data).
+
 ## Data Ingestion Protocols
 
 ### MQTT (Recommended)
@@ -132,6 +139,10 @@ For devices with only HTTP capability (e.g. ESP32-CAM, Raspberry Pi).
 
 `timestamp` can be omitted (auto-filled with current time). The `data` object keys must match the device type's metric names.
 
+### CT-Prov BLE Zero-Touch Provisioning
+
+For CamThink devices supporting the CT-Prov/1 protocol, desktop/mobile clients or admins can call `POST /api/devices/ble-provision` for two-phase BLE provisioning (Phase 1 resolves MQTT config without creating phantom devices; Phase 2 registers the device and marks `ble_provisioned` after BLE write succeeds).
+
 ## Auto-Discovery Flow
 
 Auto-discovery is enabled by default. Any unknown device sending data to the MQTT broker is captured as a **Draft**, pending user approval.
@@ -148,7 +159,7 @@ Draft created (collects up to 10 samples by default, adjustable via --max-sample
         ▼
 User approves via Web UI or CLI ─── approve ──→ Registered as a device
         │                                             │
-        │ reject                                       │ Metrics written to telemetry.redb
+        │ reject                                       │ Metrics written to telemetry.redb / telemetry_shards/
         ▼                                             │
   Draft deleted                                       ▼
                                         Dashboard / Rules / Agent ready
@@ -209,7 +220,7 @@ neomind device control <DEVICE_ID> set_brightness \
   --params '{"brightness": 80}'
 
 # Write metric directly (for testing)
-neomind device write-metric <DEVICE_ID> temperature 25.5
+neomind device write-metric <DEVICE_ID> --metric temperature --value 25.5
 ```
 
 ### Device Type Management
@@ -234,7 +245,7 @@ neomind device types get <TYPE_ID>
 
 When a template references **`${request_id}`**, the platform **auto-injects a unique request ID** before sending (`req-<UUID>`; no need to declare it in `parameters`). The device only needs to echo the same value back in its response to correlate request-response, without maintaining its own sequence numbers.
 
-> For full field documentation, see the [NeoMind-DeviceTypes README](https://github.com/camthink-ai/NeoMind-DeviceTypes). The repo currently maintains **129 device-type templates** (`types/` holds 130 files including `index.json`), of which **126 are Milesight LoRaWAN sensors**; the NE301/NE101 camera types are `mode: full` (NE301's commands carry a `payload_template`) and can be imported directly for reference.
+> For full field documentation, see the [NeoMind-DeviceTypes README](https://github.com/camthink-ai/NeoMind-DeviceTypes). The repo currently maintains **131 device-type files** (**130** indexed in `types/index.json`), of which **126 are Milesight LoRaWAN sensors**, plus `ek410_Eink`, `ne101_camera`, `ne301_camera`, `ne302_camera`, and `ne503_camera`; the NE301/NE101 camera types are `mode: full` (NE301's commands carry a `payload_template`) and can be imported directly for reference.
 
 ## REST API Quick Reference
 
@@ -355,4 +366,4 @@ while True:
 
 ---
 
-*Last updated: 2026-09-08*
+*Last updated: 2026-12-12*

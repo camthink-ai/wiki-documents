@@ -1,20 +1,20 @@
 ---
-description: 将设备接入 NeoMind 的完整指南：通过 MQTT（内置 Broker，自动发现）、HTTP Webhook、手动注册或外部 Broker 四种方式接入，含 ESP32/Python 示例与草稿审批流程。
-keywords: [NeoMind, 设备接入, onboarding, MQTT, Webhook, 自动发现, ESP32]
+description: "将设备接入 NeoMind 的完整指南：通过 MQTT（内置 Broker，自动发现）、CamThink CT-Prov/1 蓝牙配网（BLE）、HTTP Webhook、手动注册或外部 Broker 接入，含 ESP32/Python 示例、对话式设备类型推断、指令送达阶梯与草稿审批流程。"
+keywords: [NeoMind, 设备接入, onboarding, MQTT, BLE, CT-Prov, Webhook, 自动发现, ESP32, EK410, NE101, NE301, NE302, NE503]
 tags: [NeoMind, 用户指南]
 sidebar_label: "Onboard a Device"
 ---
 
 # 接入设备
 
- NeoMind 提供四种设备接入方式。**首次使用推荐 MQTT 方式**——NeoMind 内置了 MQTT Broker，设备发一条消息就能自动发现，全程零配置。
+NeoMind 提供多种设备接入方式：**MQTT 自动发现**（内置 Broker，发一条消息即自动发现）、**CamThink CT-Prov/1 蓝牙配网（BLE）**、**HTTP Webhook**、**手动注册**以及**外部 MQTT Broker**。**首次使用推荐 MQTT 或 CT-Prov/1 BLE 配网**。
 
 ## 前置准备
 
 开始前，请逐项确认：
 
 - [ ] NeoMind 服务已启动（浏览器能打开 Web UI）
-- [ ] 你的设备能通过网络访问 NeoMind 的 **MQTT 端口（1883）**
+- [ ] 使用 MQTT 接入时，你的设备能通过网络访问 NeoMind 的 **MQTT 端口（1883）**
 - [ ] 你知道 NeoMind 服务器的 IP 地址（或域名）
 
 > **"能访问 1883 端口"是什么意思？** 取决于部署方式：
@@ -61,9 +61,9 @@ ipconfig
 mosquitto_pub -h 192.168.1.100 -p 1883 -t "test/my-sensor" -m '{"temperature": 25.5}'
 ```
 
-发送后，打开 Web UI → **Devices → Pending Devices** 标签页：
+发送后，在 Web UI 中打开 **Devices → Pending Devices**：
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/devices-pending.png" alt="Pending Devices 标签页 — 新发现的草稿设备" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/devices-pending.png" alt="Pending Devices 标签页 — 新发现的草稿设备" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
 如果看到了新草稿设备，说明 MQTT 已经通了。
 
@@ -71,7 +71,7 @@ mosquitto_pub -h 192.168.1.100 -p 1883 -t "test/my-sensor" -m '{"temperature": 2
 > 1. NeoMind 服务是否在运行？→ `curl http://localhost:9375/api/health`
 > 2. IP 地址是否正确？→ 在 NeoMind 所在机器上用 `localhost` 试试
 > 3. 端口 1883 是否被防火墙拦截？→ `telnet <IP> 1883`
-> 4. 自动发现是否开启？→ `neomind device drafts config`
+> 4. 自动发现是否开启？→ `neomind device drafts config`（或前往 **Settings → Devices & Channels → Device Policy**）
 
 ## 完整接入流程（MQTT）
 
@@ -92,9 +92,9 @@ neomind system info
 | **TLS** | `false`（默认关闭） | 如果是 `true`，设备需用 `mqtts://` |
 | **认证** | `false`（默认关闭） | 如果是 `true`，需要用户名密码 |
 
-也可以在 Web UI 查看：**Settings → Device Connections**
+也可以在 Web UI 的 **Settings → Devices & Channels → Device Connections** 中查看：
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/settings-mqtt-detail.png" alt="Settings → Device Connections：MQTT Broker 运行状态、IP 与端口" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/settings-device-connections.png" alt="Settings → Devices & Channels → Device Connections：内置与外部 MQTT Broker 管理" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
 ### 第 2 步：让设备发送数据
 
@@ -110,9 +110,8 @@ neomind system info
 import paho.mqtt.client as mqtt
 import json, time, random
 
-# ↓↓↓ 只需改这三行 ↓↓↓
+# ↓↓↓ 只需改这两行 ↓↓↓
 SERVER_IP = "192.168.1.100"   # 改成你的服务器 IP
-WIFI_OR_NETWORK = "无需修改"   # Python 跑在电脑上，不需要 WiFi
 DEVICE_NAME = "my-python-sensor"
 # ↑↑↑ 改完即可运行 ↑↑↑
 
@@ -192,82 +191,69 @@ void loop() {
 2. 发送:  mqtt_publish("sensors/my-device/data", '{"value": 23.5}')
 ```
 
+:::info MQTT 分片图像上报
+对于相机类设备（如 NE301 / NE302 / NE101），如果设备通过 MQTT 分片 JSON 上报大图，MQTT 适配器会自动在后台重组分片为完整图像并解析附加指标，不会把中间分片写入遥测或污染待审批草稿列表。
+:::
+
 ### 第 3 步：审批设备（在 Web UI 中操作）
 
-设备第一次发送数据后，会进入「待审批」。这是 NeoMind 的安全机制——防止未知设备随意接入。
+设备第一次发送数据后，会进入「待审批」。这是 NeoMind 的安全机制——防止未知设备随意接入。你可以在 **Settings → Devices & Channels → Device Policy** 中调整自动发现开关、每台草稿设备最多采集的样本数以及默认离线超时时间。
 
-**操作路径**：Web UI → **Devices → Pending Devices** 标签页
+<img src="https://resources.camthink.ai/NeoMind/v150/settings-device-policy.png" alt="Settings → Devices & Channels → Device Policy：自动接入与默认离线超时" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/devices-pending.png" alt="Pending Devices 标签页 — 等待审批的草稿设备" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+在 **Devices → Pending Devices** 中审批：
 
-1. 看到新设备后，点击行尾的 **Actions → Process**（操作 → 处理），弹出审批对话框：
+1. 找到新设备后，点击行尾的 **Actions → Process**，打开审批对话框。对话框将**注册表单置顶**，参考信息默认折叠在下方：
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/device-approve-dialog.png" alt="审批对话框 — 设备信息、检测指标、原始数据、注册表单" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
-
-审批对话框中**注册表单置顶**，供审阅的参考信息默认折叠在后：
-
-**① 注册表单** — 需要你填写：
+**① 注册表单** — 必填与选填项：
 
 | 字段 | 必填 | 说明 |
 |------|------|------|
-| **Device Name**（设备名称） | ✅ | 给设备起个易识别的名字，如"客厅温湿度传感器" |
-| **Device Type**（设备类型） | ✅ | 搜索已有类型或创建新类型（见下方说明） |
+| **Device Name**（设备名称） | 是 | 给设备起个易识别的名字，如"客厅温湿度传感器" |
+| **Device Type**（设备类型） | 是 | 搜索已有类型或创建新类型（见下方说明） |
 
-> **设备类型怎么选？**
+> **如何选择设备类型？**
 >
-> 输入框支持按名称/ID/描述过滤，可用键盘操作（↑↓ 选择、Enter 确认、Esc 关闭），每个推荐会显示**匹配度评分**。你有两种选择：
+> 输入框支持按名称 / ID / 描述实时过滤，并可使用键盘操作（↑↓ 选择、Enter 确认、Esc 关闭），每项推荐都会显示**匹配度评分**：
 >
-> - **使用已有类型**：从推荐列表中选择，适用于标准设备（如 `temp_sensor`）
-> - **创建新类型**：如果没有匹配的，直接输入新类型 ID，下拉框会给出"创建新类型"选项。此时需要额外填写：
->   - **Type Name**（类型名称，必填）
->   - **Description**（类型描述，选填）
->
-> NeoMind 会用检测到的指标自动为新类型生成 metrics 定义。
+> - **使用已有类型**：从推荐列表中选择，适用于标准设备（如 `ne101_camera`、`temp_sensor`）。
+> - **创建新类型**：若无匹配项，直接输入新类型 ID 并选择"创建新类型"，补充 **Type Name**（必填）和 **Description**（选填），NeoMind 会根据检测到的指标自动生成字段定义。
 
-**② 设备信息** — 显示草稿的基本信息：
+**② 设备信息** — 显示草稿的基本信息（Device ID、数据来源 MQTT/Webhook、已采集样本数如 `3 / 10`）。
 
-| 字段 | 说明 |
-|------|------|
-| Device ID | 系统自动生成的设备唯一标识 |
-| Source | 数据来源（MQTT / Webhook） |
-| Samples | 已采集的样本数（如 `3 / 10`） |
+**③ 检测到的指标（Metrics，默认折叠）** — 展示系统从样本中自动解析的指标（Path、Display Name、Data Type、Unit）作为选型参考。注册后如需调整，可在 **Devices → Device Types** 中编辑该类型。
 
-**③ 检测到的指标（Metrics，默认折叠）** — 系统自动从样本数据中解析出的指标列表，作为选择类型的参考：
+**④ 原始数据（Original Data，默认折叠）** — 展示设备实际发送的 JSON 样本（最多 5 条），支持按时间切换与一键复制。
 
-| 字段 | 说明 |
-|------|------|
-| Path | 指标在 JSON 中的字段路径（如 `temperature`） |
-| Display Name | 指标显示名称（如"温度"） |
-| Data Type | 数据类型：String / Integer / Float / Boolean |
-| Unit | 单位（如 `°C`、`%`） |
+2. 填写完毕后点击 **Confirm Register**，结果面板将展示设备 ID、设备类型、可复制的 MQTT Topic 与类型编辑入口。
 
-> 指标由 AI 根据样本自动推断，注册时为只读参考。如需修正名称、单位或数据类型，请在注册后于**设备类型管理**中编辑该类型。
+待注册列表的每一行也提供 **Register / Reject** 快捷按钮，无需先打开对话框即可快速处理。
 
-**④ 原始数据（Original Data，默认折叠）** — 展示设备实际发送的 JSON 样本（最多 5 条），可点击标签页切换（附采样时间），JSON 支持一键复制，帮助你理解数据结构。
-
-2. 填写完毕后，点击 **Confirm Register**（确认注册）。注册成功后弹窗会切换为**结果面板**：显示设备 ID（注册后平台沿用原 ID）、设备类型；MQTT 设备额外显示其数据接入的 Topic（可一键复制，便于调试，设备无需改动），并提供"编辑设备类型"按钮直达类型管理页。
-
-此外，待注册列表的每一行都提供 **注册 / 拒绝** 快捷按钮，无需先打开对话框。
-
-也可以用 CLI 审批：
+也可以用 CLI 审批与分析草稿：
 
 ```bash
 # 查看待审批列表
 neomind device drafts list
 
+# 对草稿样本重新分析结构与指标
+neomind device drafts analyze <DRAFT_ID>
+
+# 获取匹配的已有设备类型推荐
+neomind device drafts suggest-types <DRAFT_ID>
+
 # 审批并命名
 neomind device drafts approve <DRAFT_ID> --name "客厅温湿度传感器" --type temp_sensor
 ```
 
-审批后，设备会出现在 Device List 标签页中：
+审批后，设备会出现在 **Devices → Device List** 中，支持右上角**卡片 / 列表视图切换**以及按名称、类型或适配器即时搜索：
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/devices-list.png" alt="Device List 标签页 — 已接入的设备" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/devices-list.png" alt="Device List 标签页 — 搜索栏与卡片/列表视图切换" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
 :::tip 觉得手动审批太麻烦？
-开启自动审批，设备发数据后自动通过（适合测试环境）：
+在 **Settings → Devices & Channels → Device Policy** 中开启或配置自动发现策略，或在终端运行：
 
 ```bash
-neomind device drafts config --auto-approve true
+neomind device drafts config --enabled true --max-samples 10
 ```
 :::
 
@@ -277,17 +263,49 @@ neomind device drafts config --auto-approve true
 # 查看设备列表
 neomind device list
 
-# 查看具体设备的最新数据
+# 查看具体设备的最新数据（支持 --metric 筛选或 --commands 只看指令）
 neomind device get <DEVICE_ID>
 ```
 
-也可以在 Web UI → **Devices → Device List** 中点击设备查看实时数据曲线：
+也可以在 **Devices → Device List** 中点击任意设备进入详情页，查看实时指标、历史趋势曲线、AI/虚拟派生指标（带 `AI` / `Virtual` 标识）以及指令控制面板：
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/device-detail-telemetry.png" alt="设备详情页 — 实时遥测数据曲线" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/device-detail.png" alt="设备详情页 — 实时遥测、历史曲线与指令控制面板" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
 ---
 
 ## 其他接入方式
+
+打开 **Devices → Device List**，点击右上角 **Add Device**。左侧栏包含内置接入方式以及由已安装扩展提供的接入页签：
+
+| 标签 | 用途 |
+|------|------|
+| **BLE Provision** | 通过 **CamThink CT-Prov/1** 蓝牙协议为 CamThink 硬件配网 |
+| **Manual Add** | 手动填写设备信息并选择 MQTT / Webhook |
+| **Auto Discovery** | 查看自动发现的内置 Broker 与 Webhook 接入说明 |
+| **扩展接入页签**（如有） | 支持设备接入的已安装扩展会自动在此处提供专属接入页签 |
+
+### CamThink CT-Prov/1 蓝牙配网（BLE Provision）
+
+适合场景：为全新的 CamThink 硬件（**NE101**、**NE301**、**NE302**、**NE503**、**EK410**）零接触配置 Wi-Fi / Wi-Fi HaLow 与 MQTT 参数，并自动注册到 NeoMind。
+
+:::warning 固件版本要求（`v1.3.0+` 硬切换）
+自 NeoMind v1.3.0 起，BLE 配网仅支持 **CamThink CT-Prov/1** 协议固件；旧版 JSON-on-GATT 蓝牙固件已不再支持。浏览器端需使用支持 Web Bluetooth 的桌面浏览器（如 Chrome / Edge），桌面端 Tauri 应用则直接调用系统原生 BLE。
+:::
+
+<img src="https://resources.camthink.ai/NeoMind/v150/device-add-ble.png" alt="Add Device 对话框 — CamThink CT-Prov/1 BLE Provision 蓝牙扫描界面" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+
+#### 配网流程
+
+1. **蓝牙扫描（30 秒窗口）**：点击开始扫描，界面在 30 秒内实时列出广播中的 CT-Prov 设备（显示名称、型号、MAC 后缀与 RSSI 信号强度）。
+2. **连接设备并进入 4 步向导（Info → Capabilities → Edit → Apply）**：
+   - **Info / Capabilities**：连接蓝牙并读取设备基本信息与支持的通道（如 `wifi`、`halow`、`cellular`、`mqtt`、`webhook`）。
+   - **Edit（配置网络与 MQTT）**：
+     - **网络**：支持扫描并选择 **Wi-Fi** / **Wi-Fi HaLow** 热点（或手动填 SSID/密码），支持蜂窝的设备可配 APN。
+     - **MQTT Broker**：可选**内置 Broker**、已配置的**外部 Broker**，或选 **Custom** 手动填写参数：
+       - 支持配置 `host`、`port`、`client_id`、`username`、`password`、`tls`、`topic`、`qos`
+   - **Apply（两阶段写入，需 Admin 权限）**：先解析 MQTT 凭据并通过蓝牙写入设备；写入成功后正式注册设备并清理同名草稿。
+
+---
 
 ### 手动注册（Manual Add）
 
@@ -295,19 +313,9 @@ neomind device get <DEVICE_ID>
 
 #### 操作步骤
 
-1. **打开添加设备对话框**：Web UI → **Devices → Device List** → 点击右上角 **Add Device** 按钮
+1. 打开 **Add Device** 对话框并切换到 **Manual Add**：
 
-   弹出的对话框左侧有三个标签页：
-
-   | 标签 | 用途 |
-   |------|------|
-   | **BLE Provision** | 通过蓝牙配网 CamThink 硬件（NE101/NE301） |
-   | **Manual Add** | 手动填写设备信息 ← 选这个 |
-   | **Auto Discovery** | 查看自动发现的使用说明 |
-
-2. **点击 Manual Add**，右侧出现注册表单：
-
-<img src="https://resources.camthink.ai/NeoMind/v1021b/device-manual-add-mqtt.png" alt="Manual Add 对话框 — MQTT 模式：设备类型、ID、名称、连接设置" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/device-add-mqtt.png" alt="Manual Add 对话框 — MQTT 模式：设备类型、ID、名称、连接设置" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
 #### 字段说明
 
@@ -315,7 +323,7 @@ neomind device get <DEVICE_ID>
 
 | 字段 | 必填 | 说明 |
 |------|------|------|
-| **Device Type**（设备类型） | ✅ | 选择设备的模板类型（下拉列表）。决定设备上报哪些指标、支持哪些指令。详见下方解释 |
+| **Device Type**（设备类型） | 是 | 选择设备的模板类型（下拉列表）。决定设备上报哪些指标、支持哪些指令。详见下方解释 |
 | **Device ID**（设备 ID） | 自动生成 | 系统自动生成 10 位随机 ID，可点刷新按钮重新生成，也可手动修改 |
 | **Device Name**（设备名称） | 选填 | 给设备起个好认的名字。不填则默认用 Device ID |
 
@@ -326,8 +334,8 @@ neomind device get <DEVICE_ID>
 | **MQTT**（默认） | 支持双向通信，可收可发。IoT 传感器、嵌入式设备首选 |
 | **Webhook** | 仅接收数据（单向）。只能发 HTTP POST 的设备用这个 |
 
-- 选 **MQTT** 时会显示当前内置 Broker 的连接信息（地址、端口、协议、是否需要认证），以及自动生成的遥测 Topic（`device/{类型}/{ID}/uplink`）和指令 Topic
-- 选 **Webhook** 时会显示该设备专属的 Webhook URL 和可选的 Token（详见下方 [Webhook 接入](#http-webhook适合只能发-http-的设备)）
+- **MQTT**：显示内置 Broker 信息（地址、端口、协议、认证）及自动生成的遥测/指令 Topic，也可绑定外部 Broker。
+- **Webhook**：显示设备专属的 Webhook URL 和可选 Token（详见[下文](#http-webhook适合只能发-http-的设备)）。
 
 > **为什么必须选择设备类型？**
 >
@@ -336,27 +344,33 @@ neomind device get <DEVICE_ID>
 > - **指令（Commands）**：设备支持哪些控制命令（如 `power_on`、`set_mode`）及参数定义
 >
 > NeoMind 收到设备数据后，需要根据类型模板来**解析和存储**数据。没有类型，系统就不知道 `{ "t": 25.3 }` 里的 `t` 代表什么，也就无法在仪表板上正确展示。
->
-> 内置类型包括 CamThink 硬件（NE301/NE302 边缘 AI 相机、NE101 感知相机）。你也可以在 **Devices → 设备类型（Device Types）** 标签页创建自定义类型。
 
-3. **填写完毕后点击 Add**，设备创建完成。此时设备状态为 **Disconnected**（未连接），等设备开始发数据后会自动变为 Online。
+2. **填写完毕后点击 Add**，设备创建完成。此时设备状态为 **Disconnected**（未连接），等设备开始发数据后会自动变为 Online。
 
-#### CLI 方式
+#### CLI 方式（含对话式 / 样本自动建型）
 
 ```bash
 # 查看可用设备类型
 neomind device types list
 
-# 创建设备（MQTT 模式）
+# 方式 A：直接从一条真实上行 JSON 样本自动推断指标、类型与单位并建型
+neomind device types create --id custom_env --name "Env Probe" \
+  --sample '{"temp_c":24.5,"humidity_pct":60}'
+
+# 方式 B：使用简洁的 --metric / --command 参数建型
+neomind device types create --id smart_pump --name "Smart Pump" \
+  --metric temp_c:float:°C --metric running:bool \
+  --command stop --command set_speed:speed=float
+
+# 增量更新已有设备类型（不覆盖原有指标/指令）
+neomind device types update smart_pump --add-metric current_a:float:A --add-command calibrate
+
+# 方式 C：一步完成建型 + 注册虚拟/Webhook 设备
+neomind device create --name "WeatherSim" --id weather-01 --adapter-type webhook \
+  --sample '{"temperature":30,"humidity":60}'
+
+# 方式 D：使用已有类型创建 MQTT 设备
 neomind device create --name "我的传感器" --device-type temp_sensor --adapter-type mqtt
-
-# 创建设备（Webhook 模式）
-neomind device create --name "气象站" --device-type weather-station --adapter-type webhook
-
-# 若无匹配类型，先创建自定义类型
-neomind device types create \
-  --name 'My Sensor' \
-  --metrics '[{"name":"temperature","display_name":"Temperature","data_type":"Float","unit":"°C"}]'
 ```
 
 ---
@@ -367,13 +381,17 @@ neomind device types create \
 Webhook 是单向的——设备只能向 NeoMind 发数据，**不能接收指令**。如果你的设备支持 MQTT，优先用 MQTT。
 :::
 
+:::warning 未注册设备的 Webhook 行为（`v1.4.0+`）
+向未注册设备 ID 发送 Webhook POST 时（若开启了 Auto-Onboard），NeoMind **仅会生成受限流保护的自动发现草稿**供管理员审批——**不会**直接写入遥测时序库、不会触发指标或上线事件，也不会绕过审批自动注册设备。
+:::
+
 #### 操作步骤
 
 1. **创建 Webhook 设备**：在 Manual Add 对话框的连接设置中选择 **Webhook**：
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/device-manual-add-webhook.png" alt="Manual Add 对话框 — Webhook 模式：Webhook URL 和 Token" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/device-add-webhook.png" alt="Manual Add 对话框 — Webhook 模式：Webhook URL 和 Token" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-   系统会自动生成该设备专属的 **Webhook URL**（格式：`http://<服务器IP>:9375/api/devices/<设备ID>/webhook`）。
+   通过 Web UI、`POST /api/devices` 或 CLI 创建 Webhook 设备时，返回结果中会**自动附带该设备专属的 `webhook_url`**（格式：`http://<服务器IP>:9375/api/devices/<设备ID>/webhook`）。
 
 2. **（可选）生成 Webhook Token**：点击 Token 旁边的钥匙图标自动生成 `whk_` 开头的令牌。如果设置了 Token，设备发数据时必须携带它用于身份验证。
 
@@ -387,16 +405,16 @@ curl -X POST http://192.168.1.100:9375/api/devices/<DEVICE_ID>/webhook \
 
 #### 数据格式
 
-Webhook 接收 JSON 格式的 POST 请求，只有 `data` 字段必填：
+Webhook 支持容错解析：若 JSON 顶层已包含 `data` 字段则直接按标准信封解析；若直接上传扁平 JSON（如 `{"temperature": 23.5}`），服务端也会自动将其包装为 `data` 并完成解析。也支持直接 `POST` 图像二进制（`image/jpeg`、`image/png` 等）或 `multipart/form-data`。
 
 ```json
 {
-  "data": {              // ✅ 必填：实际的传感器数据
+  "data": {
     "temperature": 23.5,
     "humidity": 65
   },
-  "timestamp": 1718534400,  // 选填：数据采集时间戳，不填用服务器时间
-  "quality": 1.0            // 选填：数据质量（0~1）
+  "timestamp": 1718534400,
+  "quality": 1.0
 }
 ```
 
@@ -420,10 +438,10 @@ curl -X POST 'http://<SERVER>:9375/api/devices/<DEVICE_ID>/webhook?token=whk_你
 #### CLI 快捷方式
 
 ```bash
-# 1. 创建设备
+# 1. 创建设备（返回结果自动包含 webhook_url）
 neomind device create --name "气象站" --device-type weather-station --adapter-type webhook
 
-# 2. 查看 webhook URL
+# 2. 随时查看 webhook URL
 neomind device webhook-url <DEVICE_ID>
 # 输出：POST http://<SERVER_IP>:9375/api/devices/<DEVICE_ID>/webhook
 ```
@@ -436,26 +454,22 @@ neomind device webhook-url <DEVICE_ID>
 
 #### Web UI 操作
 
-1. **进入 Broker 管理**：Web UI → **Settings → Device Connections** → 点击 **MQTT** 卡片
-
-   这里可以看到当前所有 MQTT Broker 实例，包括内置 Broker 的运行状态和连接信息：
-
-<img src="https://resources.camthink.ai/NeoMind/v1021b/settings-mqtt-brokers.png" alt="MQTT Broker 管理页 — 内置 Broker 实例列表与添加按钮" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+1. **进入 Broker 管理**：在 **Settings → Devices & Channels → Device Connections** 管理内置与外部 Broker。
 
 2. **添加外部 Broker**：点击 **Add Connection** 按钮，弹出配置对话框：
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/settings-broker-add-dialog.png" alt="添加外部 Broker 对话框 — 名称、地址、端口、认证" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/settings-broker-add.png" alt="添加外部 Broker 对话框 — 名称、地址、端口、认证与订阅 Topic" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
    | 字段 | 必填 | 说明 |
    |------|------|------|
-   | **Instance Name**（实例名称） | ✅ | 给这个 Broker 连接起个名字，如"厂房EMQX" |
-   | **Broker Address**（Broker 地址） | ✅ | 外部 Broker 的 IP 或域名，如 `emqx.local` |
-   | **Port**（端口） | ✅ | 默认 `1883`，TLS 加密通常用 `8883` |
+   | **Instance Name**（实例名称） | 是 | 给这个 Broker 连接起个名字，如"厂房EMQX" |
+   | **Broker Address**（Broker 地址） | 是 | 外部 Broker 的 IP 或域名，如 `emqx.local` |
+   | **Port**（端口） | 是 | 默认 `1883`，TLS 加密通常用 `8883` |
    | **Username**（用户名） | 选填 | 如果 Broker 启用了认证，填写用户名 |
    | **Password**（密码） | 选填 | 对应的密码 |
    | **Client ID**（客户端 ID） | 选填 | NeoMind 连接 Broker 的标识，留空自动生成 |
 
-3. **保存后测试**：添加后会自动尝试连接。在 Broker 卡片上可以看到连接状态，也可以点 **Test Connection** 按钮手动测试。
+3. **保存后测试**：添加后会自动尝试连接。在连接卡片上可以看到连接状态，也可以点 **Test Connection** 按钮手动测试。
 
 #### CLI 操作
 
@@ -474,18 +488,53 @@ neomind connector get <ID>
 neomind connector subscriptions
 ```
 
-连接成功后，NeoMind 默认订阅外部 Broker 上的**所有 topic（`#`）**——任意 topic 的数据都会被自动接收并触发设备发现；LWT / 在线状态类话题（如含 `status` 或以 `online` / `offline` 结尾）会被自动过滤，不会误建设备。未知设备仍会进入 Pending 审批流程。
+连接成功后，NeoMind 默认订阅外部 Broker 上的**所有 topic（`#`）**——任意 topic 的数据都会被自动接收并触发设备发现，未知设备进入 Pending 审批流程。
 
-## 向设备下发指令
+:::info MQTT 生命周期与状态主题过滤规则（`v1.4.8+`）
+为了避免把设备遗嘱或心跳当成业务设备误建草稿，系统会自动过滤掉纯粹的**生命周期/遗嘱末级主题**——即末级段为 `offline`、`online`、`lwt`、`will`、`availability`、`available`、`heartbeat`、`birth`（或路径中含 `lwt` / `availability` 分段）的 Topic；而像 `<id>/status`（例如 `shellies/shelly1-abc/status`）这类常承载真实状态 JSON 的 Topic **自 v1.4.8 起会保留为可自动发现**，不再误滤。
+:::
+
+## 向设备下发指令与 AI/虚拟指标
+
+### 下发指令与强类型参数表单
 
 MQTT 方式接入的设备支持双向通信——可以远程控制：
 
+- **Web UI**：在设备详情页控制面板中，系统会根据指令定义自动渲染**强类型参数表单**（支持范围限制、枚举下拉、布尔开关、必填校验），无需手写 JSON。
+- **CLI**：支持可重复的 `--param key=value` 简写，或 `--params '<JSON>'`：
+
 ```bash
-# 语法：neomind device control <设备ID> <命令> --params '<参数JSON>'
+# 使用 --param k=v 简写（推荐，免去 shell 引号嵌套）
+neomind device control ac-01 power_on --param mode=cool --param temp=24
+
+# 或使用完整 JSON
 neomind device control ac-01 power_on --params '{"mode": "cool", "temp": 24}'
 ```
 
 指令通过 MQTT 发送到设备的下行 Topic（默认 `device/{类型}/{ID}/downlink`），设备订阅该 topic 即可接收。
+
+### 指令送达阶梯（Command Delivery Ladder）
+
+下发指令后，Web UI 与 API 会诚实展示四级**指令送达阶梯**，明确区分「平台已发出」与「设备已确认/产生物理效果」：
+
+| 阶梯等级 | API 值 | 含义 |
+|---------|--------|------|
+| **Adapter Received** | `adapter_accepted` | 平台已将指令投递给 MQTT / 传输适配器 |
+| **Extension Received** | `extension_accepted` | 扩展已接收指令（扩展托管设备） |
+| **Device ACK** | `device_acknowledged` | 收到设备明确回执（ACK） |
+| **Physical Effect** | `physical_effect_verified` | 已通过设备反馈验证实际物理状态变更 |
+
+### 写入 AI / 虚拟设备指标
+
+除设备自身上报的遥测外，AI Agent 写回的虚拟指标或脚本写入的分析结果，都会以 `AI` / `Virtual` 标签展示在设备详情页中，并可直接用于仪表板与自动化规则：
+
+```bash
+# 写入单个派生 AI 指标（支持负数与单位）
+neomind device write-metric cam-01 --metric person_count --value 3 --source ai --unit 人
+
+# 批量写入 JSON 遥测并立即将虚拟/模拟设备置为在线
+neomind device write-metric weather-01 --data '{"temperature":30,"humidity":60}'
+```
 
 ## 设备状态说明
 
@@ -511,24 +560,20 @@ NeoMind 中设备会经历不同的生命周期阶段，每个阶段对应不同
 
 ### 设备状态（审批后）
 
-审批通过后，设备正式注册。NeoMind 用两个独立信号判断设备状态：**是否有新数据**（5 分钟内有无上报）和 **MQTT 传输是否在线**，组合成四种状态：
+审批通过后，设备正式注册。NeoMind 用两个独立信号判断设备状态：**是否有新数据**（默认 5 分钟 / 300 秒内有无上报，可在设备编辑页或 Device Policy 中按设备覆盖为 30–86400 秒）和 **MQTT 传输是否在线**，组合成四种状态：
 
 | 状态 | 含义 | 触发条件 | 颜色 |
 |------|------|---------|------|
-| **Online**（在线） | 设备已连接，正在正常发送数据 | 5 分钟内有数据上报 | 绿色 |
-| **Connected·Standby**（连接中·待机） | MQTT 连接还在，但没有新数据 | 曾上报过数据且连接在线，但超过 5 分钟未收到新数据 | 蓝色 |
-| **Offline**（离线） | 设备曾经连过，当前连接已断开且超时 | 曾经上报过数据，超过 5 分钟未收到新数据，且 MQTT 连接已断开 | 黄色 |
+| **Online**（在线） | 设备已连接，正在正常发送数据 | 超时窗口内有数据上报 | 绿色 |
+| **Connected·Standby**（连接中·待机） | MQTT 连接还在，但没有新数据 | 曾上报过数据且传输连接在线，但超过超时窗口未收到新数据 | 蓝色 |
+| **Offline**（离线） | 设备曾经连过，当前连接已断开且超时 | 曾经上报过数据，超时窗口内未收到新数据，且传输连接已断开 | 黄色 |
 | **Disconnected**（未连接） | 设备从未发送过数据 | 通过手动注册或 CLI 创建，但设备从未上线 | 灰色 |
 
-> NeoMind 判断设备在线的标准是 **5 分钟内是否有数据上报**。MQTT 连接还在但超过 5 分钟没发数据时，状态会变为 **Connected·Standby（连接中·待机）** 而非 Offline；只有连接也断开时才显示 Offline。
->
-> **Disconnected** 常见于手动注册的设备——在 Web UI 中点了 Manual Add 或用 CLI `neomind device create` 创建了设备，但设备本身还没开始发数据。等设备第一次上报数据后，状态会自动变为 Online。
->
-> **注意**：通过外部 MQTT Broker 接入的设备，NeoMind 无法探测其 MQTT 传输状态，此时 UI 退回三态显示（Online / Offline / Disconnected），连接中·待机不会出现。
+> **注意**：通过外部 MQTT Broker 接入的设备，如果外部 Broker 未开启 `$SYS` 客户端在线状态通知，UI 可能会退回三态显示（Online / Offline / Disconnected）。
 
 ### 指令执行状态
 
-通过 `neomind device control` 下发指令后，每条指令有自己的执行状态：
+通过 `neomind device control` 下发指令后，每条指令在指令历史中记录其执行状态：
 
 | 状态 | 含义 |
 |------|------|
@@ -540,17 +585,19 @@ NeoMind 中设备会经历不同的生命周期阶段，每个阶段对应不同
 
 ## 支持的设备类型
 
-NeoMind 内置 CamThink 硬件类型。在 Web UI → **Devices → 设备类型（Device Types）** 标签页可查看和管理所有类型：
+NeoMind 内置 **5 种** CamThink 硬件设备类型。在 **Devices → Device Types** 中可查看和管理所有内置与自定义类型（支持从 GitHub 云端库一键导入或上传 JSON）：
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/device-types.png" alt="设备类型管理页 — 内置与自定义类型" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/device-types.png" alt="设备类型管理页 — 5 种内置 CamThink 类型与自定义类型" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-| 型号 | 名称 | 特点 |
-|------|------|------|
-| **NE301** | 边缘 AI 相机 | 视频流 + AI 推理 |
-| **NE302** | 边缘 AI 相机 2 | 视频流 + AI 推理（WiFi HaLow 连接，数据协议与 NE301 兼容） |
-| **NE101** | 感知相机 | 图像 + 环境传感 |
+| 类型 ID | 名称 | 特点 |
+|---------|------|------|
+| `ne101_camera` | **CamThink NE101 感知相机** | 低功耗电池供电、按键抓拍、图像 + 环境传感 |
+| `ne301_camera` | **CamThink NE301 边缘 AI 相机** | 内置 YOLOv8 Nano 目标检测（80 类识别）、Wi-Fi + 电池供电、支持分片图像上报 |
+| `ne302_camera` | **CamThink NE302 边缘 AI 相机** | 内置目标检测、Wi-Fi HaLow 远距离连接与外接供电、数据协议与 NE301 兼容 |
+| `ne503_camera` | **CamThink NE503 相机** | 支持 CT-Prov SoftAP/BLE 配网（SoftAP 网关 `10.0.0.1`），指标与指令对齐 NE301 系列 |
+| `ek410_Eink` | **CamThink EK410 六色墨水屏** | 7.09 英寸六色 Spectra 电子墨水屏（1600×1200），支持原生 960 KB 仪表板快照直刷（`ek410-frame`） |
 
-完整定义见 [NeoMind-DeviceTypes](https://github.com/camthink-ai/NeoMind-DeviceTypes)。
+完整设备类型定义见 [NeoMind-DeviceTypes](https://github.com/camthink-ai/NeoMind-DeviceTypes)。
 
 ## 概念速查
 
@@ -564,6 +611,7 @@ NeoMind 内置 CamThink 硬件类型。在 Web UI → **Devices → 设备类型
 | **Payload** | 消息内容，通常是 JSON 格式（如 `{"temp": 25}`） |
 | **Draft（草稿）** | 设备首次发数据后进入的状态，需要人工审批才正式接入 |
 | **Adapter** | 设备的连接方式：MQTT（双向）或 Webhook（仅接收） |
+| **CT-Prov/1** | CamThink 设备蓝牙 / SoftAP 统一配网协议 |
 | **遥测（Telemetry）** | 设备上报的传感器数据（温度、湿度等） |
 | **下行指令** | NeoMind 发给设备的控制命令（开关、调节参数等） |
 
@@ -571,21 +619,22 @@ NeoMind 内置 CamThink 硬件类型。在 Web UI → **Devices → 设备类型
 
 | 现象 | 可能原因 | 解决方法 |
 |------|---------|---------|
-| 设备发了数据但 Pending 里没出现 | MQTT 没连上 | 1. 确认 IP 和端口（1883）  2. `neomind system info` 检查 MQTT 状态  3. 确认自动发现开启 |
+| 设备发了数据但 Pending 里没出现 | MQTT 没连上或被过滤 | 1. 确认 IP 和端口（1883）  2. `neomind system info` 检查 MQTT 状态  3. 检查 Device Policy 是否开启自动接入且 Topic 末级不是 `online`/`offline`/`lwt` 等生命周期词 |
+| BLE 扫描不到设备 | 固件非 CT-Prov/1 或浏览器不支持 | 确认设备刷写了 CT-Prov/1 固件；使用 Chrome/Edge 或桌面端应用，确保设备处于配网广播模式 |
 | `Connection refused` | 服务未运行或端口被拦 | 检查 NeoMind 是否在运行，防火墙是否放行 1883 |
 | `Auth failed` | 启用了认证 | `neomind system info` 查看凭据，填入设备代码 |
 | `TLS handshake failed` | 启用了 TLS | 设备改用 `mqtts://` 并信任 CA 证书 |
-| 设备数据有但不显示曲线 | 设备类型不匹配 | 审批时选择正确的设备类型 |
-| 审批后设备变 Offline | 设备断开了连接 | 检查设备是否还在运行、网络是否通 |
+| 设备数据有但不显示曲线 | 设备类型不匹配 | 审批时选择正确的设备类型，或用 `device types create --sample` 重新生成匹配类型 |
+| 审批后设备变 Offline | 设备断开了连接 | 检查设备是否还在运行、网络是否通，或在设备编辑页适当调大离线超时秒数 |
 
 更多见 [故障排查](./10-troubleshooting.md)。
 
 ## 下一步
 
-- [使用仪表板](./4-use-dashboard.md) — 将设备数据可视化
-- [AI Chat](./5-ai-chat.md) — 用自然语言查询设备状态
-- [自动化规则](./7-automation-rules.md) — 设定阈值告警与联动控制
+- [使用仪表板](./4-use-dashboard.md) — 将设备数据与 EK410 墨水屏快照可视化
+- [AI Chat](./5-ai-chat.md) — 用自然语言查询、接入与控制设备
+- [自动化规则](./7-automation-rules.md) — 设定阈值告警与设备在离线联动
 
 ---
 
-*最后更新: 2026-09-08*
+*最后更新：2026-12-12*

@@ -1,4 +1,5 @@
 ---
+sidebar_label: "Extension SDK"
 description: "neomind-extension-sdk reference: Extension trait, ExtensionMetadata, MetricDescriptor, neomind_export! FFI macro, capability declaration, ML model lifecycle (lazy-load + keep-loaded), cross-platform packaging (cdylib + panic=unwind)."
 keywords: [NeoMind, Extension SDK, neomind_export, FFI, capability, ML model, packaging]
 tags: [NeoMind, Developer Guide]
@@ -12,22 +13,19 @@ The `neomind-extension-sdk` crate (latest v0.8.1) is the core library for writin
 
 ## How It Works
 
-```
-┌────────────────────────┐         ┌──────────────────────────┐
-│  Your extension crate   │         │  neomind-extension-runner │
-│  (cdylib)               │         │  (main-process submodule) │
-│                         │  FFI    │                          │
-│  impl Extension ──┐     │ ◀─────▶ │  ExtensionProxy          │
-│  neomind_export! ─┤     │  C ABI  │   - spawn process         │
-│   emits extern "C"│     │         │   - capability check      │
-│   entry fns       │     │         │   - metric/command relay  │
-└────────────────────┴────┘         └──────────────────────────┘
+```text
+┌──────────────────────┐       FFI       ┌──────────────────────┐  stdin/stdout  ┌──────────────────────────┐
+│  Your extension      │     (C ABI)     │ neomind-extension-   │   JSON IPC     │      Main (neomind)      │
+│  crate (cdylib)      │ ◀─────────────▶ │ runner (child proc)  │ ◀────────────▶ │  IsolatedExtensionProxy  │
+│  impl Extension      │                 │  - dlopen dynamic lib│                │   - spawn / lifecycle    │
+│  neomind_export!     │                 │  - process isolation │                │   - capability check     │
+└──────────────────────┘                 └──────────────────────┘                └──────────────────────────┘
 ```
 
 - You only write the trait impl + one line of `neomind_export!`
 - The SDK macro emits the agreed C ABI entry points (`extern "C"` functions)
-- The runner loads your `.so` / `.dylib` / `.dll`, invokes the entries, and wraps your extension in an `ExtensionProxy` registered with the main process
-- Data crosses the FFI boundary as serde JSON (metric values, command args, config)
+- The main process spawns an isolated `neomind-extension-runner` child process; the runner loads your `.so` / `.dylib` / `.dll` via FFI and communicates with `IsolatedExtensionProxy` in the main process over stdin/stdout JSON IPC
+- Data crosses the FFI / IPC boundary as serde JSON (metric values, command args, config)
 
 ## Cargo.toml Template
 
@@ -139,7 +137,13 @@ pub extern "C" fn neomind_extension_abi_version() -> u32 { 3 }
 | `set_output_sender()` | push mode starts | save the output channel for later push |
 | `start_push()` / `stop_push()` | push starts/stops | start/stop the background push task |
 
-> **Push frame format (0.9.23+; the 0.9.x line is the legacy platform version line — the current line is 1.2.x, where this feature remains available)**: Push extension output reaches the frontend via the `/api/extensions/:id/stream` WS endpoint. Once the client passes `{"binary": true}` in the `init` config and the server confirms it via `session_created.binary`, binary payloads from `send_push_output` (JPEG/PCM etc.) travel directly as WS Binary frames (`[kind u8][version u8][sequence u64][meta_len u32][meta JSON][payload]`) without base64; when not negotiated it automatically falls back to the legacy Text + base64 — extension code needs no changes at all, as negotiation is handled entirely by the host and the frontend.
+> **Push frame format (0.9.23+; the 0.9.x line is the legacy platform version line — the current line is 1.5.0, where this feature remains available)**: Push extension output reaches the frontend via the `/api/extensions/:id/stream` WS endpoint. Once the client passes `{"binary": true}` in the `init` config and the server confirms it via `session_created.binary`, binary payloads from `send_push_output` (JPEG/PCM etc.) travel directly as WS Binary frames (`[kind u8][version u8][sequence u64][meta_len u32][meta JSON][payload]`) without base64; when not negotiated it automatically falls back to the legacy Text + base64 — extension code needs no changes at all, as negotiation is handled entirely by the host and the frontend.
+
+## Further Reading
+
+- [Appendix: Engineering Standards](./case-studies/appendix-standards.md) — capability-to-use-case matrix, cross-platform build matrix, `.nep` package structure
+- [Case Studies Overview](./case-studies/0-overview.md) — 5 extension case studies dissecting SDK usage
+- [Extension Development](./7-extension-development.md) — full tutorial from scratch to `.nep`
 
 ## Metadata / Metric / Command
 
@@ -207,6 +211,14 @@ config_parameters: Some(vec![
 
 > Use the SDK's builders (`MetricBuilder`, `CommandBuilder`, `ParamBuilder`) for safer chain-style construction over hand-written literals.
 
+### Dynamic Metrics Helpers (`dynamic_metrics`)
+
+For extensions that track dynamic runtime instances (multiple video streams, batch jobs, or concurrent sessions), static `metrics()` cannot enumerate every metric up front. The SDK provides `neomind_extension_sdk::dynamic_metrics`:
+
+- `MetricTemplate`: defines a base metric schema (e.g. `fps`, `latency_ms`) with optional unit/range
+- `DynamicMetricsRegistry`: tracks runtime instances (`upsert` / `remove` / `clear`), updates values (`set` / `clear_value`), and exposes `descriptors()` / `values()` directly for `metrics()` and `produce_metrics()`
+- `format_metric_name` / `sanitize_label`: produces stable metric names following `<base_metric>.<label>` (e.g. `fps.cam1`)
+
 ## The neomind_export! Macro
 
 After implementing the trait, **just one line**:
@@ -223,7 +235,9 @@ The macro expands to the agreed `extern "C"` entry points (construct instance, c
 
 Extensions run in an isolated process and **must declare required capabilities** at startup. The runner authorizes exactly those; calls requiring undeclared capabilities are rejected.
 
-Extensions call platform capabilities via `CapabilityContext`. Below is the complete list of built-in capability constants:
+Extensions call platform capabilities via `CapabilityContext`. Below is the canonical capability list (matching the `ExtensionCapability` enum in `neomind-extension-sdk`, **21 built-ins** total):
+
+**Devices & Commands**
 
 | Capability Constant | Meaning |
 |---------------------|---------|
@@ -232,21 +246,42 @@ Extensions call platform capabilities via `CapabilityContext`. Below is the comp
 | `device_control` | Send commands to devices |
 | `device_template_register` | Register device-type templates (used by bridge extensions, e.g. lorawan-bridge / modbus-bridge / onvif-bridge) |
 | `device_register` / `device_unregister` | Register / unregister device instances (bridge extensions attach external devices to the NeoMind device model) |
+
+**Storage & Aggregation**
+
+| Capability Constant | Meaning |
+|---------------------|---------|
 | `storage_query` | Query the time-series database |
-| `event_publish` | Publish events |
-| `event_subscribe` | Subscribe to events |
 | `telemetry_history` | Query telemetry history |
 | `metrics_aggregate` | Aggregate metric queries |
+
+**Events**
+
+| Capability Constant | Meaning |
+|---------------------|---------|
+| `event_publish` | Publish events |
+| `event_subscribe` | Subscribe to events |
+
+**Extension Collaboration & Automation**
+
+| Capability Constant | Meaning |
+|---------------------|---------|
 | `extension_call` | Call another extension's command |
 | `agent_trigger` | Trigger agent execution |
 | `rule_trigger` | Trigger a rule |
-| `network` | outbound network (HTTP / MQTT clients, etc.) |
-| `filesystem:read` / `filesystem:write` | file IO (path-scoped) |
-| `ml-model` | load / run ML models |
-| `camera` | camera access |
-| `serial` | serial port access |
 
-> Capabilities embody **least privilege** — declare only what you actually need. `network` + `ml-model` is typical for vision extensions; a read-only data extension might just need `network` + `device_metrics_write`.
+**Agent Chat Stream & LLM Completion (7)**
+
+| Capability Constant | Meaning |
+|---------------------|---------|
+| `chat_stream` | Streaming chat (token-level events pushed via EventPush) |
+| `chat_stream_cancel` / `chat_stream_cancel_turn` | Cancel an active streaming session / specific turn inside a session |
+| `chat_session_open` / `chat_session_send` / `chat_session_close` | Open a persistent chat session subscription / send a message (returns `turn_id`) / close a session |
+| `llm_complete` | One-shot LLM completion (no chat session created, no tools attached, optional images) |
+
+> Beyond the 21 built-in variants, the SDK supports arbitrary custom names via `Custom(String)` (ecosystem conventions include `network`, `ml-model`, `camera`, `serial`, `filesystem:read/write`), checked by exact string at runtime.
+
+> Capabilities embody **least privilege** — declare only what you actually need. See [Appendix: Engineering Standards](./case-studies/appendix-standards.md) for the capability-to-use-case matrix and cross-platform build matrix, and [Case Studies Overview](./case-studies/0-overview.md) for real extension examples.
 
 ### Invoking Capabilities
 
@@ -309,7 +344,23 @@ Extensions must support every NeoMind target platform — one binary per platfor
 
 **Cross-compile** with `cross` or a GitHub Actions matrix (the NeoMind-Extensions repo CI is the canonical template).
 
-**Packaging a `.nep`**: bundle the multi-platform binaries + metadata.json + (optional) model files into a single `.nep` archive. Users install it from the NeoMind Extensions page in one click; the runner picks the binary matching the current platform.
+**Packaging a `.nep`**: bundle the multi-platform binaries (`binaries/{darwin_aarch64,darwin_x86_64,linux_amd64,linux_arm64,windows_amd64}/...`) + **`manifest.json`** + (optional) model or frontend component files into a single `.nep` archive. Users install it from the NeoMind Extensions page in one click; the runner picks the binary matching the current platform.
+
+**Hardware variant contract (CUDA / Jetson)**:
+- Inside a `.nep`, `manifest.json` keys and `binaries/` directories **always use plain OS+arch names** (e.g. `linux_arm64`) — identical for CPU, CUDA, and Jetson builds
+- Variant discrimination lives **only in marketplace `metadata.json` `builds` keys and release filenames** (e.g. `xxx-linux_arm64-jetson.nep` paired with a `linux-aarch64-jetson` entry in `metadata.json` `builds`)
+- Download-side selection auto-detects in priority order: `/etc/nv_tegra_release` (Jetson) first, then `nvidia-smi` (CUDA), else CPU; overridable via `NEOMIND_EXTENSION_VARIANT=cpu|cuda|jetson`
+
+## Protocol-Level Test Kit (`testkit`)
+
+Enable `features = ["testkit"]` under `[dev-dependencies]`:
+
+```toml
+[dev-dependencies]
+neomind-extension-sdk = { version = "0.8.1", features = ["testkit"] }
+```
+
+`neomind_extension_sdk::testkit` provides an in-memory mock runner (`TestKit` / `TestKitConfig`), capability call recorder (`CapabilityRecorder` / `MockCapabilityProvider`), event injector (`EventInjector`), and timing assertions (`assert_event_processed_within`) to verify command execution, event routing, stream session lifecycles, and capability parameters without starting a full NeoMind server.
 
 ## Verify & Debug
 
@@ -345,4 +396,4 @@ curl -X POST http://localhost:9375/api/extensions/sync
 
 ---
 
-*Last updated: 2026-09-08*
+*Last updated: 2026-12-12*

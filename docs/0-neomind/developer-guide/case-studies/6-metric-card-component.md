@@ -19,7 +19,7 @@ sidebar_label: "metric card"
 
 **metric_card** 是 NeoMind 仪表板组件市场中最简单的「有意义的组件」——它把一个或多个数值（温度、电池电量、推理延迟、检测到的目标数）渲染成一张毛玻璃卡片，带标签、单位、小数位精度。整个组件 352 行手写 IIFE JavaScript，不依赖任何构建步骤，是新手理解「一个 NeoMind 组件由哪些部分组成」的最短路径。
 
-**它解决了什么问题？** 仪表板需要展示数值型指标，但指标的数据来源五花八门：可能是设备实时遥测（`values.battery`）、扩展周期产出（`temperature_c`）、系统指标（`cpu.usage`）或信息属性（`name`）。metric_card 抽象掉这些差异，提供一个统一的「数值展示卡片」——用户只需绑定数据源并填写标签/单位，组件就能自动拉取数据、格式化、布局。
+**它解决了什么问题？** 仪表板需要展示数值型指标，但指标的数据来源五花八门：可能是设备实时遥测（`values.battery`）、扩展周期产出（`temperature_c`）、系统指标（`cpu.usage`）、信息属性（`name`），以及 NeoMind v1.5.0 新增的 AI 指标数据源（`ai:` 数据源）。metric_card 抽象掉这些差异，提供一个统一的「数值展示卡片」——用户只需绑定数据源并填写标签/单位，组件就能自动拉取数据、格式化、布局。
 
 **目标读者**：刚读完 [组件 API 通用参考](../8-dashboard-component-dev.md)、想动手写第一个组件的开发者。需要理解 React 基础（hooks、JSX），但不需要任何打包工具链知识——NeoMind 组件刻意避开了 Webpack / Vite / Rollup，让任何人都能直接写、直接部署。
 
@@ -31,7 +31,7 @@ sidebar_label: "metric card"
 
 ## 架构总览
 
-metric_card 由三部分协作：组件 bundle（IIFE，自包含注册到 `window.NeoMind_MetricCard`）、NeoMind 仪表板运行时（Host 页面，提供 React/jsxRuntime + `fetchData` 注入 + 网格容器）、数据源（设备遥测 / 扩展指标 / 系统指标）。下图展示了加载时序和依赖注入边界。
+metric_card 由三部分协作：组件 bundle（IIFE，自包含注册到 `window.NeoMind_MetricCard`）、NeoMind 仪表板运行时（Host 页面，提供 React/jsxRuntime + `fetchData` 注入 + 网格容器）、数据源（设备遥测 / 扩展指标 / 系统指标 / v1.5.0 AI 指标）。下图展示了加载时序和依赖注入边界。
 
 ```mermaid
 graph TB
@@ -53,7 +53,7 @@ graph TB
     end
 
     subgraph "数据层"
-        DS[DataSource 配置<br/>device / extension / system]
+        DS[DataSource 配置<br/>device / extension / system / ai:]
         FD[fetchData prop<br/>异步拉取]
     end
 
@@ -135,7 +135,7 @@ components/metric_card/
 - `size_constraints.default_w: 3, default_h: 2` — 默认尺寸足够展示一行 3 个 slot 或一大两小，是「单指标 + 多指标」的平衡点。
 - `size_constraints.max_w: 6, max_h: 4` — 限制最大尺寸防止布局崩坏；metric_card 的 `getLayout()` 在 12 个 slot × 6 列时仍能合理排布，超过这个尺寸价值递减。
 - `has_data_source: true` + `max_data_sources: 12` — 声明数据源能力。`true` 让仪表板显示数据源绑定面板；`12` 与 `config_schema.metrics.maxItems` 对齐，允许用户在一个卡片里堆叠 12 个指标 slot。
-- `has_device_binding: false` — metric_card 不绑定特定设备类型，可以消费任何数据源（设备遥测、扩展指标、系统指标都行）。如果设为 `true`，运行时会要求用户先选一个设备实例，并额外注入 `deviceContext` prop。
+- `has_device_binding: false` — metric_card 不绑定特定设备类型，可以消费任何数据源（设备遥测、扩展指标、系统指标以及 v1.5.0 新增的 `ai:` 指标数据源都行）。如果设为 `true`，运行时会要求用户先选一个设备实例，并额外注入 `deviceContext` prop。
 - `config_schema` — JSON Schema，运行时用它自动生成配置表单。`metrics` 数组的每一项有 `label` / `unit` / `decimalPlaces`，与 `bundle.js` 中 `config.metrics[i]` 的读取一一对应。
 
 ### IIFE 注入模式（关键设计）
@@ -594,4 +594,4 @@ metric_card 的 git 历史记录了 `extractValue` 函数从「只处理数字�
 
 ---
 
-*源仓库版本: metric_card v1.7.0 | 最后 audit: 2026-06-22*
+*源仓库版本: metric_card v1.7.0 | 最后 audit: 2026-06-22 | 最后更新：2026-12-12*

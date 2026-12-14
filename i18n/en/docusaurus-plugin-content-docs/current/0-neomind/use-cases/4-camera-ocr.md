@@ -54,7 +54,7 @@ All inference in this pipeline runs locally on the NeoMind host: the paddle-ocr-
 | **NeoMind platform** | v0.9.0+ | Edge AI management | ✅ |
 | **paddle-ocr-v6 extension** | v2.7.8+ | Local OCR inference engine | ✅ |
 | **ne101_camera component** | v2.14.10+ | Camera panel + AI processing pipeline | ✅ (from the component marketplace) |
-| **Local LLM** | Ollama, etc. | AI Chat backend | Optional |
+| **Local LLM** | NeoMind v1.5.0 built-in local LLM (e.g., `Spark-X2.6-1.7B`, `Qwen3.5-4B`) or Ollama, etc. | AI Chat / Agent backend | Optional |
 
 ---
 
@@ -76,9 +76,9 @@ Register the NE101 or NE301 with the NeoMind platform (device type `ne101_camera
 
 ### 4.1 Install the paddle-ocr-v6 extension
 
-Go to the **Extensions** page, open the marketplace, search for **paddle-ocr-v6**, and download/install it; after installation, confirm the status is **Running**.
+Go to **Settings → AI & Capabilities → Extensions**, open the marketplace, search for **paddle-ocr-v6**, and download/install it; after installation, confirm the status is **Running**.
 
-![Open the extension marketplace](https://resources.camthink.ai/wiki/img/ai-application/neomind/camera-ocr/02-extension-market.png)
+![Open the extension marketplace](https://resources.camthink.ai/NeoMind/v150/extensions-marketplace.png)
 
 ![Download and install the paddle-ocr-v6 package](https://resources.camthink.ai/wiki/img/ai-application/neomind/camera-ocr/03-install-extension.png)
 
@@ -194,23 +194,26 @@ Select `locate-anything-v2`; the template switches to `grounding`, and you descr
 
 The OCR, detection, and grounding capabilities above are a **structured pipeline** that returns deterministic text / boxes / classes. When you need more open-ended understanding — describing a scene, judging anomalies, giving recommendations, or reviewing history in natural language — use an **AI Agent + vision LLM** instead: the Agent binds to the camera device, analyzes each new frame with a vision LLM, and stores results in long-term memory for later queries. This path bypasses the `processingExtensionId` pipeline — the Agent consumes device images directly.
 
-> A vision-capable LLM backend is required (e.g. a multimodal Ollama model or a cloud vision model) — see [Configure the LLM backend](../user-guide/2-configure-llm.md) and [AI Agent](../user-guide/6-ai-agent.md).
+> A vision-capable LLM backend is required: use NeoMind v1.5.0's built-in vision models (native-vision **`Qwen3.5-4B`**, or VLM companions **`MiniCPM-V-4.7-1B`** / **`LFM3-VL-2B`**), or a multimodal Ollama / cloud vision model — see [Configure the LLM backend](../user-guide/2-configure-llm.md) and [AI Agent](../user-guide/6-ai-agent.md).
 
 **Steps**:
 
-1. **Create an AI Agent**: on the AI Agent page, create an Agent, bind the target camera device, and define what to analyze with a prompt (e.g. "describe on-site personnel activity and device status; alert on anomalies").
+1. **Create an AI Agent (V2 `BuilderShell` 3-step editor)**: Open **Agents** in the left navigation and click **Create AI Agent**:
+   - **Step 1 (Mission & Data Sources)**: Pick your vision model, write the prompt (e.g., "describe on-site personnel activity and device status; trigger an alert on anomalies"), and bind the target camera's image metric in **`InputContract`** (`device_metric` or `whole_device`).
+   - **Step 2 (Actions & Output)**: Configure `ToolPolicy` and `OutputContract` as needed (optionally writing summaries back as AI device metrics).
+   - **Step 3 (Schedule, Guardrails & Notifications)**: Set **`TriggerSpec`** to **`event`** (fires when a new frame arrives) and configure 3-way **`NotifyPolicy`** (`on_complete` / `on_alert` / `on_failure`). Before saving, click **`Dry run`** at the bottom for a read-only verification run.
 
-![Create an AI Agent](https://resources.camthink.ai/wiki/img/ai-application/neomind/camera-ocr/llm-create-agent.png)
+![Create an AI Agent V2 in BuilderShell](https://resources.camthink.ai/NeoMind/v150/agent-editor-step1.png)
 
-2. **Continuous capture + LLM analysis**: the Agent is event-triggered — each time the device uploads a frame, it calls the vision LLM to analyze the image.
+2. **Continuous capture + LLM analysis**: the Agent runs on an `event` trigger — each time the device uploads a frame, it calls the vision LLM to analyze the image.
 
 ![Continuously capture images and analyze them with the LLM](https://resources.camthink.ai/wiki/img/ai-application/neomind/camera-ocr/llm-continuous-analysis.png)
 
-3. **View analysis results**: each analysis's description, judgment, and recommendations are recorded in the Agent's run history.
+3. **View analysis results**: each run's description, verdict, and recommendations are recorded in the Agent detail page's run history and Execution Evidence Panel.
 
 ![The results of each analysis](https://resources.camthink.ai/wiki/img/ai-application/neomind/camera-ocr/llm-analysis-results.png)
 
-4. **Long-term memory**: the Agent can write key information to long-term memory, accumulating context across runs (site baseline, past events, etc.).
+4. **Long-term memory**: the Agent can write key information to long-term memory, accumulating context across runs (site baseline, past events, etc.); memory settings and runtime quotas can be configured under **Settings → AI & Capabilities → Agent & Memory**.
 
 ![Long-term memory read/write updates](https://resources.camthink.ai/wiki/img/ai-application/neomind/camera-ocr/llm-memory.png)
 
@@ -274,4 +277,4 @@ The [General OCR Solution](./2-ocr-text-extraction.md)'s basic OCR panel suits t
 
 ---
 
-*Last updated: 2026-09-08*
+*Last updated: 2026-12-12*

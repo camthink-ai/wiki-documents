@@ -53,7 +53,7 @@ flowchart LR
 
 ### 3.1 通过扩展市场安装（推荐）
 
-1. 进入左侧导航 **Extensions** 页签。
+1. 进入 **设置 → AI 与能力 → 扩展** 页面。
 2. 点击工具栏的 **扩展市场**（地球图标），打开官方扩展市场对话框。
 3. 在搜索框输入扩展名——`modbus-bridge`、`opcua-bridge` 或 `bacnet-bridge`。
 4. 点击对应条目的 **Install**，NeoMind 自动选择与当前平台 / ABI 匹配的 `.nep` 包，下载并安装。
@@ -640,4 +640,4 @@ curl -X POST -H "X-API-Key: $NEOMIND_API_KEY" \
 
 ---
 
-*最后更新: 2026-09-09*
+*最后更新：2026-12-12*

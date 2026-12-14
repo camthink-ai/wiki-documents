@@ -92,7 +92,7 @@ The OCR extension is published in the official extension marketplace; the curren
 
 ### 4.1 Install from the Extension Marketplace (Recommended)
 
-**Step 1**: Navigate to the **Extensions** management page, click the **Extension Marketplace** icon (globe) in the toolbar, and search for `ocr-device-inference`
+**Step 1**: Navigate to **Settings → AI & Capabilities → Extensions**, click the **Extension Marketplace** icon (globe) in the toolbar, and search for `ocr-device-inference`
 
 ![Searching ocr-device-inference in the marketplace](https://resources.camthink.ai/wiki/img/ai-application/neomind/ocr-solution/extensions-2.png)
 
@@ -132,7 +132,7 @@ Navigate to the **Dashboard** management page and click **Create Dashboard**.
 
 ### 5.2 Add OCR Panel and Bind Device
 
-In the dashboard, click **Add Panel**, select the **OCR** component under the **Extensions** tab (provided by the `ocr-device-inference` extension), and bind the target device:
+In the dashboard, click **Add Component**, select the **OCR** component under the **Extensions** tab (provided by the `ocr-device-inference` extension), and bind the target device:
 
 <div style={{display: 'flex', gap: '8px'}}>
   <img src="https://resources.camthink.ai/wiki/img/ai-application/neomind/ocr-solution/dashboard-1.png" style={{width: '50%'}} />
@@ -348,4 +348,4 @@ Locate issues with the trio: the extension detail page **Logs** tab for process 
 
 ---
 
-*Last updated: 2026-09-08*
+*Last updated: 2026-12-12*

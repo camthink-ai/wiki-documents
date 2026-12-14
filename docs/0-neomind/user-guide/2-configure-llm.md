@@ -1,6 +1,6 @@
 ---
-description: 在 NeoMind 中配置 LLM 后端：内置模型（Built-in Model，一键下载、完全离线、含视觉款）、Ollama 与云端模型（OpenAI/Anthropic/Qwen/DeepSeek/GLM 等）的接入步骤、CLI 命令、模型选择与多模态能力说明。
-keywords: [NeoMind, LLM, Ollama, qwen3.5, 模型配置, 多模态, CLI]
+description: "在 NeoMind 中配置 LLM 后端：内置模型（Built-in Model，6 款编译内建目录、一键下载、完全离线、含视觉款）、Ollama、llama.cpp 与云端模型（OpenAI/Anthropic/DeepSeek/Qwen/GLM/Kimi/MiniMax/Gemini）的配置步骤、CLI 命令与运行时管理。"
+keywords: [NeoMind, LLM, Ollama, llama.cpp, RKNN3, Spark-X2.6, qwen3.5, 模型配置, 多模态, CLI]
 tags: [NeoMind, 用户指南]
 sidebar_label: "Configure LLM Backend"
 ---
@@ -9,147 +9,137 @@ sidebar_label: "Configure LLM Backend"
 
 NeoMind 的 AI Agent 与 AI Chat 依赖 LLM 后端理解自然语言并执行指令。本文介绍如何通过 **Web UI** 或 **CLI** 配置本地或云端 LLM。
 
-
 ## 后端总览
 
-NeoMind 支持 10+ 种 LLM 后端，按部署形态分两类：
+NeoMind 支持本地与云端两大类 LLM 后端：
 
-| 类别 | 后端 | 默认模型 | 备注 |
-|------|------|---------|------|
-| **本地（零配置）** | 内置模型（Built-in Model） | 平台精选目录（LFM2.5-2.6B / MiniCPM5-2B / Qwen3.5-4B 等 8 款） | 无需 API Key、完全离线，卡片内一键下载，见[下节](#内置模型built-in-model零配置) |
-| **本地** | Ollama | `qwen3.5:4b` | 完全离线 |
-| 本地 | llama.cpp（自托管） | 启动时加载 | 自行运行 llama-server |
-| **云端** | OpenAI | `gpt-4.1-mini` | 需 API Key |
-| 云端 | Anthropic | `claude-sonnet-4-5` | 需 API Key |
-| 云端 | Google | `gemini-2.5-flash` | 需 API Key |
-| 云端 | xAI | `grok-3-mini` | 需 API Key |
-| 云端 | Qwen（阿里） | `qwen-plus` | 需 DashScope Key |
-| 云端 | DeepSeek | `deepseek-chat` | 需 API Key |
-| 云端 | GLM（智谱） | `glm-4.5-flash` | 需 API Key |
-| 云端 | MiniMax | `MiniMax-M2` | 需 API Key |
-| 云端 | 自定义网关 | 任意 | OpenAI 兼容端点（类型选 OpenAI，填自定义 endpoint） |
+| 类别 | 后端 / 预设 | 默认 / 推荐模型 | 备注 |
+|------|-------------|-----------------|------|
+| **本地（零配置）** | 内置模型（Built-in Model） | `Spark-X2.6-1.7B`（共 6 款内置目录） | 无需 API Key、完全离线，卡片内一键下载，见[下节](#内置模型built-in-model零配置) |
+| **本地** | Ollama | `qwen3.5:4b` | 完全离线，通过 `/api/chat` 原生协议接入 |
+| **本地** | llama.cpp（自托管） | 服务端加载模型 | 自行运行 `llama-server`，支持一键探测 |
+| **云端** | OpenAI | `gpt-4.1-mini` | OpenAI 协议，需 API Key |
+| **云端** | Anthropic | `claude-sonnet-4-5` | Anthropic 协议，需 API Key |
+| **云端** | DeepSeek | `deepseek-chat` | 支持 OpenAI / Anthropic 双协议 |
+| **云端** | Qwen（阿里） | `qwen3.5-plus` | 支持 OpenAI / Anthropic 双协议 |
+| **云端** | GLM（智谱） | `glm-5` | 支持 OpenAI / Anthropic 双协议 |
+| **云端** | Kimi（月之暗面） | `kimi-k2.5` | 支持 OpenAI / Anthropic 双协议 |
+| **云端** | MiniMax | `MiniMax-M2.5` | 支持 OpenAI / Anthropic 双协议 |
+| **云端** | Gemini（Google） | `gemini-2.5-flash` | OpenAI 兼容端点，需 API Key |
+| **云端** | Custom（自定义网关） | 任意 | 任意 OpenAI 兼容或 Anthropic 兼容端点 |
 
-> **推荐**：本地首选内置模型 **MiniCPM5-2B**（Q4_K_M，1.5GB，最低 3GB 内存，默认 128K 窗口并按可用内存自动封顶，长会话建议保持 ≥32K——2026-09 修正版评测工具命中率 81%，与云端 deepseek-v4-flash 同档；Apache-2.0 可分发）。内存充裕（4GB+）且需要最强 agent 时选 **Qwen3.5-4B**（默认 128K 并按内存封顶；8K 下会大幅退化）。Ollama 路线用 `qwen3.5:4b`。
-
+> **快速选型**：本地零配置首选 **Spark-X2.6-1.7B**（Apache-2.0，1.77 GB，最低 3 GB 内存，64K 默认 / 1M 最大上下文）。内存充裕（4.8 GB+）且需要强端侧 Agent 与原生视觉时选 **Qwen3.5-4B**；使用 Ollama 时推荐 `qwen3.5:4b`。
 
 ## 内置模型（Built-in Model，零配置）
 
-**设置 → LLM 后端** 顶部的 **Built-in Model** 卡片就是内置模型：平台自带 llama.cpp 运行时，模型从官方目录按需下载——**无需 API Key、无外部依赖、完全离线**，下载完成即可作为系统默认后端使用。
+**Settings → AI & Capabilities → LLM Backends** 顶部的 **Built-in Model** 卡片就是内置模型：平台自带推理运行时（默认 `llama.cpp` `b12977`，Rockchip RKNPU3 平台自动启用 `neomind-rkllm-server` `v0.5.4`），模型从官方目录按需下载——**无需 API Key、无外部依赖、完全离线**，下载完成即可作为系统默认后端使用。
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/builtin-model-downloading.png" alt="内置模型卡片 — 一键下载推荐模型并显示实时进度" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+### 编译内建模型目录（6 款）
 
-### 模型目录
+在线时目录可从远程清单（[camthink-ai/NeoMind-Runtimes](https://github.com/camthink-ai/NeoMind-Runtimes) 的 `models/catalog.json`，可通过 `NEOMIND_CATALOG_URL` 覆盖）动态获取；离线时自动回退到编译期内置的 6 款精选模型：
 
-目录来自远程模型清单（[camthink-ai/NeoMind-Runtimes](https://github.com/camthink-ai/NeoMind-Runtimes) 的 `models/catalog.json`，可持续上新、无需升级平台；离线时自动回退内置列表，可用 `NEOMIND_CATALOG_URL` 覆盖）。当前目录（2026-10，catalog v14）：
+| 模型 | 量化 | 体积 | 最低内存 | 上下文（默认 / 最大） | 角色与说明 |
+|------|------|------|---------|----------------------|------------|
+| **Spark-X2.6-1.7B** | `q4_k_m` | 1.77 GB | 3 GB | 64K / 1M | **默认推荐**——Apache-2.0 中英双语 · 混合注意力 · 64K Pareto 默认窗（73.9% v1.4.0 门控基准） |
+| **Spark-X2.6-4B** | `q4_k_m` | 3.54 GB | 6 GB | 128K / 1M | Apache-2.0 中英双语 · 混合注意力原生 1M 上下文 · 可控思考预算 |
+| **LFM3-1.7B** | `q4_k_m` | 1.10 GB | 3 GB | 128K / 128K | LiquidAI 新一代 · 思考优先（内置不可关）+ 工具调用 |
+| **Qwen3.5-4B** | `q4_k_m` | 2.74 GB（+672 MB mmproj） | 4.8 GB | 128K / 256K | 端侧强 Agent · **自带视觉**（`mmproj` 随模型自动下载；8K 下退化明显） |
+| **MiniCPM-V-4.7-1B** | `q4_k_m` | 0.67 GB（+901 MB mmproj） | 2.4 GB | 32K / 32K | **视觉伴侣（VLM）**——独立端口与主模型并行，专责 `vision` 工具与聊天看图委托 |
+| **LFM3-VL-2B** | `q4_k_m` | 1.10 GB（+203 MB mmproj） | 3 GB | 32K / 32K | **视觉伴侣（VLM）**——思考优先 · 配 Q8 `mmproj`（203 MB） |
 
-| 模型 | 量化 | 体积 | 最低内存 | 上下文 | 说明 |
-|------|------|------|---------|--------|------|
-| **MiniCPM5-2B** | q4_k_m | 1.6GB | 3GB | 128K | **文档推荐**——Apache-2.0 开放许可，商用友好；评测工具命中率 81%，与云端 deepseek-v4-flash 同档 |
-| LFM2.5-2.6B | qad_q4_0 | 1.5GB | 3GB | 128K | 长期默认模型 · 思考常开 · 原生 128K（LFM 自定义许可，商用需评估条款） |
-| Qwen3.5-4B | q4_k_m | 2.7GB | 4.8GB | 128K | 内存充裕（4GB+）时 agent 能力最强 |
-| Gemma4-E2B | qat_q4_0 | 3.1GB | 5.6GB | 128K | Google QAT 量化 |
-| Nanbeige4.2-3B | q4_k_m | 2.6GB | 4GB | 128K | — |
-| Ling-3.0-tiny | q4_k_m | 4.8GB | 6GB | 128K | 过 8K 上下文质量陡降，建议短会话 |
-| Spark-X2.6-4B | q4_k_m | 3.5GB | 6GB | 128K | Apache-2.0 中英 · 混合注意力原生 1M 上下文（按内存封顶）· 思考预算可控 |
-| **Spark-X2.6-1.7B** | q4_k_m | 1.8GB | 4GB | 128K | **默认推荐**——Apache-2.0 中英 · 1.7B 轻量 · 1M 上下文 · 思考预算可控 |
-| LFM3-1.7B | q4_k_m | 1.1GB | 3GB | 128K | LiquidAI 新一代 · 思考优先 + 工具调用 · **需先升级运行时至 b11960** |
-| **MiniCPM-V-4.7-1B** | q4_k_m | 0.7GB | 2.4GB | 32K | **视觉模型**——附带 mmproj 投影文件，支持图像理解 |
-| LFM3-VL-2B | q4_k_m | 1.1GB | 3GB | 32K | **视觉模型**——思考优先 · 需运行时 ≥ b11960 |
+### 如何按内存与设备选型
 
-所有模型默认 128K 窗口并按可用内存自动封顶（MiniCPM-V 为 32K）；长会话建议保持 ≥32K。
+启动时上下文窗口会根据主机可用内存与 KV 成本自动封顶（默认采用 `q8_0` KV 缓存量化）：
 
-### 下载与激活（Web UI）
+| 硬件 / 场景 | 推荐模型 | 关键说明 |
+|-------------|---------|---------|
+| **3–4 GB 内存 / 默认均衡** | **Spark-X2.6-1.7B** / **LFM3-1.7B** | 首选 Spark-X2.6-1.7B（1.77 GB，最低 3 GB，64K 默认 / 1M 上下文）；偏好思考+工具可选 LFM3-1.7B |
+| **4.8 GB+ 内存 / Agent + 视觉** | **Qwen3.5-4B** | 2.74 GB + 672 MB mmproj，128K 默认上下文按内存封顶；勿设到 8K 以下 |
+| **6 GB+ 内存 / 长上下文强推理** | **Spark-X2.6-4B** | 3.54 GB，最低 6 GB 内存，128K 默认 / 1M 原生上下文，支持可控思考预算 |
+| **轻量独立视觉伴侣** | **MiniCPM-V-4.7-1B** / **LFM3-VL-2B** | 分别仅需 2.4 GB / 3 GB 内存，在独立端口并行服务看图与 `vision` 工具，不顶替主模型 |
+| **Rockchip RKNPU3 硬件** | 按模型选型即可 | 自动启用 `neomind-rkllm-server` `v0.5.4` NPU 服务；其余平台使用 `llama.cpp` `b12977` |
 
-1. **Download（一键下载）** — 内置卡片未安装时只显示 **Download** 按钮，点击即下载当前推荐模型，进度实时显示（WS 推送）；下载支持断点续传，取消会保留半截文件
-2. **切换模型（Switch Model）** — 已安装后卡片出现此按钮，打开向导并直接定位到**模型选择器**：可换目录中任意模型，或用「导入本地模型」卡片导入自己的 GGUF（拖入文件流式上传、或填服务器上的绝对路径；平台解析名称 / 量化 / 上下文并做 SHA-256 校验，导入模型与目录模型同等参与切换）
-3. **Activate（设为默认）** — 内置服务运行中（卡片状态 **Running**）时可点击，激活即设为系统默认后端——AI Chat、计划型 Agent、规则引擎的 LLM 分析全部切换到内置模型，再次点击可确认当前激活状态
+### 下载、切换与激活（Web UI）
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/builtin-model-ready.png" alt="内置模型就绪状态 — Main engine Running,可切换模型或设为默认" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
-
-> 下载完成后卡片会显示引擎状态（如 `Main engine · LFM2.5-2.6B · ctx 8K · Running`）。上下文按可用内存自动封顶——空闲内存不足目录标注值时，顶部会出现黄色预警条提示推理可能变慢，可换轻量模型、清理内存或改用云端后端。
-
-内置模型以 LlamaCpp 后端形态注册，与 Ollama / 云端后端平等参与默认切换；不需要时可停用，模型文件保留在数据目录可随时重新启用。
+1. **Download（一键下载）** — 未安装模型时点击下载即可获取推荐模型（`Spark-X2.6-1.7B`），支持进度实时推送与断点续传。
+2. **Switch Model（切换模型）** — 可在向导中切换目录模型，或导入本地 GGUF / RKNN3 文件（上传或路径导入，自动校验 SHA-256）。
+3. **Activate（设为默认）** — 引擎 **Running** 时点击设为默认后端（供 AI Chat、Agent 与规则使用）；停用释放内存但保留模型文件。
 
 ### 视觉理解（VLM）
 
-目录中的 **MiniCPM-V-4.7-1B** 是视觉模型：选择它时平台会额外下载 mmproj 投影文件并拉起一个 vision companion 实例——此后 [AI Chat](./5-ai-chat.md) 可直接上传图片提问，AI Agent 也能分析相机画面（参见 [视觉大模型场景理解方案](../../edge-ai-solutions/vision-scene-understanding/solution-description)）。0.7GB 的体积让它成为边缘设备上成本最低的视觉方案。
+- **轻量纯视觉伴侣**：安装 **MiniCPM-V-4.7-1B** 或 **LFM3-VL-2B**：
+  - 平台自动拉取 `mmproj` 并在独立端口启动视觉实例，供聊天看图与 `vision` 工具调用。
+- **单模型兼顾推理与视觉**：直接选择 **Qwen3.5-4B**，安装时会自动附带 672 MB `mmproj-F16.gguf` 文件。
 
 ## 方式一：Web UI 配置（推荐）
 
-### Step 1：安装 Ollama 并拉取模型（本地后端）
+### Step 1：准备 Ollama（如使用本地外置后端）
 
-按 [ollama.com](https://ollama.com) 指引安装。安装后 Ollama 默认监听 `http://localhost:11434`。
+按 [ollama.com](https://ollama.com) 指引安装并拉取模型（默认监听 `http://localhost:11434`）：
 
 ```bash
 # 安装 Ollama（macOS / Linux）
 curl -fsSL https://ollama.com/install.sh | sh
 
-# 平衡之选（4B；建议配 16K 以上上下文）
+# 推荐模型（4B；建议配合 16K 以上上下文）
 ollama pull qwen3.5:4b
 
-# 如需视觉能力（可读图），额外拉取视觉模型
+# 如需视觉能力，可拉取视觉模型
 ollama pull minicpm-v   # 或 llava 等
 ```
 
-> **注意**：请使用 `qwen3.5:4b`。文档历史版本提到的 `ministral-3:3b` / `deepseek-r1:7b` 已不再推荐——前者工具调用不稳定，后者体积过大且在边缘硬件上速度欠佳。
-
-> 跳过此步如果使用云端后端（OpenAI / Anthropic / GLM 等）。
+> 如果只使用内置模型或云端后端，可跳过此步。
 
 ### Step 2：进入 LLM 后端设置
 
-打开 **Settings（设置） → LLM Backends（LLM 后端）**：
+打开 **Settings → AI & Capabilities → LLM Backends**：
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/settings-llm-list.png" alt="LLM 后端列表 — 点击 Add Backend 添加" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/settings-llm-list.png" alt="Settings — AI & Capabilities — LLM Backends 后端管理列表" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-后端以卡片形式呈现（内置模型 / Ollama / llama.cpp / Cloud AI），点击对应卡片中的 **添加实例（Add Instance）** 进入配置表单。
+页面按后端类型呈现卡片（Built-in Model / Ollama / llama.cpp / Cloud AI），点击对应卡片中的 **Add Instance** 打开配置对话框。
 
-### Step 3：填写后端信息
+### Step 3：配置本地或云端后端
 
-#### Ollama（本地）
+#### 本地后端（Ollama / 自托管 llama.cpp）
 
-| 字段 | 值 |
-|------|-----|
-| 类型 | Ollama |
-| Endpoint | `http://localhost:11434`（默认；远程主机替换为对应 IP） |
-| 模型 | `qwen3.5:4b`（与 `ollama pull` 的名称一致） |
-| Stream | 开启（推荐，流式输出体验更好） |
+<img src="https://resources.camthink.ai/NeoMind/v150/settings-llm-local-dialog.png" alt="本地 LLM 配置对话框 — Ollama 与 llama.cpp 实例配置" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-#### 云端（以 OpenAI 为例）
+本地 LLM 配置对话框针对两种运行时提供专门表单：
 
-| 字段 | 值 |
-|------|-----|
-| 类型 | OpenAI 兼容协议（或 Anthropic 协议） |
-| API Key | 你的 API Key（如 `sk-...`） |
-| Base URL | 留空用官方；自建网关时填自定义端点 |
-| 模型 | `gpt-4.1-mini`（或 `gpt-4o` / `gpt-4-turbo` 等） |
+- **Ollama**：
+  - **Endpoint**：默认 `http://localhost:11434`（远程填实际 IP），点刷新探测连通性。
+  - **Model & Instance Name**：从已拉取模型下拉选择（含模型体积）或手动输入，并填写实例名称。
+  - **能力标签与覆盖**：显示自动探测的工具调用、视觉、上下文与思考能力，支持手动调整 **Multimodal** 开关与 **Thinking Effort**。
+  - **Sampling Parameters（可折叠抽屉）**：调整 `Temperature`、`Top-P`、`Top-K`。
+- **llama.cpp（自托管）**：
+  - **Endpoint**：默认 `http://127.0.0.1:8080`，点击 **Detect** 自动探测模型名称、版本、上下文长度、槽位数与延迟。
+  - **Instance Name** 与能力标签/覆盖。
+  - **Advanced（可折叠抽屉）**：可选 `API Key`，以及 `Temperature`、`Top-P`、`Top-K`。
 
-**国内厂商**：Qwen / DeepSeek / GLM / MiniMax 均使用 OpenAI 兼容协议，NeoMind 内置各厂商的默认 endpoint，只需填 API Key 与模型名即可。
+#### 云端后端（Cloud AI）
 
-#### 自定义网关（OpenAI 兼容端点）
+<img src="https://resources.camthink.ai/NeoMind/v150/settings-llm-cloud-dialog.png" alt="云端 AI 添加对话框 — 双协议切换、厂商快捷预设与实时能力预览" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-如果你用的是 vLLM、Together AI、OpenRouter 等自建或第三方网关，在 **Cloud AI** 卡片中选择 **OpenAI 兼容（OpenAI-compatible）** 协议，填入：
+云端 AI 添加对话框采用协议优先（Protocol-first）设计：
 
-- `base_url`：网关地址（如 `https://api.openrouter.ai/v1`）
-- `api_key`：网关 Key
-- `model`：网关暴露的模型名
-
-<img src="https://resources.camthink.ai/NeoMind/v1021b/llm-backend-edit.png" alt="LLM 后端配置表单" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
-
-保存后 NeoMind 会探测后端能力（工具调用、多模态、上下文窗口），自动写入能力标签。
+1. **厂商快捷预设**：提供 `OpenAI`、`Anthropic`、`DeepSeek`、`Qwen`、`GLM`、`Kimi`、`MiniMax`、`Gemini` 及 `Custom`，点击自动填充。
+2. **协议切换（Protocol）**：支持在 **OpenAI-compatible（OpenAI 兼容）** 与 **Anthropic** 之间一键切换：
+   - 对支持双协议的 DeepSeek / Qwen / GLM / Kimi / MiniMax，切换协议时会自动更新对应端点。
+   - 选择 Anthropic 协议时，右侧会显示 `/v1 auto` 自动补全提示。
+3. **Name + Model 与能力预览**：输入模型名自动查询能力目录，下方展示 **Detected** 预览（上下文、`Vision`、`Thinking`、`Tools`）。
+4. **Endpoint + API Key**：确认或自定义网关地址，并填写加密保存的 API Key。
+5. **Advanced（可折叠抽屉）**：默认 `Context: Auto`（自动使用探测到的上下文窗口），需要时可手动覆盖上下文长度。
 
 ### Step 4：设为默认并验证
 
-在 **AI Chat** 顶部的模型选择器中选择该后端，即设为系统默认后端（当前默认后端带「活跃」标记），也可以用 CLI `neomind llm activate <ID>` 激活。
+在 **AI Chat** 顶部的紧凑模型选择器中切换默认后端，每个实例左侧都会显示三态实时健康圆点：
+- **绿色**：在线可用
+- **红色 + `Offline` 徽章**：离线不可达
+- **空心灰圈**：尚未探测
 
-然后进入 **AI Chat** 发送一句问候验证：
+<img src="https://resources.camthink.ai/NeoMind/v150/chat-model-picker.png" alt="AI Chat 模型选择器 — 三态健康指示圆点与快速切换" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/chat-typing.png" alt="AI Chat 验证 LLM 连接" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
-
-> 如果 AI Chat 无响应，检查：
-> - Ollama 是否在运行：`ollama list` 应能看到已拉取的模型
-> - 云端后端：API Key 是否有效、网络是否通
-> - 更多见 [故障排查](./10-troubleshooting.md)
-
+发送一句问候验证回复；如无响应，请核对 Ollama 是否运行、API Key 是否有效，或查阅 [故障排查](./10-troubleshooting.md)。
 
 ## 方式二：CLI 配置
 
@@ -186,7 +176,7 @@ neomind llm create --name openai --type openai \
 # GLM 云端（OpenAI 兼容）
 neomind llm create --name glm --type openai \
   --endpoint https://open.bigmodel.cn/api/paas/v4 \
-  --model glm-4-flash --api-key xxx.xxx.xxx
+  --model glm-5 --api-key xxx.xxx.xxx
 
 # 自定义网关（OpenRouter 等，走 OpenAI 兼容协议）
 neomind llm create --name router --type openai \
@@ -201,8 +191,6 @@ neomind llm create --name router --type openai \
 ```bash
 neomind llm test local
 ```
-
-返回模型信息和响应状态 = 连接正常。
 
 ### 5. 设为默认
 
@@ -224,7 +212,7 @@ neomind llm delete local
 ```
 
 <details>
-<summary>📖 CLI 参数速查</summary>
+<summary>CLI 参数速查</summary>
 
 | 命令 | 说明 | 关键参数 |
 |------|------|---------|
@@ -239,30 +227,23 @@ neomind llm delete local
 
 </details>
 
-
 ## 思考力度（Thinking Effort）
 
-对支持推理的模型，可在后端能力面板统一控制思考力度：**none / low / medium / high**（部分后端支持更细档位）。NeoMind 把这一控制抽象为单一开关并自动映射到各后端的原生参数——Ollama 的 `think` 级别、OpenAI / 自定义 / GLM / Google 的 `reasoning_effort`、DeepSeek / Anthropic 的 `thinking`、Qwen 的 `enable_thinking`；不支持推理的后端会显示为只读徽标。
-
----
-
----
+对支持推理的模型，可在后端详情或编辑对话框中统一控制思考力度：**none / low / medium / high**（部分后端支持更细档位）。NeoMind 将该开关自动映射到各后端原生参数——Ollama 的 `think` 级别、OpenAI / 自定义 / GLM / Google 的 `reasoning_effort`、DeepSeek / Anthropic 的 `thinking`、Qwen 的 `enable_thinking`；不支持推理的后端会显示为只读徽标。
 
 :::note Ollama 端点
 NeoMind 调用 Ollama 的**原生 `/api/chat` 端点**（不是 `/v1/chat/completions`）——因此支持思维链（`thinking`）、原生多模态与 Ollama 原生流式/工具调用协议。自测时的 curl 示例与常见 404 排查见 [故障排查 — LLM / Ollama](./10-troubleshooting.md#llm--ollama)。
 :::
 
-
 ## 多模态（视觉）能力
 
 NeoMind 支持图像输入与视觉分析。视觉能力的启用取决于模型：
 
-- **内置模型**：选择视觉款 **MiniCPM-V-4.7-1B**（0.7GB）即可，平台自动附带视觉投影并拉起 companion 实例，见[内置模型](#内置模型built-in-model零配置)
-- **Ollama**：拉取视觉模型（如 `llava` / `minicpm-v`）后，在 [AI Chat](./5-ai-chat.md) 中可直接上传图片提问。
-- **云端**：`gpt-4o` / `gpt-4o-mini` / `claude-sonnet-4-5` / `gemini-2.5-flash` / `qwen-vl` / `glm-4v` 等天然支持视觉。
+- **内置模型**：选 **Qwen3.5-4B**，或加装 **MiniCPM-V-4.7-1B** / **LFM3-VL-2B**（见[内置模型](#内置模型built-in-model零配置)）
+- **Ollama**：拉取视觉模型（如 `minicpm-v` / `llava`）后，即可在 [AI Chat](./5-ai-chat.md) 中上传图片提问
+- **云端**：`gpt-4o`、`gpt-4.1-mini`、`claude-sonnet-4-5`、`gemini-2.5-flash`、`qwen-vl`、`glm-4v` 等（可在 **Detected** 确认 `Vision`）
 
-NeoMind 会自动探测模型的多模态能力（通过 LiteLLM 注册表 + `/api/show` 运行时探测 + 名称启发式匹配）。如果自动探测不准，可在后端详情页手动覆盖 **Multimodal** 开关。
-
+NeoMind 会自动探测模型的多模态能力（通过能力注册表 + 运行时探测 + 名称匹配）。如果自动探测不准，可在后端编辑弹窗中手动覆盖 **Multimodal** 开关。
 
 ## 设置默认后端
 
@@ -273,7 +254,7 @@ NeoMind 会自动探测模型的多模态能力（通过 LiteLLM 注册表 + `/a
 - 规则引擎中的 LLM 分析
 
 :::tip 切换默认
-- **Web UI**：AI Chat 顶部模型选择器 → 点选要设为默认的后端
+- **Web UI**：AI Chat 模型选择器 → 点选要设为默认的后端
 - **CLI**：
 
 ```bash
@@ -285,6 +266,39 @@ neomind llm activate local
 ```
 :::
 
+## 运行时升级与管理（llama.cpp / RKNN3 NPU）
+
+内置模型的推理引擎可**独立于平台版本升级**。内置卡片引擎列表下方有一行运行时状态，显示当前硬件变体与基线版本：
+
+| 平台 / 硬件 | 运行时服务 | `v1.5.0` 内置基线 | 说明 |
+|-------------|-----------|------------------|------|
+| 通用 CPU / CUDA / Vulkan / Jetson | `llama.cpp` | `b12977` | 自动检测 NVIDIA GPU / Jetson 启用 CUDA，其余使用 CPU |
+| Rockchip RKNPU3（arm64） | `neomind-rkllm-server` | `v0.5.4` | 检测到 `/dev/rknpu3` 或 RK1828 PCIe 时自动启用 |
+
+有可用更新时，状态行会出现「可更新」徽章。
+
+### 升级与回退
+
+1. 点击「可更新」徽章或行尾设置图标打开运行时对话框（需管理员权限）。
+2. 对话框显示 `当前版本 → 推荐版本`，点击 **升级到 xxx** 下载并安装（实时显示进度），完成后自动重启内置 LLM 服务。
+3. **回退**：删除最近一次升级的运行时，回落到上一版或随平台安装的捆绑版本。
+4. **变体覆盖**：可在界面手动切换（自动/CPU/CUDA/Vulkan/Jetson/RKNN3），或设 `NEOMIND_BUILTIN_RUNTIME_VARIANT`。
+
+推荐版本来自更新通道（[camthink-ai/NeoMind-Runtimes](https://github.com/camthink-ai/NeoMind-Runtimes) 的 `runtimes.json`），所有自托管构建均带 SHA-256 校验。升级仅写入数据目录的版本化缓存（`data/llama-server/<版本>/`），无需 root、不改安装目录，systemd / Docker / 裸 `neomind serve` / 桌面端行为一致；损坏的缓存会在启动时自动剔除并回退。
+
+## 受限网络（镜像与离线安装）
+
+部分网络环境无法直连 `huggingface.co` / `github.com`。三个下载源均支持镜像覆盖（**Settings → AI & Capabilities → LLM Backends → 内置卡片 → 运行时 → 下载源**，或环境变量）：
+
+| 源 | 设置键 | 环境变量 | 镜像示例 |
+|----|--------|----------|----------|
+| 模型下载（HuggingFace） | `llm_hf_base_url` | `NEOMIND_HF_BASE_URL` | `https://hf-mirror.com` |
+| 模型目录 | `llm_catalog_url` | `NEOMIND_CATALOG_URL` | 任意可达的 `catalog.json` 副本 |
+| 运行时更新通道 | `llm_runtime_channel_url` | `NEOMIND_RUNTIME_CHANNEL_URL` | 任意可达的 `runtimes.json` 副本 |
+
+优先级：**设置 &gt; 环境变量 &gt; 默认**；留空恢复默认。模型下载仍执行 SHA-256 校验，镜像不会削弱完整性；目录不可达时模型列表会回退并提示「内置目录」。
+
+**完全离线**时，模型向导提供两条离线安装路径：**导入服务器上的模型文件**（填绝对路径）或**上传模型文件**（流式上传，上限 12 GB）——平台解析模型头并做校验，失败时自动回滚。所有下载链路同样支持 `HTTP(S)_PROXY` 环境变量。
 
 ## 下一步
 
@@ -294,36 +308,4 @@ neomind llm activate local
 
 ---
 
-
-## 运行时升级与管理（llama.cpp Runtime）
-
-内置模型的推理引擎是 llama.cpp。它现在可以**独立于平台版本升级**：内置卡片引擎列表下方有一行 **llama.cpp 运行时**，显示当前变体（CPU / CUDA / Jetson / Vulkan）与版本号，有可用更新时出现「可更新」徽章。
-
-### 升级与回退
-
-1. 点击「可更新」徽章或行尾的设置图标，打开运行时对话框（需管理员）
-2. 对话框显示 `当前版本 → 推荐版本`；点击 **升级到 xxx** 即下载安装（进度实时显示），完成后自动重启内置 LLM 服务
-3. **回退**：删除最近一次升级的运行时，回落到上一版或随平台安装的捆绑版本
-4. **变体覆盖**：自动（按硬件检测：Jetson / 合格 NVIDIA GPU → CUDA，其余 CPU）/ CPU / CUDA / Vulkan / Jetson，排障时使用，下次引擎重启生效
-
-推荐版本来自我们的更新通道（[camthink-ai/NeoMind-Runtimes](https://github.com/camthink-ai/NeoMind-Runtimes) 的 `runtimes.json`）——我们在验证过 Ubuntu 22.04 / glibc 2.35 兼容地板后才会推荐新版本；自托管的 Jetson / T4(CUDA) 构建带 SHA-256 校验。通道不可达时显示「无法检查更新」，现有功能不受影响。
-
-升级只写入数据目录的版本化缓存（`data/llama-server/<版本>/`），不需要 root、不改安装目录，systemd / Docker / 裸 `neomind serve` / 桌面版行为一致。平台会自动选择**最新有效**的运行时（平台升级带来更新的捆绑版本时则用捆绑版本）；损坏的缓存会在启动时被自动剔除并回退。
-
-## 受限网络（镜像与离线安装）
-
-部分网络环境无法直连 huggingface.co / github.com。三个下载源都支持镜像覆盖（**设置 → LLM 后端 → 内置卡片 → 运行时 → 下载源**，或环境变量）：
-
-| 源 | 设置键 | 环境变量 | 镜像示例 |
-|----|--------|----------|----------|
-| 模型下载（HuggingFace） | `llm_hf_base_url` | `NEOMIND_HF_BASE_URL` | `https://hf-mirror.com` |
-| 模型目录 | `llm_catalog_url` | `NEOMIND_CATALOG_URL` | 任意可达的 catalog.json 副本 |
-| 运行时更新通道 | `llm_runtime_channel_url` | `NEOMIND_RUNTIME_CHANNEL_URL` | 任意可达的 runtimes.json 副本 |
-
-优先级：设置 > 环境变量 > 默认；留空恢复默认。模型下载仍会做 SHA-256 校验，镜像不会削弱完整性。目录不可达时模型列表显示「内置目录」徽章（回退到编译期列表）。
-
-**完全离线**时，模型向导提供两条离线安装路径：**导入服务器上的模型文件**（填 GGUF 绝对路径）或**上传模型文件**（流式上传，上限 12GB）——平台解析 GGUF 头、校验并在失败时自动回滚，导入的模型与目录模型同等参与切换。`HTTP(S)_PROXY` 环境变量亦被下载链路支持。
-
----
-
-*最后更新: 2026-10-21*
+*最后更新：2026-12-12*

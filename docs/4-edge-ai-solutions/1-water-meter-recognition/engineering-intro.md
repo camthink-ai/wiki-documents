@@ -107,12 +107,12 @@ NE101 支持三种通讯模组,按现场信号与供电条件选型(续航为官
 方案主机推荐 **NG4500 AI Box**;评估阶段也可将 NeoMind 装在个人电脑或任意 Linux 主机。
 
 - **平台安装**:一键脚本 / 手动部署 / HTTPS 配置,见 [安装与升级](../../neomind/user-guide/install-setup)
-- **安装 OCR 扩展**:在扩展市场一键安装 **paddle-ocr-v6**——本地 OCR 识别引擎,负责把 NE101 抓拍的表盘图像识别成读数
+- **安装 OCR 扩展**:进入 **设置 → AI 与能力 → 扩展 → 扩展市场** 一键安装 **paddle-ocr-v6**——本地 OCR 识别引擎,负责把 NE101 抓拍的表盘图像识别成读数
 - **确认摄像头组件**:确认内置组件 **ne101_camera** 可用——负责接收 NE101 上报的抓拍图像,并把图像送入识别扩展
 
 详细安装步骤见 [安装扩展与组件](../../neomind/use-cases/camera-ocr)。
 
-![扩展市场](https://resources.camthink.ai/NeoMind/v1021b/extensions-marketplace.png)
+![扩展市场](https://resources.camthink.ai/NeoMind/v150/extensions-marketplace.png)
 
 ### 5.2 NeoMind 添加 NE101 设备
 
@@ -125,7 +125,7 @@ NE101 支持三种通讯模组,按现场信号与供电条件选型(续航为官
 3. 进入 **Application Management**,填写 Data Reporting Topic 与 Server Address(即 5.2 记录的 MQTT 信息),点击 **connect**
 4. 之后每次按动拍照键,图像自动上传至绑定的项目中
 
-![设备上报后进入待审核列表](https://resources.camthink.ai/NeoMind/v1021b/devices-pending.png)
+![设备上报后进入待审核列表](https://resources.camthink.ai/NeoMind/v150/devices-pending.png)
 
 设备激活与 Web UI 配置详见 [NE101 快速入门](../../neoeyes-ne101-series/quick-start)。
 
@@ -158,7 +158,7 @@ NE101 支持三种通讯模组,按现场信号与供电条件选型(续航为官
 - 配置方法:[数据转发](../../neomind/user-guide/7c-data-push) / [平台 API](../../neomind/developer-guide/rest-api)
 - 读数异常、低电量、设备离线等**告警事件**走 [消息通知](../../neomind/user-guide/notifications) 的 Webhook / IM / 邮件渠道
 
-![Data Push 配置列表](https://resources.camthink.ai/NeoMind/v1021b/data-push-list.png)
+![Data Push 配置列表](https://resources.camthink.ai/NeoMind/v150/data-push-list.png)
 
 **字段映射示例**:表号 ↔ 设备 ID;读数 ↔ `meter_reading`;抄表时间 ↔ 数据点时间戳;凭证 ↔ 抓拍原图 URL。
 

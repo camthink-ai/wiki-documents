@@ -385,7 +385,7 @@ virtual 指标在经过后端存储序列化/反序列化后，`detections` 字�
 
 **问题根因**：NeoMind 后端的指标存储层（device metrics store）对不同数据类型有不同的序列化策略。
 
-标量类型（Integer / Float / Boolean / String）直接存储；复杂类型（Array / Object）在某些存储后端（如 Redis hash field）会被 `JSON.stringify` 成字符串存储，读出来时不会自动 `JSON.parse`。
+标量类型（Integer / Float / Boolean / String）直接存储；复杂类型（Array / Object）在 NeoMind 内嵌的 **`redb`** 存储（`data/telemetry_shards/YYYY-Www.redb` / `data/devices.redb`）中会被 `JSON.stringify` 成字符串存储，读出来时不会自动 `JSON.parse`。
 
 `detections` 是一个数组，经过存储层往返后就变成了 `'[{\"bbox\":[...],\"label\":\"person\"}]'` 这种字符串。
 
@@ -650,10 +650,10 @@ var _vals = Object.assign({}, wsValues, imageData || {}, virtualDataState[0] || 
 
 ### 后续章节桥接
 
-- [5 前端消费](./5-frontend-consume.md)（MVP）—— 组件如何读取归一化后的 detections、用 `classColor` 的黄金角 HSV 按类别上色、把 bbox 从 0-1 归一化坐标映射到 Canvas 像素坐标（`object-cover` 的非线性缩放）。
-- [3 扩展侧](./3-extension-side.md)（v1.1）—— `generateTransformJsCode` 生成的代码在主控沙箱里的执行细节、`extensions.invoke()` 的调用契约、扩展如何消费 `input_raw` 并返回四种 responseType。
+- [5 前端消费](./5-frontend-consume.md) —— 组件如何读取归一化后的 detections、用 `classColor` 的黄金角 HSV 按类别上色、把 bbox 从 0-1 归一化坐标映射到 Canvas 像素坐标（`object-cover` 的非线性缩放）。
+- [3 扩展侧](./3-extension-side.md) —— `generateTransformJsCode` 生成的代码在主控沙箱里的执行细节、`extensions.invoke()` 的调用契约、扩展如何消费 `input_raw` 并返回四种 responseType。
 - 回到 [2 架构总览](./2-architecture.md) —— 本页提到的双通道数据流和 JSON string 解析在 2.4 有架构层视角的概述。
 
 ---
 
-*最后更新: 2026-06-23*
+*最后更新：2026-12-12*

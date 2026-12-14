@@ -21,7 +21,7 @@ But it also means the component cannot use a "subscribe to video stream" model �
 
 NE101 talks to the NeoMind controller over MQTT: the device publishes telemetry to the `devices/{device_id}/telemetry` topic, NeoMind subscribes and forwards deltas to the frontend component via WebSocket. This link dictates why the ne101_camera data access is "device binding" (DeviceBinding subscribes directly to a specific device's telemetry stream) rather than "data source binding" (DataSource was designed for "periodic metrics produced by extensions").
 
-The NE101 device's capture triggering is managed by the device firmware (built-in timer or external MQTT commands); the ne101_camera component **does not handle command triggering** — its manifest declares `has_actions: false`. The component's role is to **consume device-reported data**: receive telemetry deltas (image_url + battery + signal + temp), display the latest capture, and pass the image to an AI extension for processing via `processingExtensionId`.
+NE101's scheduled/event capture orchestration is managed by device firmware, while `has_actions: false` in the manifest means the component **does not enable a dashboard-level batch action bar** (generic action bar); camera-specific interactive controls (such as capture trigger commands dispatched via `sendDeviceCommand` inside the component, and AI extension triggers configured through component settings & Transform commands) are handled via component configuration and extension/device commands. The component's role is to **connect device telemetry and AI processing**: receive telemetry deltas (`image_url` + `battery` + `signal` + `temp`), display the latest capture, battery status, and interactive trigger controls, and pass the image to an AI extension for processing via `processingExtensionId`.
 
 > **Source evidence**: the manifest's `description.en` literally says "displays latest capture, battery status, and trigger controls" — this trio mirrors the NE101 device capabilities. See [manifest.json L4-L7](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/manifest.json#L4-L7):
 
@@ -101,7 +101,7 @@ graph TB
     class NE101 flagship
 ```
 
-The dashed arrow is the most important cross-category relationship in this case: the `device`-category ne101_camera consumes `extension`-category AI extensions through the `processingExtensionId` field. This "device component + pluggable extension" cooperation model is the core mechanism for AI reuse in the NeoMind ecosystem and is covered in depth in 3 Extension Side (v1.1).
+The dashed arrow is the most important cross-category relationship in this case: the `device`-category ne101_camera consumes `extension`-category AI extensions through the `processingExtensionId` field. This "device component + pluggable extension" cooperation model is the core mechanism for AI reuse in the NeoMind ecosystem and is covered in depth in [3 Extension Side](./3-extension-side.md).
 
 ---
 
@@ -242,7 +242,7 @@ sequenceDiagram
 **Key points on the chain**:
 
 - Steps 3-4 ("WebSocket pushes delta → component fetches JPEG") are asynchronous. The component must hold the latest `image_url` in state and handle "image still loading, Canvas not yet set up" edge cases (commit `d7836b8` fixes ResizeObserver not being set up when the image loads async).
-- Steps 8-10 ("component → controller → extension → write back") are ne101_camera's most innovative chain, called the **Transform lifecycle**. When `processingEnabled: true`, the component creates a named Transform (`ne101-{deviceId}-{extId}-{template}`); the controller schedules it, the extension runs inference, and the result is written back via the `detections` virtual metric. See 3 Extension Side (v1.1) + 4 Data Contract (MVP).
+- Steps 8-10 ("component → controller → extension → write back") are ne101_camera's most innovative chain, called the **Transform lifecycle**. When `processingEnabled: true`, the component creates a named Transform (`ne101-{deviceId}-{extId}-{template}`); the controller schedules it, the extension runs inference, and the result is written back via the `detections` virtual metric. See [3 Extension Side](./3-extension-side.md) + [4 Data Contract](./4-data-contract.md).
 - Step 11 ("parse JSON string") is needed because the `detections` virtual metric is serialized as a string (commit `e3a70be` fixed this parsing); the component must `JSON.parse` before using it.
 
 ---
@@ -251,9 +251,9 @@ sequenceDiagram
 
 This case targets two audiences:
 
-**First: component developers who are writing a dedicated panel for a specific device type.** If you have an ONVIF camera, a Modbus sensor, or a Zigbee actuator and want to know "how do I write a NeoMind component for this device", this case is your template. Focus on 1 (this section) + 2 Architecture (v1.1) + 6 Component Build (MVP) to learn the triple "device binding + command trigger + config panel".
+**First: component developers who are writing a dedicated panel for a specific device type.** If you have an ONVIF camera, a Modbus sensor, or a Zigbee actuator and want to know "how do I write a NeoMind component for this device", this case is your template. Focus on 1 (this section) + [2 Architecture](./2-architecture.md) + [6 Component Build](./6-component-build.md) to learn the triple "device binding + command trigger + config panel".
 
-**Second: integrators who want to wire an AI extension to a camera device.** If you develop AI extensions and want your extension to be consumable by ne101_camera (or any other device-bound component), focus on 1 (this section) + 3 Extension Side (v1.1) + 4 Data Contract (MVP) to learn the input/output format of the `processingExtensionId` contract, the schema of the `detections` virtual metric, and the rules of the Transform lifecycle.
+**Second: integrators who want to wire an AI extension to a camera device.** If you develop AI extensions and want your extension to be consumable by ne101_camera (or any other device-bound component), focus on 1 (this section) + [3 Extension Side](./3-extension-side.md) + [4 Data Contract](./4-data-contract.md) to learn the input/output format of the `processingExtensionId` contract, the schema of the `detections` virtual metric, and the rules of the Transform lifecycle.
 
 Both audiences should first read 1-3 of the [6 metric_card](../6-metric-card-component.md) case, because the "IIFE injection + manifest contract + fetchData pull" triple taught there is the underlying skeleton of this case.
 
@@ -261,13 +261,13 @@ Both audiences should first read 1-3 of the [6 metric_card](../6-metric-card-com
 
 ## What Comes Next
 
-- **2 Architecture (v1.1)**: breaks down the 1972-line IIFE into module layers and draws the component tree and data flow.
-- **3 Extension Side (v1.1)**: dives into the `processingExtensionId` contract — how extensions consume images and write detections back.
-- **4 Data Contract ★ (MVP)**: MQTT topic naming, WebSocket delta message format, the `detections` field schema, and the JSON structure of single-rectangle ROI vs multi-ROI array.
-- **5 Frontend Consume ★ (MVP)**: how the component fetches detections, parses the JSON string, colors per class (commit `c276c23`'s golden-angle HSV rotation), and draws detection boxes.
-- **6 Component Build ★ (MVP)**: the `NE101CameraPanel` named export pattern, React-hooks-in-IIFE pitfalls (commits `b060a25` / `0601cd4`), and the layered design of the config panel.
-- **7 ROI Overlay (v1.1)**: rendering differences between single rectangle and multi-ROI array, normalized-to-pixel coordinate mapping, and handling the non-linear scaling of `object-cover`.
-- **8 Ops & Extensions (v1.1)**: version evolution (key nodes across 133 commits), debug-trace techniques, and performance tuning (avoiding duplicate Transform creation, throttling Canvas redraws).
+- **[2 Architecture](./2-architecture.md)**: breaks down the 1972-line IIFE into module layers and draws the component tree and data flow.
+- **[3 Extension Side](./3-extension-side.md)**: dives into the `processingExtensionId` contract — how extensions consume images and write detections back.
+- **[4 Data Contract ★](./4-data-contract.md)**: MQTT topic naming, WebSocket delta message format, the `detections` field schema, and the JSON structure of single-rectangle ROI vs multi-ROI array.
+- **[5 Frontend Consume ★](./5-frontend-consume.md)**: how the component fetches detections, parses the JSON string, colors per class (commit `c276c23`'s golden-angle HSV rotation), and draws detection boxes.
+- **[6 Component Build ★](./6-component-build.md)**: the `NE101CameraPanel` named export pattern, React-hooks-in-IIFE pitfalls (commits `b060a25` / `0601cd4`), and the layered design of the config panel.
+- **[7 Integration Test](./7-integration-test.md)**: end-to-end integration tests, `test_bundle.js` sandbox extraction, dual-coordinate ROI verification matrix, multi-extension switching tests, and WS+REST dual-channel tests.
+- **[8 Deep Dive](./8-deep-dive.md)**: version evolution (key nodes across 133 commits), debug-trace rise and fall, Boa engine compatibility, `_configHash` performance tuning, and source hygiene recap.
 
 ---
 
@@ -277,17 +277,17 @@ Later sections reference the commits below; they are listed here for convenience
 
 | Commit | Type | One-liner | Section |
 |--------|------|-----------|---------|
-| `c276c23` | feat | per-class detection colors via golden-angle HSV rotation | 5 Frontend Consume |
-| `8656148` | feat | pass NMS IoU threshold 0.5 to locate-anything | 3 Extension Side |
-| `636a8ae` | feat | make ROI overlap threshold configurable (the `processingRoiOverlap` field) | 7 ROI Overlay |
-| `2109c45` | feat | overlap-based ROI detection instead of center point (IoU replaces center) | 7 ROI Overlay |
-| `b746c02` | feat | render OCR detection boxes as polygons with rect fallback | 5 Frontend Consume |
-| `d7836b8` | fix | ResizeObserver never set up when image loads async (async Canvas pitfall) | 6 Component Build |
-| `b060a25` | fix | React error #310 — use defaultValue instead of hooks in ImageInput (hooks pitfall) | 6 Component Build |
-| `0601cd4` | fix | move conditional useState hook to fix React error #310 (hook-order pitfall) | 6 Component Build |
-| `e3a70be` | fix | parse JSON string detections from backend virtual metrics (JSON string parsing) | 4 Data Contract |
-| `c4fe7bf` | fix | guard rawImageSrc against non-string metric values (type guard) | 5 Frontend Consume |
+| `c276c23` | feat | per-class detection colors via golden-angle HSV rotation | [5 Frontend Consume](./5-frontend-consume.md) |
+| `8656148` | feat | pass NMS IoU threshold 0.5 to locate-anything | [3 Extension Side](./3-extension-side.md) |
+| `636a8ae` | feat | make ROI overlap threshold configurable (the `processingRoiOverlap` field) | [7 Integration Test](./7-integration-test.md) / [8 Deep Dive](./8-deep-dive.md) |
+| `2109c45` | feat | overlap-based ROI detection instead of center point (IoU replaces center) | [7 Integration Test](./7-integration-test.md) / [8 Deep Dive](./8-deep-dive.md) |
+| `b746c02` | feat | render OCR detection boxes as polygons with rect fallback | [5 Frontend Consume](./5-frontend-consume.md) |
+| `d7836b8` | fix | ResizeObserver never set up when image loads async (async Canvas pitfall) | [6 Component Build](./6-component-build.md) |
+| `b060a25` | fix | React error #310 — use defaultValue instead of hooks in ImageInput (hooks pitfall) | [6 Component Build](./6-component-build.md) |
+| `0601cd4` | fix | move conditional useState hook to fix React error #310 (hook-order pitfall) | [6 Component Build](./6-component-build.md) |
+| `e3a70be` | fix | parse JSON string detections from backend virtual metrics (JSON string parsing) | [4 Data Contract](./4-data-contract.md) |
+| `c4fe7bf` | fix | guard rawImageSrc against non-string metric values (type guard) | [5 Frontend Consume](./5-frontend-consume.md) |
 
 ---
 
-*Last updated: 2026-06-23*
+*Last updated: 2026-12-12*

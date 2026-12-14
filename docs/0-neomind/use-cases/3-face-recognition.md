@@ -55,7 +55,7 @@ flowchart LR
 | **智能相机** | NE101 或 NE301 | 图像采集 | ✅ |
 | **NeoMind 平台** | v0.9.0+（[下载](https://github.com/camthink-ai/NeoMind/releases/latest)） | 边缘 AI 管理 | ✅ |
 | **Face Recognition 扩展** | face-recognition 2.12+ | 人脸检测与身份识别 | ✅ |
-| **本地 LLM** | Ollama | AI Chat 后端 | 可选 |
+| **本地 LLM** | NeoMind v1.5.0 内置本地 LLM（如 `Spark-X2.6-1.7B`）或 Ollama | AI Chat 后端 | 可选 |
 
 ---
 
@@ -90,7 +90,7 @@ flowchart LR
 
 ### 4.1 通过扩展市场安装（推荐）
 
-**步骤 1**：进入 **Extensions（扩展）** 管理页面，点击工具栏的 **扩展市场**（地球图标），在搜索框输入 `face-recognition` 找到扩展
+**步骤 1**：进入 **设置 → AI 与能力 → 扩展** 管理页面，点击工具栏的 **扩展市场**（地球图标），在搜索框输入 `face-recognition` 找到扩展
 
 ![扩展市场搜索 face-recognition](https://resources.camthink.ai/wiki/img/ai-application/neomind/face-recognition/extension-1.png)
 
@@ -122,7 +122,7 @@ neomind extension market-install face-recognition --version 2.12.0
 
 进入 **Dashboard（仪表板）** 管理页面，点击 **创建仪表板**，然后点击 **Add Component**，在 **Extensions** 页签选择 **Face Recognition** 组件（由 `face-recognition` 扩展提供）：
 
-![创建仪表板](https://resources.camthink.ai/wiki/img/ai-application/neomind/face-recognition/dashboard-1.png)
+![创建仪表板](https://resources.camthink.ai/NeoMind/v150/dashboard-create-dialog.png)
 ![组件库选择 Face Recognition](https://resources.camthink.ai/wiki/img/ai-application/neomind/face-recognition/dashboard-2.png)
 
 ### 5.2 绑定设备
@@ -274,7 +274,7 @@ hello, please analyse the history data and result of 'face recognition', reply i
 
 ![AI Chat 查询识别记录](https://resources.camthink.ai/wiki/img/ai-application/neomind/face-recognition/chat-box.png)
 
-> **提示**：AI Chat 功能需要配置 LLM 后端（如 Ollama），配置方法请参考 [NeoMind 快速入门](../user-guide/1-install-setup.md) 或 [配置 LLM 后端](../user-guide/2-configure-llm.md)。
+> **提示**：AI Chat 功能需要配置 LLM 后端（可使用 NeoMind v1.5.0 内置本地 LLM 如 `Spark-X2.6-1.7B`，或配置 Ollama / 云端后端），配置方法请参考 [NeoMind 快速入门](../user-guide/1-install-setup.md) 或 [配置 LLM 后端](../user-guide/2-configure-llm.md)。
 
 ---
 
@@ -355,4 +355,4 @@ hello, please analyse the history data and result of 'face recognition', reply i
 
 ---
 
-*最后更新: 2026-09-08*
+*最后更新：2026-12-12*

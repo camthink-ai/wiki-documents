@@ -172,9 +172,9 @@ Detection boxes are not drawn on a Canvas but overlaid on the `<img>` via an SVG
 
 Source: [`bundle.js` L1210-L1272](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1210-L1272)
 
-**Polygon mode (L1224-L1237)**: when `det.polygon` exists and has ≥ 3 vertices, an `<polygon>` is rendered. This is the precise contour for OCR scenarios (`ocr_text_blocks` responseType) — OCR text boxes are often not axis-aligned rectangles (tilted text, curved text lines), and a polygon hugs the boundary far better than a bbox. Vertices are iterated at L1226-L1231; each vertex is first passed through the `ovTf` transform (see 5.4) and then concatenated into the SVG `points` string.
+**Polygon mode (L1224-L1237)**: when `det.polygon` exists and has ≥ 3 vertices, a `<polygon>` is rendered. This is the precise contour for OCR scenarios (`ocr_text_blocks` responseType) — OCR text boxes are often not axis-aligned rectangles (tilted text, curved text lines), and a polygon hugs the boundary far better than a bbox. Vertices are iterated at L1226-L1231; each vertex is first passed through the `ovTf` transform (see 5.4) and then concatenated into the SVG `points` string.
 
-**Rect fallback (L1238-L1252)**: when only `det.bbox` (a 4-element array `[x1, y1, x2, y2]`) is available, an `<rect>` is rendered. This is the standard rectangular box for object-detection scenarios (`objects_bbox` / `detections_bbox` responseType). The four bbox corner values are each passed through `ovTf` and assembled into the `<rect>` `x / y / width / height` attributes.
+**Rect fallback (L1238-L1252)**: when only `det.bbox` (a 4-element array `[x1, y1, x2, y2]`) is available, a `<rect>` is rendered. This is the standard rectangular box for object-detection scenarios (`objects_bbox` / `detections_bbox` responseType). The four bbox corner values are each passed through `ovTf` and assembled into the `<rect>` `x / y / width / height` attributes.
 
 **Vertex format compatibility (L1227-L1228)**: commit [`403c0f1`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/commit/403c0f1) (`fix(ne101): handle {x,y} object format for OCR polygon detection boxes`) fixed a critical format-compatibility issue. OCR extensions return polygon vertices in two formats: `[x, y]` array pairs (COCO format) and `{x, y}` objects (PaddleOCR native format). L1227-L1228 probe both formats with `Array.isArray(p) ? p[0] : p.x` — if the vertex is an array, subscripts 0/1 are used; if it is an object, the `.x / .y` properties are read. This compatibility layer appears in both the polygon mode (L1227-L1228) and the label positioning (L1257-L1258), ensuring both vertex formats map correctly to SVG coordinates.
 
@@ -573,10 +573,10 @@ The common theme across these 6 decisions: **at every "boundary" of frontend ren
 
 ### Cross-references
 
-- [6 Component Build](./6-component-build.md) (MVP) — the named-export pattern for `NE101CameraPanel`, React-hooks pitfalls inside IIFE (commit `0601cd4`), and the layered design of `AdvancedPanel`. The callback ref pattern and three-tier Transform lifecycle from this section are revisited from a build perspective in 6.
+- [6 Component Build](./6-component-build.md) — the named-export pattern for `NE101CameraPanel`, React-hooks pitfalls inside IIFE (commit `0601cd4`), and the layered design of `AdvancedPanel`. The callback ref pattern and three-tier Transform lifecycle from this section are revisited from a build perspective in 6.
 - Back to [4 Data Contract](./4-data-contract.md) — the schemas and output-prefix rules for the `detections` / `total_count` / `count_by_class` virtual metrics consumed here are defined in 4.4.
 - Back to [2 Architecture](./2-architecture.md) — the relationship between the effect-driven pipeline described here and the five-layer architecture is expanded in 2.2 / 2.3.
 
 ---
 
-*Last updated: 2026-06-23*
+*Last updated: 2026-12-12*

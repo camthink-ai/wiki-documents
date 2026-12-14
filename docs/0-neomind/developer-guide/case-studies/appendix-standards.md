@@ -37,7 +37,7 @@ NeoMind 生态有两类可发布工件——**扩展**（Rust cdylib + 可选 Re
 
 | 字段 | 类型 | 必填 | 说明 | 示例 |
 |------|------|------|------|------|
-| `type` | string | 扩展必填 | 工件类型，固定为 `"native"`（Rust cdylib；WASM 已移除） | `"native"` |
+| `type` | string | 扩展必填 | 工件类型，固定为 `"native"`（Rust cdylib；WASM 支持已于 NeoMind v1.2.0 移除） | `"native"` |
 | `categories` | string[] | 扩展可选 | 市场分类标签数组 | `["weather"]` |
 | `category` | string | 组件可选 | 单一分类，组件用 | `"device"` |
 
@@ -83,7 +83,8 @@ NeoMind 生态有两类可发布工件——**扩展**（Rust cdylib + 可选 Re
 | `default_config` | object | 是 | 默认配置对象，用户未自定义时使用 | 见下方代码块 |
 | `global_name` | string | 是 | `bundle.js` 挂载到 `window` 的全局变量名 | `"NE101CameraPanel"` |
 | `export_name` | string | 是 | IIFE 导出名（解析顺序：`global[export_name]` → `global.default` → global 本身是函数）；通常是组件函数名（如 `MetricCard`），不一定与 `global_name` 相同 | `"NE101CameraPanel"` |
-| `max_data_sources` | integer | 可选 | 当 has_data_source 为 true 时生效，限制可绑定数据源数量上限 | 12 |
+| `max_data_sources` | integer | 可选 | 当 has_data_source 为 true 时生效，限制可绑定数据源数量上限 | `12` |
+| `config_schema` | object (JSON Schema) | 否 | 组件配置表单的 JSON Schema，运行时据此自动生成配置 UI（如 `metric_card` 的 `metrics` 数组） | 见 [metric_card](./6-metric-card-component.md) |
 
 `default_config` 示例（节选自 `ne101_camera`）：
 
@@ -103,11 +104,11 @@ NeoMind 生态有两类可发布工件——**扩展**（Rust cdylib + 可选 Re
 
 ## Capability 类目
 
-NeoMind 通过**显式 capability 申请**实现扩展对平台能力的细粒度访问控制。扩展在代码中通过 `CapabilityContext::invoke_capability(name, params)` 调用平台能力；运行时会校验调用的 capability 是否在扩展声明的白名单内，未声明直接调用会 panic（非降级，强制开发者显式申请）。
+NeoMind 通过**显式 capability 申请**实现扩展对平台能力的细粒度访问控制。扩展在代码中通过 `CapabilityContext::invoke_capability(name, params)` 调用平台能力；运行时会校验调用的 capability 是否在扩展声明的白名单内，未声明直接调用会被拒绝并返回 `{ "success": false, "error": ... }` JSON（而非崩溃扩展进程）。
 
 ### 完整 Capability 枚举
 
-下表为 SDK `ExtensionCapability` 全部变体——共 **20 个具名变体 + `Custom`**（来源：`neomind-extension-sdk` 的 `host.rs` `define_capabilities!` 宏）：
+下表为 SDK `ExtensionCapability` 全部变体——共 **21 个内置具名变体 + `Custom`**（来源：`neomind-extension-sdk` 的 `host.rs` `define_capabilities!` 宏）：
 
 | Capability 标识 | 含义 | 典型使用扩展 |
 |-----------------|------|--------------|
@@ -127,6 +128,7 @@ NeoMind 通过**显式 capability 申请**实现扩展对平台能力的细粒�
 | `chat_session_send` | 向已打开的会话发送消息 | 多轮对话类扩展 |
 | `chat_session_close` | 关闭对话会话订阅 | 多轮对话类扩展 |
 | `chat_stream_cancel_turn` | 取消会话中的单个回合 | 多轮对话类扩展 |
+| `llm_complete` | 单次无会话 LLM 推理（不创建对话、不挂载工具，支持可选图像；SDK 0.8.x / NeoMind v1.5.0 新增） | 视觉 / 摘要类扩展 |
 | `rule_trigger` | 触发自动化规则 | 自动化类扩展 |
 | `device_template_register` | 注册设备类型模板 | lorawan-bridge、modbus-bridge、onvif-bridge、bacnet-bridge、opcua-bridge、uink-rms-bridge |
 | `device_register` | 注册设备实例 | 所有 bridge 扩展 |
@@ -362,8 +364,8 @@ NeoMind 对扩展和组件的安全有严格约束，违反任意一条都会被
 
 扩展在 `metadata.json` 中声明所需 capability，运行时强制校验：
 
-- 未声明 `device_metrics_write` 直接调用 → **panic**（非降级）
-- 这是有意设计：强制开发者显式申请权限，避免「静默失败」
+- 未声明 `device_metrics_write` 直接调用 → 拒绝执行并返回 `{ "success": false, "error": ... }` JSON
+- 这是有意设计：强制开发者显式申请权限，并通过明确的失败返回（而非静默成功或进程崩溃）暴露权限缺失
 - 桥接类扩展启动时需要 `device_template_register` + `device_register` + `device_metrics_write` 三个 capability
 
 ### 进程隔离
@@ -430,4 +432,4 @@ lto = "thin"
 
 ---
 
-*最后更新: 2026-09-09*
+*最后更新：2026-12-12*

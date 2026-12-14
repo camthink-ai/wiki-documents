@@ -20,7 +20,7 @@ import SupportGrid from '@site/src/components/SupportGrid';
 
 CamThink EK410 is **7.09″ six-color e-paper signage**: show branded information, agendas and notices on a reflective, paper-like E Ink Spectra 6 panel, update content wirelessly, and run from a rechargeable battery for desktop or wall placement without a permanent power connection.
 
-The panel is 1200 × 1600 (282 PPI) with black / white / red / yellow / blue / green; a full refresh takes about 25–35 seconds and suits low-frequency updates. Software is fully open source: upload from the browser Web UI, or use [NeoMind](https://wiki.camthink.ai). The MCU is ESP32-C61; after SoftAP web provisioning or [NeoLinker](https://github.com/camthink-ai/NeoLinker) BLE CT-Prov, configure Wi-Fi / MQTT, push layouts, set power policy and OTA in a browser. SoftAP and BLE share **one firmware image** and are mutually exclusive at runtime.
+The panel is 1200 × 1600 (282 PPI) with black / white / red / yellow / blue / green; a full refresh takes about 25–35 seconds and suits low-frequency updates. Software is fully open source: upload from the browser Web UI, or use [NeoMind](../0-neomind/product-overview/1-what-is-neomind.md). The MCU is ESP32-C61; after SoftAP web provisioning or [NeoLinker](https://github.com/camthink-ai/NeoLinker) BLE CT-Prov, configure Wi-Fi / MQTT, push layouts, set power policy and OTA in a browser. SoftAP and BLE share **one firmware image** and are mutually exclusive at runtime.
 
 E-paper only draws power while refreshing; the last frame stays visible when powered off — update the sign without reprinting inserts.
 
@@ -175,7 +175,7 @@ Unit specifications follow the CamThink product brochure; firmware details (part
       <td>Type-C charging; CH340 USB-UART for development</td>
     </tr>
     <tr>
-      <td>Cloud</td>
+      <td>Edge Platform</td>
       <td>NeoMind, device type <code>ek410_Eink</code></td>
     </tr>
     <tr>
@@ -326,7 +326,8 @@ After Wi-Fi and MQTT are configured, the device appears in the NeoMind device li
 
 - receive periodic telemetry (RSSI, battery, heap, firmware version, …);
 - clear the panel, render text / canvas, pull a URL image, sleep or reboot via downlink commands;
-- use platform rules or agents to call `display_url` when content changes.
+- use platform rules or agents to call `display_url` when content changes;
+- use NeoMind v1.5.0 **Headless Dashboard Snapshot (`ek410-frame`)**: `GET /api/share/<token>/snapshot?format=ek410-frame` (or CLI `neomind dashboard snapshot <ID> --image-format ek410-frame --share-url`) outputs an exact `960,000`-byte native 1600×1200 Spectra 6 4bpp frame directly consumable by `display_url` / `wakeUrl` with zero on-device decode or dither loss — see [Using Dashboards](../0-neomind/user-guide/4-use-dashboard.md).
 
 Topics and command formats: [MQTT Protocol](./4-software-guide/2-mqtt-protocol.md).
 

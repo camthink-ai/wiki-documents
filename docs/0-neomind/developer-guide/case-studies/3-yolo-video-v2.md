@@ -9,7 +9,7 @@ sidebar_label: "yolo-video"
 
 :::note
 
-本案例剖析基于市场 **v2.7.6**（扩展原名 `yolo-video-v2`，现更名 `yolo-video`；上游 main 尚未同步新目录名，深链在合并前会 404）。行号以 audit 时点为准，以[仓库实际代码](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/yolo-video)为准。2026-09 起版本推进至 2.7.8（`src/lib.rs` 约 3700 行、备份文件已清理），行号相应偏移。
+本案例正文走读基于市场 **v2.7.6** 锁定快照（原名 `yolo-video-v2`，现已更名并合入上游 `main` 的 `extensions/yolo-video`）；行号以 audit 时点为准，以[仓库实际代码](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/yolo-video)为准。当前源仓库版本已推进至 **v2.12.0**（`Cargo.toml` 依赖 `neomind-extension-sdk = "0.7.1"`，平台主仓库 SDK 为 `0.8.1`；`src/lib.rs` 约 3700 行、备份文件已清理），行号相应偏移。
 
 :::
 
@@ -573,7 +573,7 @@ base64 推流则完全不需要视频解码，直接通过 `process_session_chun
 
 ### 决策 4：process-isolated feature flag
 
-**我们选可选进程隔离；替代方案是强制所有扩展进程隔离；理由**：视频处理是 HIGH-RISK（ONNX Runtime 内存泄漏 + 多线程 + 重图像负载），`Cargo.toml` 的 `process-isolated` feature（[`Cargo.toml` L43-L44`](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/yolo-video/Cargo.toml#L43-L44)）允许部署时按需开启。
+**我们选可选进程隔离；替代方案是强制所有扩展进程隔离；理由**：视频处理是 HIGH-RISK（ONNX Runtime 内存泄漏 + 多线程 + 重图像负载），`Cargo.toml` 的 `process-isolated` feature（[`Cargo.toml` L43-L44](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/yolo-video/Cargo.toml#L43-L44)）允许部署时按需开启。
 
 源码头注释明确标记了风险等级（[`src/lib.rs` L6-L11](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/yolo-video/src/lib.rs#L6-L11)）。
 
@@ -593,7 +593,7 @@ base64 推流则完全不需要视频解码，直接通过 `process_session_chun
 
 ### 决策 5：usls + ort-load-dynamic
 
-**我们选运行时动态加载 ONNX Runtime；替代方案是静态链接；理由**：`usls` 的 `ort-load-dynamic` feature（[`Cargo.toml` L33`](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/yolo-video/Cargo.toml#L33)）让扩展不静态链接 ONNX Runtime，而是在运行时通过 `setup_native_lib_paths` 定位 dylib。好处：
+**我们选运行时动态加载 ONNX Runtime；替代方案是静态链接；理由**：`usls` 的 `ort-load-dynamic` feature（[`Cargo.toml` L33](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/yolo-video/Cargo.toml#L33)）让扩展不静态链接 ONNX Runtime，而是在运行时通过 `setup_native_lib_paths` 定位 dylib。好处：
 
 1. 包体积小（ONNX Runtime dylib 约 50MB，静态链接会让每个平台 .nep 膨胀）
 2. 跨平台分发灵活（同一份 .nep 可以搭配不同平台的 dylib）
@@ -883,7 +883,7 @@ commit `f8f75b1` 则在 CI 层面 pin 了 FFmpeg 7.x，避免 macOS/Windows CI r
 |------|----------|----------|
 | `init_session` 后无帧推送 | FFmpeg 连接 RTSP 失败 | 检查日志是否有 "FFmpeg failed to connect"；用 stream-player 先验证流源 |
 | 帧率远低于 target_fps | ONNX 推理太慢或 FFmpeg 解码瓶颈 | 降低 `target_fps`；检查 `fps` 字段；确认是否走了 GPU（CoreML/CUDA） |
-| 内存持续增长 | ONNX Runtime 内存泄漏 | 调用 `gc_memory` 命令；降低帧率；考虑开启 `process-isolated` |
+| 内存持续增长 | ONNX Runtime 内存泄漏 | 调用 `gc_memory` 命令；降低帧率；重启该扩展的 `neomind-extension-runner` 隔离进程以释放内存（所有原生扩展已默认运行在独立子进程中） |
 | 检测框位置偏移 | 坐标缩放错误 | 检查 `scale_x` / `scale_y` 计算（[`src/lib.rs` L1497-L1505](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/yolo-video/src/lib.rs#L1497-L1505)） |
 | Linux 上 `dlopen` 失败 | `libonnxruntime.so.N` 符号链接缺失 | 确认 commit `3919c6a` 的修复已应用；手动 `ln -s` |
 | 前端持续显示 "Connecting" | 前端状态机未处理首帧 | 确认 commit `261d8e6` 的修复已应用 |
@@ -912,7 +912,7 @@ commit `f8f75b1` 则在 CI 层面 pin 了 FFmpeg 7.x，避免 macOS/Windows CI r
 - **3 yolo-video（本案例）** —— AI 推理 + Push 流模式（高频主动推送），是 2 的「流式升级」。
 - **4 onvif-bridge / 5 uink-rms-bridge** —— 协议桥接扩展，关注设备接入而非 AI 推理。
 - **6 metric_card** —— 纯前端组件扩展，不涉及后端逻辑。
-- **7 ne101_camera（旗舰案例）** —— 端到端摄像头产品案例，会综合用到 #2（设备推理）和 #3（流式分析）的能力。
+- **7 ne101_camera（旗舰案例）** —— 端到端摄像头产品案例，主要使用 #2（设备推理），可与面向 RTSP IP 摄像头的 #3（流式分析）对照阅读。
 
 ### 推荐阅读顺序
 
@@ -927,10 +927,10 @@ commit `f8f75b1` 则在 CI 层面 pin 了 FFmpeg 7.x，避免 macOS/Windows CI r
 
 ### 延伸到 NE101 Camera
 
-案例 7 ne101_camera（旗舰案例，已发布）会展示一个真实的摄像头产品如何同时使用 #2（设备绑定推理）和 #3（RTSP 流式分析）。
+案例 7 ne101_camera（旗舰案例，已发布）会展示一个真实的快照摄像头产品如何使用 #2（设备绑定推理）；当接入支持 RTSP 的 IP 摄像头 / ONVIF 摄像头时，则走 #3（RTSP 流式分析）。
 
 :::tip 阅读前置条件
-ne101 设备的图像指标走 2 的 event-driven 路径，而 ne101 的 RTSP 直播流走 3 的 Push 路径。理解本案例的 `init_session` → `start_push` → 帧循环 → `send_push_output` 链路是阅读 7 的前置条件。
+NE101 属于基于快照上报的电池摄像头，其图像指标走 #2 的 event-driven 路径；而 RTSP IP 摄像头 / ONVIF 摄像头的实时视频流走 #3 的 Push 路径。理解本案例的 `init_session` → `start_push` → 帧循环 → `send_push_output` 链路是阅读流式扩展与 #7 的重要对照参考。
 :::
 
 ### 小结
@@ -956,4 +956,4 @@ yolo-video 是 NeoMind 生态中工程复杂度最高的扩展，它完整展示
 
 ---
 
-*源仓库版本: v2.7.6 | SDK: 0.6 | 最后 audit: 2026-09-08*
+*源仓库版本: v2.12.0 | SDK: 0.7.1 (platform 0.8.1) | 最后 audit: 2026-09-08 | 最后更新：2026-12-12*

@@ -9,12 +9,12 @@ sidebar_label: "NE101 Camera Flagship"
 
 > **One-sentence positioning**: the flagship component that brings the CamThink NE101 sensing camera into the Dashboard — it is the first component in the NeoMind marketplace to combine device binding + image canvas + AI processing pipeline + ROI overlay in a single bundle, extending the entry-level metric_card "show a number" story into a full "device → inference → visual overlay" chain.
 
-> :::note
-> This source-code analysis is pinned to component version **v2.14.9**. The marketplace version has since moved on (v2.14.12+), so the `AI_EXT_IDS` whitelist and bundle.js line numbers in this document may have shifted accordingly. Focus on the design ideas and contracts while reading; for exact line numbers, check the [current source code](https://github.com/camthink-ai/NeoMind-Dashboard-Components/tree/main/components/ne101_camera).
->
-> Note 1: `AI_EXT_IDS`/`EXT_MODES` now list 6 extensions — `locate-anything` and `image-analyzer` have been renamed to `locate-anything-v2` and `image-analyzer-v2`, and `paddle-ocr-v6` plus `paddle-ocr-vl` have been added (the NMS passthrough condition is now `locate-anything-v2`).
-> Note 2: the WS/REST merge order has been inverted to "REST as base → WS overlay → merge only the `virtual` subtree" (see the comment near L657 of the current bundle.js); the "WS base → REST overlay" order described in sections 4.7 / 7.6 reflects audit-time behavior.
-> :::
+:::note
+This source-code analysis is pinned to component version **v2.14.9**. The marketplace version has since moved on (v2.14.13+), so the `AI_EXT_IDS` whitelist and bundle.js line numbers in this document may have shifted accordingly. Focus on the design ideas and contracts while reading; for exact line numbers, check the [current source code](https://github.com/camthink-ai/NeoMind-Dashboard-Components/tree/main/components/ne101_camera).
+
+Note 1: `AI_EXT_IDS`/`EXT_MODES` now list 6 extensions — `locate-anything` and `image-analyzer` have been renamed to `locate-anything-v2` and `image-analyzer-v2`, and `paddle-ocr-v6` plus `paddle-ocr-vl` have been added (the NMS passthrough condition is now `locate-anything-v2`).
+Note 2: the WS/REST merge order has been inverted to "REST as base → WS overlay → merge only the `virtual` subtree" (see the comment near L657 of the current bundle.js); the "WS base → REST overlay" order described in sections 4.7 / 7.6 reflects audit-time behavior.
+:::
 
 This is the "flagship deep-dive case" of the NeoMind component marketplace. The previous six cases (with [6 metric_card](../6-metric-card-component.md) as the direct prerequisite) teach you "how to write a component"; this case's eight subpages answer "how to write a complex component that wires hardware + AI + visual effects together". After reading it you will understand why NeoMind's "IIFE + `window.React` injection" pattern (instead of ESM bundling) scales to 1972 lines of hand-written code, and why the manifest combination `has_data_source: false` + `has_device_binding: true` is the canonical signature of any device-bound component.
 
@@ -22,7 +22,7 @@ This is the "flagship deep-dive case" of the NeoMind component marketplace. The 
 
 ## Recommended Reading Path
 
-The flagship case has eight subpages organized by dependency. Read them in the order below; pages marked ★ are MVP core (required reading for the v1 release), the rest are v1.1 increments.
+The flagship case has eight subpages organized by dependency. Read them in the order below; pages marked ★ are MVP core, and the rest are deep-dive extensions.
 
 ```
 1 Background → 2 Architecture → 3 Extension Side → 4 Data Contract ★ → 5 Frontend Consume ★ → 6 Component Build ★ → 7 Integration Test → 8 Deep Dive
@@ -34,16 +34,16 @@ If you are short on time and only want to understand "how this component works",
 
 ## Eight-Subpage Index
 
-| # | Title | Role | Status |
-|---|-------|------|--------|
-| 1 | [Business Background](./1-background.md) | NE101 device capabilities + why a dedicated component is needed + ecosystem positioning | MVP |
-| 2 | 2-architecture.md (v1.1) | Module breakdown of the 1972-line IIFE, component tree, data flow | v1.1 |
-| 3 | 3-extension-side.md (v1.1) | The `processingExtensionId` generic contract + how extensions consume images | v1.1 |
-| 4 | 4-data-contract.md ★ | MQTT topics, WebSocket deltas, the `detections` field schema | MVP |
-| 5 | 5-frontend-consume.md ★ | How the component fetches detections, parses JSON strings, colors per class | MVP |
-| 6 | 6-component-build.md ★ | The `NE101CameraPanel` named export, IIFE injection, React-hooks-in-IIFE pitfalls | MVP |
-| 7 | 7-integration-test.md (v1.1) | End-to-end integration tests, ROI overlay verification, multi-extension switching matrix | v1.1 |
-| 8 | 8-deep-dive.md (v1.1) | Version evolution (133 commits), debug traces, performance tuning, source hygiene recap | v1.1 |
+| # | Title | Role | Tier |
+|---|-------|------|------|
+| 1 | [1 Business Background](./1-background.md) | NE101 device capabilities + why a dedicated component is needed + ecosystem positioning | Core |
+| 2 | [2 Architecture](./2-architecture.md) | Module breakdown of the 1972-line IIFE, component tree, data flow | Extended |
+| 3 | [3 Extension Side](./3-extension-side.md) | The `processingExtensionId` generic contract + how extensions consume images | Extended |
+| 4 | [4 Data Contract ★](./4-data-contract.md) | MQTT topics, WebSocket deltas, the `detections` field schema | Core |
+| 5 | [5 Frontend Consume ★](./5-frontend-consume.md) | How the component fetches detections, parses JSON strings, colors per class | Core |
+| 6 | [6 Component Build ★](./6-component-build.md) | The `NE101CameraPanel` named export, IIFE injection, React-hooks-in-IIFE pitfalls | Core |
+| 7 | [7 Integration Test](./7-integration-test.md) | End-to-end integration tests, ROI overlay verification, multi-extension switching matrix | Extended |
+| 8 | [8 Deep Dive](./8-deep-dive.md) | Version evolution (133 commits), debug traces, performance tuning, source hygiene recap | Extended |
 
 ---
 
@@ -71,30 +71,30 @@ Reading all eight sections will give you five key capabilities:
 
 1. **The essential difference between device binding and data source** — why NE101 uses `has_device_binding: true` + `device_type_filter: ["ne101_camera"]` instead of `has_data_source: true`. This determines whether the dashboard editor shows a "bind device" panel and whether the component receives device telemetry deltas (e.g. `image_url` change push). See [1 Business Background](./1-background.md).
 
-2. **How a 1972-line IIFE stays maintainable** — `bundle.js` has no build step at all; it is entirely hand-written IIFE. We break down its module layers (helper / template / sub-component / main / export) and explain why NeoMind chose this pattern over ESM. See [6 Component Build](./6-component-build.md) (v1.1).
+2. **How a 1972-line IIFE stays maintainable** — `bundle.js` has no build step at all; it is entirely hand-written IIFE. We break down its module layers (helper / template / sub-component / main / export) and explain why NeoMind chose this pattern over ESM. See [6 Component Build](./6-component-build.md).
 
-3. **The `processingExtensionId` generic AI processing contract** — the most important design innovation in this case: the component does not run AI itself; instead, the `processingExtensionId: ""` field lets the user pick an installed extension (object_detection / ocr / describe / any `locate-anything`-compatible extension) to "outsource" the image to. This "component + pluggable extension" contract is the template for AI reuse across the NeoMind ecosystem. See [3 Extension Side](./3-extension-side.md) (v1.1).
+3. **The `processingExtensionId` generic AI processing contract** — the most important design innovation in this case: the component does not run AI itself; instead, the `processingExtensionId: ""` field lets the user pick an installed extension (object_detection / ocr / describe / any `locate-anything`-compatible extension) to "outsource" the image to. This "component + pluggable extension" contract is the template for AI reuse across the NeoMind ecosystem. See [3 Extension Side](./3-extension-side.md).
 
 4. **Engineering details of ROI overlay rendering** — from single-rectangle ROI (`processingRoiX/Y/W/H`, normalized 0-1) to multi-ROI arrays (`processingRois: []`), from center-point detection (deprecated) to the `processingRoiOverlap: 0.6` IoU-threshold detection. This involves Canvas coordinate mapping, the non-linear scaling of `object-cover`, and the async setup of ResizeObserver. See [5 Frontend Consume](./5-frontend-consume.md) and [7 Integration Test](./7-integration-test.md).
 
-5. **The React-in-IIFE pattern and its pitfalls** — writing React hooks inside a 1972-line IIFE has surprising traps: for example, `b060a25` fixes React error #310 (a useEffect that used hooks depending on uninitialized state), and `0601cd4` moves a conditional useState to the top level to keep hook order stable. These traps do not arise in bundled React projects but must be handled explicitly in the IIFE pattern. See [6 Component Build](./6-component-build.md) (v1.1).
+5. **The React-in-IIFE pattern and its pitfalls** — writing React hooks inside a 1972-line IIFE has surprising traps: for example, `b060a25` fixes React error #310 (a useEffect that used hooks depending on uninitialized state), and `0601cd4` moves a conditional useState to the top level to keep hook order stable. These traps do not arise in bundled React projects but must be handled explicitly in the IIFE pattern. See [6 Component Build](./6-component-build.md).
 
 ---
 
 ## Reading Dependency Graph
 
-The diagram below shows the knowledge dependencies among the eight subpages. Solid arrows mean "must read prerequisite first"; dashed arrows mean "recommended but skippable". ★ marks MVP core (required for v1).
+The diagram below shows the knowledge dependencies among the eight subpages. Solid arrows mean "must read prerequisite first"; dashed arrows mean "recommended but skippable". ★ marks MVP core.
 
 ```mermaid
 graph LR
-    BG["1 Background<br/>MVP"]
-    ARCH["2 Architecture<br/>v1.1"]
-    EXT["3 Extension Side<br/>v1.1"]
-    DATA["4 Data Contract ★<br/>MVP"]
-    FE["5 Frontend Consume ★<br/>MVP"]
-    BUILD["6 Component Build ★<br/>MVP"]
-    ROI["7 Integration Test<br/>v1.1"]
-    OPS["8 Deep Dive<br/>v1.1"]
+    BG["1 Background<br/>Core"]
+    ARCH["2 Architecture<br/>Extended"]
+    EXT["3 Extension Side<br/>Extended"]
+    DATA["4 Data Contract ★<br/>Core"]
+    FE["5 Frontend Consume ★<br/>Core"]
+    BUILD["6 Component Build ★<br/>Core"]
+    ROI["7 Integration Test<br/>Extended"]
+    OPS["8 Deep Dive<br/>Extended"]
 
     BG --> ARCH
     BG --> DATA
@@ -138,10 +138,10 @@ graph LR
 ## Next
 
 - Want to understand "why NE101 needs a dedicated component" → [1 Business Background](./1-background.md)
-- Want to jump straight to code structure → 2 Architecture (v1.1)
-- Want to understand the AI processing contract → 3 Extension Side (v1.1) + 4 Data Contract (MVP)
-- Want React implementation details → 5 Frontend Consume (MVP) + 6 Component Build (MVP)
+- Want to jump straight to code structure → [2 Architecture](./2-architecture.md)
+- Want to understand the AI processing contract → [3 Extension Side](./3-extension-side.md) + [4 Data Contract](./4-data-contract.md)
+- Want React implementation details → [5 Frontend Consume](./5-frontend-consume.md) + [6 Component Build](./6-component-build.md)
 
 ---
 
-*Last updated: 2026-09-08*
+*Last updated: 2026-12-12*

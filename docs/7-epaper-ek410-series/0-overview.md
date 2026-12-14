@@ -20,7 +20,7 @@ import SupportGrid from '@site/src/components/SupportGrid';
 
 CamThink EK410 是一款 **7.09″ 六色电子纸标牌（E-Paper Signage）**：在反射式、类纸面的 E Ink Spectra 6 面板上展示品牌信息、议程与公告，支持无线更新内容，内置可充电电池，无需常接电源即可桌面或壁挂使用。
 
-面板分辨率为 1200 × 1600（282 PPI），可显示黑 / 白 / 红 / 黄 / 蓝 / 绿六色；全刷约 25–35 秒，适合低频更新。软件完全开源：浏览器 Web UI 上传画面，也可接入 [NeoMind](https://wiki.camthink.ai)；固件主控为 ESP32-C61，SoftAP 网页或 [NeoLinker](https://github.com/camthink-ai/NeoLinker) BLE CT-Prov 完成配网后，可在浏览器中配置 Wi-Fi / MQTT、推送图片与排版、设置电源策略并 OTA。SoftAP 与 BLE 共用**同一固件镜像**，运行时互斥。
+面板分辨率为 1200 × 1600（282 PPI），可显示黑 / 白 / 红 / 黄 / 蓝 / 绿六色；全刷约 25–35 秒，适合低频更新。软件完全开源：浏览器 Web UI 上传画面，也可接入 [NeoMind](../0-neomind/product-overview/1-what-is-neomind.md)；固件主控为 ESP32-C61，SoftAP 网页或 [NeoLinker](https://github.com/camthink-ai/NeoLinker) BLE CT-Prov 完成配网后，可在浏览器中配置 Wi-Fi / MQTT、推送图片与排版、设置电源策略并 OTA。SoftAP 与 BLE 共用**同一固件镜像**，运行时互斥。
 
 墨水屏只在刷新时耗电，最后一帧断电后依然保持显示——换内容不必再换纸质插页。
 
@@ -175,7 +175,7 @@ E Ink Spectra 6 六色面板可呈现黑 / 白 / 黄 / 红 / 蓝 / 绿；以下�
       <td>Type-C 充电；CH340 USB-UART 开发调试</td>
     </tr>
     <tr>
-      <td>云平台</td>
+      <td>边缘平台</td>
       <td>NeoMind，设备类型 <code>ek410_Eink</code></td>
     </tr>
     <tr>
@@ -326,7 +326,8 @@ flowchart TB
 
 - 接收设备的周期遥测（信号、电量、内存、固件版本等）；
 - 通过下行指令清屏、渲染文字 / 画布、拉取 URL 图片、休眠与重启；
-- 用平台规则或 Agent 在内容变化时调用 `display_url` 把新画面推上屏。
+- 用平台规则或 Agent 在内容变化时调用 `display_url` 把新画面推上屏；
+- 使用 NeoMind v1.5.0 **无头仪表板快照（`ek410-frame`）**：通过 `GET /api/share/<token>/snapshot?format=ek410-frame` 或 CLI `neomind dashboard snapshot <ID> --image-format ek410-frame --share-url` 直接输出精确 `960,000` 字节的原生 1600×1200 Spectra 6 4bpp 帧，可直接供 `display_url` / `wakeUrl` 拉取，端侧零解码与抖动损失，详见[使用仪表板](../0-neomind/user-guide/4-use-dashboard.md)。
 
 MQTT 主题与指令格式详见 [MQTT 协议](./4-software-guide/2-mqtt-protocol.md)。
 

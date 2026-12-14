@@ -1,5 +1,5 @@
 ---
-description: NeoMind 是面向 IoT 的边缘 AI 平台，在本地硬件上运行 LLM 驱动的智能体，通过 MQTT/BLE/Webhook 连接设备，用规则引擎实现自动化，并在实时仪表板上可视化一切。
+description: "NeoMind 是面向 IoT 的边缘 AI 平台，在本地硬件上运行 LLM 驱动的智能体，通过 MQTT/BLE/Webhook 连接设备，用规则引擎实现自动化，并在实时仪表板上可视化一切。"
 keywords: [NeoMind, 边缘 AI, IoT 平台, AI Agent, 设备管理, 自动化]
 tags: [NeoMind, 产品介绍]
 sidebar_label: "What is NeoMind?"
@@ -7,7 +7,7 @@ sidebar_label: "What is NeoMind?"
 
 # 什么是 NeoMind？
 
-NeoMind 是一款**边缘部署的 AI 平台**，为 IoT 带来智能。它在你的硬件上直接运行 LLM 驱动的智能体，通过 MQTT / BLE / Webhook 连接设备，用规则引擎自动响应事件，并在实时仪表板上可视化全部数据——全程不依赖云服务。
+NeoMind 是一款**边缘部署的 AI 平台**，为 IoT 带来智能。它在你的硬件上直接运行 LLM 驱动的智能体，通过 MQTT / BLE / Webhook 连接设备，用规则引擎自动响应事件，并在实时仪表板上可视化全部数据——全程不依赖云服务（连前端字体都随静态资源本地打包，零外网 CDN 依赖）。
 
 **核心理念**：用自然语言和你的设备对话。AI 理解你的意图，查询设备状态，创建自动化规则，并自主执行动作。
 
@@ -17,11 +17,11 @@ NeoMind 三个核心界面——管理你的设备、可视化你的数据、用
 
 <div style={{display: 'flex', flexDirection: 'column', gap: '16px'}}>
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/devices-overview.png" alt="设备管理 — MQTT/BLE/Webhook 设备统一管理" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/devices-list.png" alt="设备管理 — MQTT/BLE/Webhook 设备统一管理" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/dashboard-overview.png" alt="实时仪表板 — 拖拽构建、WebSocket 实时刷新" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/dashboard-overview.png" alt="实时仪表板 2.0 — 27 种内置组件、主机与系统监控模板、WebSocket 实时刷新" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/chat-overview.png" alt="AI Chat — 自然语言查询设备、创建自动化" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/chat-conversation.png" alt="AI Chat — 自然语言查询设备、创建自动化与技能调用" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
 </div>
 
@@ -29,21 +29,21 @@ NeoMind 三个核心界面——管理你的设备、可视化你的数据、用
 
 ## 产品架构
 
-NeoMind 采用**单进程多层级**架构——所有核心能力打包在一个进程中，无需外部数据库或消息代理，开机即用；内置模型按需下载并由平台自动拉起推理服务，扩展则运行在相互隔离的独立进程中。
+NeoMind 采用**单进程多层级**架构——所有核心能力打包在一个进程中，无需外部数据库或消息代理，开机即用；内置模型按需下载并由平台自动拉起推理服务（支持 `llama.cpp` 及 Rockchip RKNN3 NPU 运行时），扩展则运行在相互隔离的独立进程中。
 
 ```mermaid
 flowchart TB
-    CLIENT["Web · 桌面端 · CLI · 移动端自适应"]
+    CLIENT["Web（零 CDN 离线）· 桌面端 · CLI · 移动端自适应"]
     IM["IM 桥接<br/>Telegram · 飞书"]
-    CHAT["AI Chat<br/>自然语言对话 · 工具调用"]
-    AGENT["AI Agent<br/>定时 · 事件 · 结构化"]
-    LLM["LLM 后端<br/>内置模型(含视觉) · Ollama · 云端"]
-    MEM["记忆 & 技能"]
-    DASH["仪表板 · 数据可视化"]
+    CHAT["AI Chat<br/>自然语言对话 · /skill · @引用"]
+    AGENT["AI Agent V2<br/>定时 · 事件 · 结构化输出"]
+    LLM["LLM 后端<br/>内置模型(llama.cpp / RKNN3) · Ollama · 云端"]
+    MEM["记忆 & 自进化技能"]
+    DASH["仪表板 2.0 · 27 种内置组件"]
 
     API["REST API :9375"]
     MQTT["MQTT Broker :1883"]
-    STORE[("遥测 & 设备存储<br/>redb")]
+    STORE[("遥测 & 设备存储<br/>redb（按周分片）")]
     AUTO["规则引擎 · 数据转换<br/>数据推送 · 通知"]
 
     EXT["扩展 — 进程隔离<br/>视觉 AI · OCR · 语音 · 工业协议"]
@@ -57,7 +57,7 @@ flowchart TB
     AGENT --> LLM
     AGENT --> MEM
     CHAT -->|工具调用| API
-    AGENT -->|结构化输出| STORE
+    AGENT -->|指标回写 / 结构化输出| STORE
 
     DEV -->|MQTT| MQTT
     DEV -.->|Webhook / BLE| API
@@ -87,13 +87,13 @@ flowchart TB
 
 :::tip 四大设计哲学
 
-1. **单进程自包含** — API、MQTT Broker、存储、规则引擎、数据推送全在一个主进程里；内置模型的推理服务（llama-server）由平台按需拉起为子进程，视觉模型还会自动附带一个视觉 companion。`cargo run` 一条命令，全部就绪。没有 Docker compose，没有外部依赖。
+1. **单进程自包含** — API、MQTT Broker、按周分片存储、规则引擎与数据推送均在一个主进程内；内置推理服务（`llama.cpp` 或 Rockchip RKNN3）按需拉起，无需 Docker Compose 或外部服务。
 
-2. **边缘优先，云端可选** — 默认本地 LLM 为内置模型（一键下载、开箱即用，也支持 Ollama / llama.cpp / 云端），实现 100% 离线运行，数据不出局域网；需要更强能力时，一键切换云端模型（OpenAI / Claude / GLM）。
+2. **边缘优先，云端可选** — 默认内置本地模型一键下载即用，配合零 CDN 依赖的本地前端资源，实现 100% 离线运行；需要更强算力时可一键切换云端模型。
 
-3. **小模型也能可靠执行** — 平台为本地小模型（4B 级）构建了一整套执行护栏：Agent 三种执行形态共用一个运行时，输出经 Schema 校验后落地为可查证的结构化数据；叙述护栏防止"说了没做"，失败熔断与自愈让无人值守的 Agent 不带病运行。本地跑得动，也要跑得可靠。
+3. **小模型执行护栏** — 提供显式输入、上游 `ai:` 级联、目标指标回写、执行前试跑预览、工具图安全门控与失败熔断自愈，保障无人值守 Agent 稳定运行。
 
-4. **扩展崩溃隔离，按能力授权** — 扩展由独立的 extension-runner 进程加载（FFI），通过事件流与主服务通信，并按能力（capability）授权可用的系统接口。一个 YOLO 扩展崩溃？主服务和其他扩展完全不受影响。
+4. **扩展崩溃隔离，按能力授权** — 扩展以原生动态库形式运行在独立隔离进程中，按最小能力原则授权系统接口；单个扩展异常不影响主服务。
    :::
 
 > 想深入了解每一层的设计原理？阅读 [核心概念](../concepts/2-core-concepts.md) — 数据生命周期、扩展模型、Agent 执行循环的完整剖析。
@@ -104,42 +104,53 @@ flowchart TB
 
 | 特性 | 说明 |
 |------|------|
-| **完全自包含** | 内置 MQTT Broker、redb 存储，无需安装外部数据库或消息代理 |
+| **完全自包含** | 内置 MQTT Broker、按周分片的 `redb` 存储、本地打包前端字体，无需安装外部数据库、消息代理或联网拉取 CDN |
 | **端到端类型安全** | Rust 后端提供编译期保证；Agent CLI 命令在进程内分发结构化数据，避免脆弱的字符串解析 |
-| **崩溃隔离的扩展** | 扩展运行在独立进程中，按能力（capability）授权；行为异常的扩展永远不会拖垮服务端 |
-| **云可选** | 默认本地 LLM 为内置模型（一键下载、开箱即用，也支持 Ollama / llama.cpp），可 100% 离线运行；需要更强能力时也可接入云端模型 |
+| **崩溃隔离的扩展** | 原生扩展运行在独立隔离进程中，按能力（capability）授权；单个扩展异常永远不会拖垮服务端 |
+| **云可选** | 默认本地 LLM 为内置模型（一键下载、开箱即用，也支持 Ollama / llama.cpp），可 100% 离线运行；需要更强能力时也可接入双协议云端模型 |
 
 ## 核心能力
 
 ### AI 智能化
-- **内置本地 AI，开箱即用** — 后端卡片一键下载目录模型（LFM2.5 / MiniCPM5 / Qwen3.5 等 8 款，含 0.7GB 视觉款 MiniCPM-V），无需 API Key、无需装 Ollama，也支持导入自己的 GGUF
-- **自然语言对话** — 会话式接口，查询并控制所有已连接设备
-- **自主智能体** — 三种执行形态（定时 / 事件 / 结构化）：前两者独立监控、分析并执行设备数据；结构化形态把输出经 Schema 校验后落地为 `ai:{agent_id}:{字段}` 虚拟指标
-- **10+ LLM 后端** — 内置模型（本地一键下载）、Ollama、OpenAI、Anthropic、Google、xAI、Qwen、DeepSeek、GLM、MiniMax，以及任何 OpenAI 兼容端点
-- **记忆系统** — 跨会话记忆（用户档案 / 知识库 / 操作手册 + 执行日志），对话结束后自动抽取持久化
-- **技能系统** — YAML + Markdown 技能文件，针对特定场景引导 Agent 行为
-- **多模态** — 支持图像上传与视觉分析（内置视觉模型 MiniCPM-V，或 Ollama / 云端视觉模型）
+- **内置本地 AI，开箱即用** — 精选 **6 款**本地模型一键下载，完整参数与内存要求见 [配置 LLM 后端](../user-guide/2-configure-llm.md)：
+  - 主力对话：`Spark-X2.6-1.7B`（默认推荐，~1.77 GB，Apache-2.0）、`Spark-X2.6-4B`、`LFM3-1.7B`、`Qwen3.5-4B`（自带视觉）
+  - 视觉伴侣与运行时：`MiniCPM-V-4.7-1B`、`LFM3-VL-2B`；支持 `llama.cpp`、Rockchip RKNN3 NPU 与本地 GGUF 导入
+- **双协议云端 AI** — 支持 OpenAI 与 Anthropic 双协议，内置 **8 个预设**（OpenAI、Anthropic、DeepSeek、Qwen、GLM、Kimi、MiniMax、Gemini）及兼容端点
+- **自然语言对话 & Web 搜索** — 对话式查询控制设备，支持 `@` 实体引用、`/` 技能指令与联网搜索（`Auto` / Bocha / Tavily / Brave / SearXNG）
+- **AI Agent V2** — 支持定时、事件、结构化与手动执行形态，内置小模型执行护栏：
+  - 声明式输出回写目标指标，并支持上游 `ai:` 输出级联
+  - 提供执行前 Dry-Run 试跑预览与 Tool Graph 安全门控
+- **记忆系统** — 跨会话记忆（`USER.md` / `KNOWLEDGE.md` / `PROCEDURES.md` 与 Agent 日志/知识库），对话后自动沉淀
+- **自进化技能工作流（Skills）** — 基于 YAML + Markdown 的场景知识文件：
+  - 支持 `/skill` 斜杠调用、对话内由 AI 创建或更新技能，以及 Match Tester 命中测试
+  - 内置静态校验器（拦截密钥泄漏）、`.md`/`.zip` 导入导出与持久化的使用命中计数
+- **多模态** — 支持上传图片进行视觉分析（内置 `Qwen3.5-4B`、`MiniCPM-V-4.7-1B`、`LFM3-VL-2B`，或 Ollama / 云端视觉模型）
 
 ### 设备管理
 - **MQTT 协议** — 主流设备集成方式，内置 Broker，支持 mTLS 与 CA 证书
 - **BLE 配网** — 通过蓝牙零触摸配置设备（Tauri 原生 + Web Bluetooth）
-- **HTTP / Webhook** — 灵活的 REST 设备适配器
+- **HTTP / Webhook** — 灵活的 REST 设备适配器（未注册设备仅触发限流自动发现草稿，审批后方可入库）
 - **自动发现** — 自动设备检测、类型注册、AI 辅助 onboarding
 - **指令队列** — 向设备下发控制指令，带参数校验与跟踪
 - **自定义设备类型** — 通过 JSON 类型定义声明设备指标与指令
 
 ### 自动化
-- **JSON 规则引擎** — 结构化的规则定义：`{"condition": {"condition_type": "comparison", "source": "device:sensor:temperature", "operator": "greater_than", "threshold": 30}}`
-- **数据转换** — 基于 JavaScript 的数据变换，创建虚拟指标
-- **AI Agent 执行** — 定时 / 事件 / 结构化三种形态，可与规则引擎联动（规则动作直接触发 Agent）
+- **JSON 规则引擎** — 结构化定义条件与动作，支持 `__online` / `__transport_connected` 虚拟连接指标：
+
+```json
+{"condition": {"condition_type": "comparison", "source": "device:sensor:temperature", "operator": "greater_than", "threshold": 30}}
+```
+- **数据转换** — 基于 JavaScript 的数据变换，创建派生虚拟指标
+- **AI Agent 联动** — 规则动作可直接触发 Agent，Agent 结构化输出也可落盘为 `ai:{agent_id}:{field}` 供规则与仪表板消费
 - **事件总线** — 发布/订阅架构，组件间解耦通信
 
-### 仪表板与可视化
-- **拖拽构建器** — 可视化仪表板编辑器，响应式网格布局
-- **丰富组件** — 数值卡、折线/柱状/饼图、Markdown 展示、图片/视频展示等内置组件；VLM 视觉、流播放器等由扩展提供
-- **实时更新** — WebSocket / SSE 将数据流式推送到仪表板
-- **仪表板分享** — 带过期时间的公开链接
-- **自定义组件** — 构建并发布你自己的仪表板组件
+### 仪表板 2.0 与可视化
+- **拖拽构建器 & 模板** — 可视化编辑器内置 **主机与系统监控（Host & System Monitor）** 与空白画布模板，零设备即可监控宿主机与平台指标
+- **27 种内置组件** — 覆盖数值卡、折线/柱状/饼图/面积图、时钟横幅、LED 指示灯、进度条、Markdown 与图片/视频展示：
+  - VLM 视觉、流播放器等由扩展提供，另支持社区组件市场
+- **实时更新与快照分享** — WebSocket 实时推送，提供多种分享与分析能力：
+  - 支持带过期时间的公开分享链接、一键导出 PNG 与 **Send-to-AI** 发送到对话分析
+  - 支持无头浏览器渲染的 Snapshot URL（`GET /api/dashboards/:id/snapshot`）
 
 ### 语音与多模态
 - **实时语音助手** — 麦克风 → VAD → 语音识别 → LLM → 语音合成，全链路本地可跑
@@ -159,14 +170,13 @@ flowchart TB
 - **消息去重** — 防止高频触发引发的通知风暴
 
 ### 平台
-- **多实例** — 从单个界面连接并管理多个 NeoMind 后端
-- **扩展系统** — 原生 cdylib 扩展，进程隔离 + 基于能力的权限
-- **跨平台桌面** — 通过 Tauri 提供 macOS、Windows、Linux 原生应用
-- **移动友好 Web** — 针对手机和平板优化的响应式 Web UI
-- **国际化** — 英语与中文
-- **暗色模式** — 系统感知的暗/亮主题
-- **API Key 鉴权** — JWT 之外的编程访问方式
-- **CLI 工具** — 全功能命令行接口
+- **简洁导航与设置信息架构** — 桌面侧边栏精简为 **7 个核心导航项**（AI 对话、Agents、设备、仪表板、自动化、数据、消息）：
+  - 扩展管理整合进设置中心，Settings 重构为 **4 组 11 项**（常规、AI 与能力、设备与通道、系统与数据）
+- **真离线前端与按周分片存储** — 前端与字体全部本地打包（零 CDN）；遥测按周分片存为 `data/telemetry_shards/YYYY-Www.redb`
+- **RBAC 权限控制** — 支持 `Admin` / `User` / `Viewer` 角色分级访问控制
+- **扩展系统** — 原生独立进程隔离扩展（WASM 已于 v1.2.0 移除），基于最小能力原则授权
+- **多实例 & 跨平台桌面** — 单一界面管理多个 NeoMind 后端；通过 Tauri 提供 macOS/Windows/Linux 原生桌面端与响应式 Web UI
+- **国际化与主题** — 支持中英文、系统感知的暗/亮主题、API Key 鉴权与全功能 CLI 工具
 
 ## 生态系统
 
@@ -192,16 +202,16 @@ NeoMind 是一个模块化生态系统，每个关注点由专门仓库承载：
 - [核心概念](../concepts/2-core-concepts.md) — 理解系统全貌与数据流
 - [术语表](../concepts/1-glossary.md) — 所有核心术语的集中定义
 - [安装与配置](../user-guide/1-install-setup.md) — 在桌面或服务器上跑起 NeoMind
-- [配置 LLM 后端](../user-guide/2-configure-llm.md) — 接入 Ollama 或云端模型
+- [配置 LLM 后端](../user-guide/2-configure-llm.md) — 配置内置模型、Ollama 或云端模型
 - [接入设备](../user-guide/3-onboard-device.md) — 使用 onboarding 向导
 - [AI Agent](../user-guide/6-ai-agent.md) — 创建自主智能体
 - [自动化规则](../user-guide/7-automation-rules.md) — JSON 规则引擎
-- [扩展管理](../user-guide/9-extensions.md) — 安装视觉 AI / OCR 等扩展
+- [扩展管理](../user-guide/9-extensions.md) — 在设置中心安装视觉 AI / OCR 等扩展
 - [开发指南总览](../developer-guide/1-overview.md) — 按设备类型 / 扩展 / 仪表板组件 / 主项目四个维度切入
 - [应用案例](../use-cases/1-object-detection.md) — 端到端场景示例
 
 ---
 
-*适用版本: v1.2.x（2026-10）*
+*适用版本：v1.5.0（2026-12）*
 
-*最后更新: 2026-10-21*
+*最后更新：2026-12-12*

@@ -44,7 +44,7 @@ flowchart LR
 | **NeoMind platform** | v0.9.0+ | Extension host | ✅ |
 | **paddle-ocr-vl extension** | v2.7.7+ | HTTP bridge | ✅ |
 | **GPU inference server** | Linux + NVIDIA GPU (CUDA 12.6) | Run the PaddleOCR-VL Python service | ✅ |
-| **Local LLM** | Ollama, etc. | AI Chat backend | Optional |
+| **Local LLM** | NeoMind v1.5.0 built-in local LLM (e.g., `Spark-X2.6-1.7B`) or Ollama, etc. | AI Chat backend | Optional |
 
 > Backend service support: Linux x86_64 (CUDA, recommended for production), Linux ARM64 (Jetson + JetPack), Windows (CUDA); macOS is CPU-only — slow on Apple Silicon, impractical on Intel. The extension itself is a pure Rust HTTP client and installs on all platforms.
 
@@ -105,7 +105,7 @@ Once the service is up, run the `health` command on the extension detail page: `
 
 ## 4. Install and Configure the Extension
 
-Go to the **Extensions** page, install **paddle-ocr-vl** from the marketplace (see [Extension Management](../user-guide/9-extensions.md) for installation options), and in **Configuration** point `endpoint` at the inference service (e.g. `http://<gpu-server-ip>:8000`).
+Go to **Settings → AI & Capabilities → Extensions**, install **paddle-ocr-vl** from the marketplace (see [Extension Management](../user-guide/9-extensions.md) for installation options), and in **Configuration** point `endpoint` at the inference service (e.g. `http://<gpu-server-ip>:8000`).
 
 | Parameter | Type | Default | Range / Options | Description |
 |--------|------|--------|-------------|------|
@@ -343,4 +343,4 @@ Start with the trio: the extension detail page **Logs** tab for process output, 
 
 ---
 
-*Last updated: 2026-09-08*
+*Last updated: 2026-12-12*

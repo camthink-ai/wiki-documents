@@ -139,6 +139,7 @@ This creates a `temperature-gauge/` directory with template files.
 
 ```bash
 cd temperature-gauge
+neomind widget validate .
 zip -r ../temperature-gauge.zip manifest.json bundle.js
 neomind widget install ../temperature-gauge.zip
 ```
@@ -173,9 +174,9 @@ neomind widget get temperature-gauge   # Check full manifest
 | `config_schema` | object | NO | JSON Schema for the widget's configuration (`properties` auto-generates the settings form) |
 | `default_config` | object | NO | Default configuration values |
 
-### Built-in Widget IDs (reserved, cannot be used)
+### Built-in Widget IDs (27 reserved IDs, cannot be used)
 
-`value-card`, `counter`, `metric-card`, `led-indicator`, `sparkline`, `progress-bar`, `line-chart`, `area-chart`, `bar-chart`, `pie-chart`, `toggle-switch`, `markdown-display`, `image-display`, `image-history`, `web-display`, `map-display`, `video-display`, `custom-layer`, plus the business components `agent-monitor-widget` and `ai-analyst`
+`value-card`, `counter`, `metric-card`, `led-indicator`, `sparkline`, `progress-bar`, `gauge`, `kpi-group`, `line-chart`, `area-chart`, `bar-chart`, `pie-chart`, `toggle-switch`, `markdown-display`, `image-display`, `image-history`, `web-display`, `section-header`, `status-table`, `clock-banner`, `map-display`, `video-display`, `custom-layer`, `device-card`, `alert-feed`, plus the business components `agent-monitor-widget` and `ai-analyst`
 
 ### size_constraints
 
@@ -245,7 +246,8 @@ interface WidgetProps {
   deviceContext?: {                   // Injected when has_device_binding: true
     device: {                         // The bound device
       id: string; name: string; deviceType: string;
-      status: 'online' | 'offline'; lastSeen: number;
+      status: 'online' | 'connectedIdle' | 'offline' | 'disconnected';
+      lastSeen: number;
       currentValues: Record<string, any>;   // Latest metric values
     };
     deviceType?: {                    // Device type definition (metrics/commands)
@@ -483,4 +485,4 @@ This page is the component API reference. Real-world engineering examples:
 
 ---
 
-*Last updated: 2026-09-08*
+*Last updated: 2026-12-12*

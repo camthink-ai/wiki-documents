@@ -138,6 +138,7 @@ neomind widget create "Temperature Gauge" --widget-type gauge
 
 ```bash
 cd temperature-gauge
+neomind widget validate .
 zip -r ../temperature-gauge.zip manifest.json bundle.js
 neomind widget install ../temperature-gauge.zip
 ```
@@ -172,9 +173,9 @@ neomind widget get temperature-gauge   # 查看完整 manifest
 | `config_schema` | object | 否 | 组件配置的 JSON Schema（`properties` 自动生成配置表单） |
 | `default_config` | object | 否 | 默认配置值 |
 
-### 内置组件 ID（保留，不可使用）
+### 内置组件 ID（27 个保留 ID，不可使用）
 
-`value-card`、`counter`、`metric-card`、`led-indicator`、`sparkline`、`progress-bar`、`line-chart`、`area-chart`、`bar-chart`、`pie-chart`、`toggle-switch`、`markdown-display`、`image-display`、`image-history`、`web-display`、`map-display`、`video-display`、`custom-layer`，以及业务组件 `agent-monitor-widget`、`ai-analyst`
+`value-card`、`counter`、`metric-card`、`led-indicator`、`sparkline`、`progress-bar`、`gauge`、`kpi-group`、`line-chart`、`area-chart`、`bar-chart`、`pie-chart`、`toggle-switch`、`markdown-display`、`image-display`、`image-history`、`web-display`、`section-header`、`status-table`、`clock-banner`、`map-display`、`video-display`、`custom-layer`、`device-card`、`alert-feed`，以及业务组件 `agent-monitor-widget`、`ai-analyst`
 
 ### size_constraints（网格尺寸）
 
@@ -244,7 +245,8 @@ interface WidgetProps {
   deviceContext?: {                   // has_device_binding: true 时注入
     device: {                         // 绑定的设备
       id: string; name: string; deviceType: string;
-      status: 'online' | 'offline'; lastSeen: number;
+      status: 'online' | 'connectedIdle' | 'offline' | 'disconnected';
+      lastSeen: number;
       currentValues: Record<string, any>;   // 最新指标值
     };
     deviceType?: {                    // 设备类型定义（指标/命令）
@@ -482,4 +484,4 @@ neomind dashboard update <DASHBOARD_ID> --replace-all --components '[{
 
 ---
 
-*最后更新: 2026-09-08*
+*最后更新：2026-12-12*

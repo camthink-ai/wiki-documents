@@ -22,7 +22,7 @@ Cloud vision APIs solve the "understanding" problem, but images leave the intran
 
 The idea behind this solution: **define the vision task in a prompt, and let a multimodal large model on-premises "read" the scene into structured data.**
 
-Deploy a CamThink **NeoEyes** camera at each point of interest — the low-power battery **NE101** (4×AA batteries, years of runtime), the modular edge-AI **NE301** (0.6 TOPS, runs on-device detection to filter before upload), or the mini integration **NE302** (magnetic mount). Cameras capture images on a schedule or by event and send them over Wi-Fi / Cat.1 / PoE to a local **NG4500 AI Box**. Inside the box, the **NeoMind platform** hands every incoming frame to an AI Agent, which calls a vision LLM (e.g. local Ollama MiniCPM-V, or a cloud vision API) to interpret the image according to your prompt, and lands the result as **schema-validated structured JSON fields** — people counts, violation types, fill levels, readings — virtual metrics written into the time-series store and rendered live on dashboards.
+Deploy a CamThink **NeoEyes** camera at each point of interest — the low-power battery **NE101** (4×AA batteries, years of runtime), the modular edge-AI **NE301** (0.6 TOPS, runs on-device detection to filter before upload), or the mini integration **NE302** (magnetic mount). Cameras capture images on a schedule or by event and send them over Wi-Fi / Cat.1 / PoE to a local **NG4500 AI Box**. Inside the box, the **NeoMind platform** hands every incoming frame to an AI Agent, which calls a vision LLM (e.g. NeoMind built-in VLMs `MiniCPM-V-4.7-1B` / `LFM3-VL-2B` / `Qwen3.5-4B`, local Ollama, or a cloud vision API) to interpret the image according to your prompt, and lands the result as **schema-validated structured JSON fields** — people counts, violation types, fill levels, readings — virtual metrics written into the time-series store and rendered live on dashboards.
 
 The whole pipeline is a three-step loop: **camera captures → LLM interprets per prompt → structured fields land in the store and on dashboards.** All model interaction happens on the NG4500: with a local vision model, **images and results never leave the premises**. When stronger reasoning is needed, an Agent can bind a cloud vision backend individually — a hybrid deployment on demand.
 
@@ -51,7 +51,7 @@ The prompt is the task: hard-hat inspection, shelf compliance checks, bin overfl
 |---|---|---|---|---|
 | 1 | Edge AI camera | NeoEyes **NE101** (battery, long runtime) / **NE301** (edge AI, modular) / **NE302** (mini integration) | 1 per point | Scheduled or event-triggered capture, images uplinked over MQTT |
 | 2 | Edge compute host | **NG4500 AI Box** | 1 per site | Runs the NeoMind platform: device ingestion, image storage, Agent orchestration, time-series store, dashboards |
-| 3 | Vision LLM | Local Ollama (**MiniCPM-V** etc.) or cloud VLM API (GPT-5 / Claude / Gemini / Qwen3-VL) | 1 set | Interprets images per prompt; local keeps data on-prem, cloud is stronger — mix per Agent |
+| 3 | Vision LLM | NeoMind built-in VLMs (**MiniCPM-V-4.7-1B** / **LFM3-VL-2B** / **Qwen3.5-4B**), local Ollama, or cloud VLM API (GPT-5 / Claude / Gemini / Qwen3-VL) | 1 set | Interprets images per prompt; local keeps data on-prem, cloud is stronger — mix per Agent |
 | 4 | NeoMind platform | Bundled in NG4500 | — | Device onboarding, AI Agents, virtual metrics, automation rules, Data Push / OpenAPI |
 | 5 | Power & network accessories | Batteries / mounts / PoE switch / SIM cards | as needed | Camera deployment kit |
 
@@ -69,7 +69,7 @@ Starter configuration: **3–5 cameras + 1 NG4500 + one local vision model** run
 
 - **Prompt is the task**: no code, no retraining — switch analysis targets by editing the prompt and output fields; new scenarios go live the same day
 - **Open-ended understanding**: more than detection — describes the scene, judges anomalies, explains causes, recommends actions; from "recognizing" to "understanding"
-- **Data stays local**: vision models can run fully on-premises (Ollama); images, results and memory all remain on the NG4500 — intranet-only deployment with zero egress
+- **Data stays local**: vision models can run fully on-premises (NeoMind built-in VLMs or Ollama); images, results and memory all remain on the NG4500 — intranet-only deployment with zero egress
 - **Results become metrics**: LLM output passes schema validation and lands directly as time-series virtual metrics — trends, comparisons, alert rules and dashboards all work out of the box
 - **Full audit trail**: every analysis binds the original capture with its complete reasoning JSON — conclusions are traceable and auditable
 - **One platform, three cameras**: NE101 (battery, years of life), NE301 (edge AI + modularity), NE302 (mini integration) onboarded uniformly; pick per site conditions
@@ -81,7 +81,7 @@ Starter configuration: **3–5 cameras + 1 NG4500 + one local vision model** run
 - Imagery and results stay inside the local network, meeting compliance requirements in factories, agriculture and warehousing
 - Recognition quality depends on prompt quality, image clarity and model capability — validate on site before go-live; LLM judgments are probabilistic, so keep a human review channel for business-critical decisions
 
-The following are live results from the NeoMind demo environment (construction-site PPE inspection): a structured Agent outputs people count, compliance count and violation type for every captured frame — fields become time-series metrics directly, shown alongside the capture stream.
+The following are live results from the NeoMind demo environment (construction-site PPE inspection): an AI Agent with a structured output contract outputs people count, compliance count and violation type for every captured frame — fields become time-series metrics directly, shown alongside the capture stream.
 
 <img src="https://resources.camthink.ai/NeoMind/llm-image-solution/dash-site-v3.png" alt="Site Safety Patrol dashboard: people/helmet status cards, trend chart, live agent execution monitor and capture history" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
@@ -96,4 +96,4 @@ The same pipeline with a different prompt and output fields yields the retail sh
 - [Engineering Guide: selection / networking / setup / integration / operations](engineering-guide)
 - [NeoMind use case: camera AI pipeline and Agent vision analysis](../../neomind/use-cases/camera-ocr)
 - [NeoMind platform documentation](../../neomind/product-overview/what-is-neomind)
-- [NeoEyes NE101 overview](../../neoeyes-ne101-series/overview) · [NE301](../../neoeyes-ne301-series/overview) · [NE302](/docs/neoeyes-ne302-series/ne302-overview)
+- [NeoEyes NE101 overview](../../neoeyes-ne101-series/overview) · [NE301](../../neoeyes-ne301-series/overview) · [NE302](../../neoeyes-ne302-series/ne302-overview)

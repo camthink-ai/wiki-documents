@@ -44,7 +44,7 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
     </a>
     <Link to="/docs/neomind/quick-start/five-minute-guide" className="build-step">
       <h3>NeoMind</h3>
-      <p>安装平台、接入设备、本地识别，并把数据对接到业务系统。</p>
+      <p>内置本地 LLM，五分钟完成平台安装、设备接入与 AI Agent 落地。</p>
       <span className="step-link">NeoMind 五分钟入门 →</span>
     </Link>
     <Link to="/docs/neolinker/quick-start" className="build-step">
@@ -57,31 +57,52 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
   {/* ================= Edge AI Solutions ================= */}
   <h2 className="docs-section-title" id="solutions">Edge AI 解决方案</h2>
   <div className="solution-grid">
+    <Link to="/docs/edge-ai-solutions/waybill-field-extraction/solution-description" className="solution-card">
+      <img className="no-zoom" src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/waybill-field-extraction/solution-description/dashboard-overview.png" alt="面单字段提取方案" loading="lazy" />
+      <div className="sol-body">
+        <div className="sol-title">面单字段提取 <span className="update-badge">NEW</span></div>
+        <div className="sol-desc">NE302 放入即拍 + NeoMind Agent 调用 MiniCPM-V 本地提取结构化字段，仪表板与 Webhook 同步消费。</div>
+      </div>
+    </Link>
+    <Link to="/docs/edge-ai-solutions/document-recognition/solution-description" className="solution-card">
+      <img className="no-zoom" src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/solution-description/dashboard-ocr-demo.png" alt="文档识别方案" loading="lazy" />
+      <div className="sol-body">
+        <div className="sol-title">文档自动采集与识别 <span className="update-badge">NEW</span></div>
+        <div className="sol-desc">NE302 端侧单据检测即拍 + NeoMind PP-OCR 本地全文识别，文字与坐标自动入库上板。</div>
+      </div>
+    </Link>
+    <Link to="/docs/edge-ai-solutions/face-recognition/solution-description" className="solution-card">
+      <img className="no-zoom" src="/img/solutions/face-recognition/overview-demo.webp" alt="边缘人脸识别方案" loading="lazy" />
+      <div className="sol-body">
+        <div className="sol-title">边缘人脸识别 <span className="update-badge">NEW</span></div>
+        <div className="sol-desc">NE302 端侧 YuNet 检测跟踪 + 马赛克隐私保护，裁剪上报识别并在视频画面与控制台实时回显。</div>
+      </div>
+    </Link>
     <Link to="/docs/edge-ai-solutions/water-meter-recognition/solution-description" className="solution-card">
       <img className="no-zoom" src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/water-meter-recognition/index/water-meter-demo.webp" alt="水表自动抄读方案" />
       <div className="sol-body">
-        <div className="sol-title">水表自动抄读 <span className="update-badge">NEW</span></div>
+        <div className="sol-title">水表自动抄读</div>
         <div className="sol-desc">NE101 + NeoMind 本地 OCR：旧表不改，读数自动入库，全量留痕可回溯。</div>
       </div>
     </Link>
     <Link to="/docs/edge-ai-solutions/smart-gym/solution-description" className="solution-card">
       <img className="no-zoom" src="/img/solutions/smart-gym/dashboard-demo.webp" alt="智慧健身房方案" />
       <div className="sol-body">
-        <div className="sol-title">智慧健身房 <span className="update-badge">NEW</span></div>
+        <div className="sol-title">智慧健身房</div>
         <div className="sol-desc">NE503 无感识别 + 本地分析：器械占用、训练报告，数据不出场馆。</div>
       </div>
     </Link>
     <Link to="/docs/edge-ai-solutions/vision-scene-understanding/solution-description" className="solution-card">
       <img className="no-zoom" src="https://resources.camthink.ai/NeoMind/llm-image-solution/site-demo-v7.gif" alt="视觉大模型场景理解方案" loading="lazy" />
       <div className="sol-body">
-        <div className="sol-title">视觉大模型场景理解 <span className="update-badge">NEW</span></div>
+        <div className="sol-title">视觉大模型场景理解</div>
         <div className="sol-desc">NeoEyes 相机 + 视觉大模型 + NeoMind Agent：提示词定义任务，画面变结构化指标，数据不出场。</div>
       </div>
     </Link>
     <Link to="/docs/edge-ai-solutions/people-counting/solution-description" className="solution-card">
       <img className="no-zoom" src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/people-counting/index/people-counting-card.png" alt="人数统计方案" />
       <div className="sol-body">
-        <div className="sol-title">人数统计 <span className="update-badge">NEW</span></div>
+        <div className="sol-title">人数统计</div>
         <div className="sol-desc">NE301 过线统计：画线即计数、双向进出流量，检测模型可定制，数据经 MQTT/Webhook 直推业务系统。</div>
       </div>
     </Link>
@@ -275,6 +296,7 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
     <div className="oss-card">
       <h3>NeoMind <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></h3>
       <div className="oss-links">
+      <a href="https://github.com/camthink-ai/NeoMind" target="_blank" rel="noopener noreferrer" className="oss-link"><span className="repo">NeoMind</span><span className="repo-desc">边缘 AI Agent 平台</span></a>
       <a href="https://github.com/camthink-ai/NeoMind-Extensions" target="_blank" rel="noopener noreferrer" className="oss-link"><span className="repo">NeoMind-Extensions</span><span className="repo-desc">官方扩展</span></a>
       </div>
     </div>
@@ -292,13 +314,13 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
     <Link to="/docs/neomind/product-overview/what-is-neomind" className="platform-card">
       <img src="https://resources.camthink.ai/official-site/dev-center/neomind-edge-ai-agent.png" alt="NeoMind" />
       <div>
-        <h3>NeoMind 边缘 AI 平台</h3>
-        <p>设备接入、本地推理（OCR / 目标检测）、仪表板、规则引擎与 AI Agent，全程本地离线运行。</p>
+        <h3>NeoMind 边缘 AI 平台（v1.5.0）</h3>
+        <p>内置本地 LLM 与视觉扩展、设备接入、仪表板、规则/数据转换、数据推送及支持 Skill 工作流的 AI Agent，全程离线运行。</p>
         <div className="chip-row">
-          <span className="chip">MQTT 接入</span>
-          <span className="chip">本地 OCR</span>
-          <span className="chip">Data Push</span>
-          <span className="chip">AI Agent</span>
+          <span className="chip">内置本地 LLM</span>
+          <span className="chip">AI Agent &amp; Skills</span>
+          <span className="chip">规则 / Data Push</span>
+          <span className="chip">MQTT / BLE</span>
         </div>
       </div>
     </Link>
@@ -333,6 +355,11 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
   {/* ================= Latest Updates ================= */}
   <h2 className="docs-section-title">最新文档</h2>
   <div className="latest-docs-grid">
+    <Link to="/docs/neomind/product-overview/release-notes" className="update-card">
+      <span className="update-badge">NEW</span>
+      <div className="update-title">NeoMind v1.5.0 发布说明与完整文档</div>
+      <div className="update-meta"><span>软件平台</span></div>
+    </Link>
     <Link to="/docs/edge-ai-solutions/waybill-field-extraction/solution-description" className="update-card">
       <span className="update-badge">NEW</span>
       <div className="update-title">面单字段提取解决方案</div>

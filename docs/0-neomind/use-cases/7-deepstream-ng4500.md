@@ -276,7 +276,7 @@ ffprobe -v error rtsp://127.0.0.1:8554/sample   # 期望输出 h264
 
 ## 5. 配置 NeoMind 扩展（远程模式）
 
-NeoMind 端安装 **deepstream** 扩展后，在 **Configuration** 切到远程模式并指向 NG4500：
+在 **设置 → AI 与能力 → 扩展** 安装 **deepstream** 扩展后，在 **Configuration** 切到远程模式并指向 NG4500：
 
 | 配置项 | 取值 | 说明 |
 |--------|------|------|
@@ -291,9 +291,9 @@ NeoMind 端安装 **deepstream** 扩展后，在 **Configuration** 切到远程�
 
 保存后扩展经 TCP 连上 sidecar。
 
-安装与配置过程（打开扩展市场 → 安装扩展 → 切远程模式）：
+安装与配置过程（进入 **设置 → AI 与能力 → 扩展** 打开扩展市场 → 安装扩展 → 切远程模式）：
 
-![打开扩展市场](https://resources.camthink.ai/wiki/img/neomind/use-cases/deepstream-ng4500/01-open-market.png)
+![打开扩展市场](https://resources.camthink.ai/NeoMind/v150/extensions-marketplace.png)
 
 ![安装 deepstream 扩展](https://resources.camthink.ai/wiki/img/neomind/use-cases/deepstream-ng4500/02-install.png)
 
@@ -358,6 +358,7 @@ NeoMind 端安装 **deepstream** 扩展后，在 **Configuration** 切到远程�
 | sidecar 起不来 | iptable_raw 模块缺失 | 加载模块或按发行版说明启用 |
 | 扩展连不上 sidecar | TCP 桥接地址/端口（9556）不对 | 用 `hello` 握手报文（JSONL over TCP）确认 `rtsp_port`/`snapshot_port` |
 
+---
 
 ## 10. 附录
 
@@ -372,4 +373,4 @@ NeoMind 端安装 **deepstream** 扩展后，在 **Configuration** 切到远程�
 
 ---
 
-*最后更新: 2026-09-09*
+*最后更新：2026-12-12*

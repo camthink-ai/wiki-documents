@@ -8,7 +8,7 @@ sidebar_label: "uink-rms-bridge"
 # uink-rms-bridge：生产验证的厂商专有桥接
 
 :::note
-本案例源码剖析完成于市场 **v2.7.6** 时点。正文中的代码行号以 audit 时点为准，当前版本如有漂移，请以[仓库实际代码](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/uink-rms-bridge)为准。
+本案例正文走读基于市场 **v2.7.6** 锁定快照；代码行号以 audit 时点为准，当前源仓库已推进至 **v2.12.0**（`Cargo.toml` 依赖 `neomind-extension-sdk = "0.7.1"`，平台主仓库 SDK 为 `0.8.1`），如有漂移请以[仓库实际代码](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/uink-rms-bridge)为准。
 :::
 
 > **阅读提示**：全篇约 810 行，涵盖 案例背景 → 架构总览 → 核心实现剖析 → 关键设计决策 → 与 NeoMind 主体的集成 → 测试与验证策略 → 部署运维与排障；时间有限可先读 案例背景 与 关键设计决策。
@@ -62,7 +62,7 @@ graph TB
 
     subgraph "NeoMind Runtime"
         SVC[UnifiedExtensionService<br/>命令路由 + WebSocket relay]
-        SDK[neomind-extension-sdk 0.6.3<br/>Extension trait + CapabilityContext]
+        SDK[neomind-extension-sdk 0.7.1<br/>Extension trait + CapabilityContext]
         SVC --> SDK
     end
 
@@ -314,36 +314,63 @@ fn render_markdown_to_image(
 
 ### 图像推送（`push_image_to_device`）
 
-渲染完的 PNG/JPEG 字节通过 [`push_image_to_device`](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/src/lib.rs#L1445-L1523) 以 `multipart/form-data` POST 到 `POST /api/v1/devices/{id}/image`：
+渲染完的 PNG/JPEG 字节通过 [`push_image_to_device`](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/src/lib.rs#L1036-L1097) 以 `multipart/form-data` POST 到 `POST /api/v1/devices/{id}/image`：
 
 ```rust
-// lib.rs L1445-L1475 (trimmed: execute_command router, first 30 lines of L1445-L1523)
-async fn execute_command(&self, command: &str, args: &serde_json::Value) -> Result<serde_json::Value> {
-    match command {
-        "configure" => {
-            // Handle configure dispatched via execute_command (used during reload)
-            let mut cfg = self.config.write();
-            if let Some(v) = args.get("server_region").and_then(|v| v.as_str()) { cfg.server_region = v.to_string(); }
-            if let Some(v) = args.get("custom_server_url").and_then(|v| v.as_str()) { cfg.custom_server_url = v.trim_end_matches('/').to_string(); }
-            if let Some(v) = args.get("email").and_then(|v| v.as_str()) { cfg.email = v.to_string(); }
-            if let Some(v) = args.get("password").and_then(|v| v.as_str()) { cfg.password = v.to_string(); }
-            if let Some(v) = args.get("sync_interval_secs").and_then(|v| v.as_u64()) { cfg.sync_interval_secs = v; }
-            if let Some(v) = args.get("poll_interval_secs").and_then(|v| v.as_u64()) { cfg.poll_interval_secs = v; }
-            drop(cfg);
-            *self.access_token.write() = None;
-            *self.refresh_token.write() = None;
-            self.token_expiry.store(0, Ordering::SeqCst);
-            self.template_registered.store(0, Ordering::SeqCst);
-            self.last_sync_ts.store(0, Ordering::SeqCst);
-            // ... (48 lines omitted: sync_devices, list_devices, push_content, push_image, refresh_status, get_display_size, get_display, refresh_auth routing)
+// lib.rs L1036-L1097 (trimmed)
+fn push_image_to_device(
+    &self,
+    rms_device_id: &str,
+    image_data: &[u8],
+    dither_algorithm: Option<&str>,
+    resize_mode: Option<&str>,
+    padding_color: Option<&str>,
+) -> Result<RmsImageResponse> {
+    let config = self.config.read();
+    let auth = self.auth_header()?;
+    let url = format!("{}/api/v1/devices/{}/image", config.api_base_url(), rms_device_id);
+
+    let boundary = "----NeoMindUinkBoundary7MA4YWxkTrZu0gW";
+    let mut body = Vec::new();
+
+    // Image file part
+    body.extend_from_slice(format!("--{}\r\n", boundary).as_bytes());
+    body.extend_from_slice(format!("Content-Disposition: form-data; name=\"image\"; filename=\"image.png\"\r\n").as_bytes());
+    body.extend_from_slice("Content-Type: image/png\r\n\r\n".as_bytes());
+    body.extend_from_slice(image_data);
+    body.extend_from_slice("\r\n".as_bytes());
+
+    // Optional multipart fields: dither_algorithm, resize_mode (fit/cover/fill), padding_color (hex)
+    if let Some(v) = dither_algorithm {
+        body.extend_from_slice(format!("--{}\r\n", boundary).as_bytes());
+        body.extend_from_slice("Content-Disposition: form-data; name=\"dither_algorithm\"\r\n\r\n".as_bytes());
+        body.extend_from_slice(v.as_bytes());
+        body.extend_from_slice("\r\n".as_bytes());
+    }
+    // ... (resize_mode & padding_color parts follow same pattern)
+    body.extend_from_slice(format!("--{}--\r\n", boundary).as_bytes());
+
+    let response: RmsImageResponse = ureq::post(&url)
+        .set("Authorization", &auth)
+        .set("Content-Type", &format!("multipart/form-data; boundary={}", boundary))
+        .send_bytes(&body)
+        .map_err(|e| ExtensionError::ExecutionFailed(format!("Push image failed: {}", e)))?
+        .into_json().map_err(|e| ExtensionError::ExecutionFailed(format!("Parse push response: {}", e)))?;
+
+    // Cache display size from response & increment push count
+    if let (Some(w), Some(h)) = (response.width, response.height) {
+        if w > 0 && h > 0 {
+            self.display_sizes.write().insert(rms_device_id.to_string(), (w as u32, h as u32));
         }
     }
+    self.total_push_count.fetch_add(1, Ordering::SeqCst);
+    Ok(response)
 }
 ```
 
-[Source: lib.rs L1445-L1523](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/src/lib.rs#L1445-L1523)
+[Source: lib.rs L1036-L1097](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/src/lib.rs#L1036-L1097)
 
-若用户传了 `dither_algorithm` / `resize_mode` / `padding_color` 参数，走处理端点；否则走 raw 端点直接推原图。支持的抖动算法有 8 种（ordered / floyd-steinberg / atkinson / burkes / sierra / stucki / jarvis-judice-ninke / threshold），resize 模式有 fit / cover / fill 三种。图像大小限制 10MB。
+`push_image_to_device` 将图像二进制和可选的 `dither_algorithm` / `resize_mode` / `padding_color` 表单字段一同提交到图像处理端点，并在响应返回屏幕尺寸时顺带刷新 `display_sizes` 缓存；在 `cmd_push_image` 中，若用户未传任何处理参数，则会改走 `push_raw_image_to_device`（`POST /api/v1/devices/{id}/image/raw`）直接推原图。支持的抖动算法有 8 种（ordered / floyd-steinberg / atkinson / burkes / sierra / stucki / jarvis-judice-ninke / threshold），resize 模式有 fit / cover / fill 三种，图像大小限制 10MB。
 
 ### 设备注册与 ID 映射（`uink_epaper` device template）
 
@@ -427,7 +454,7 @@ sequenceDiagram
 
 **我们选 ureq v2（同步）**；替代方案是 reqwest + tokio multi-thread runtime；理由见 [`Cargo.toml` L23 注释](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/Cargo.toml#L23)："Use sync HTTP client to avoid Tokio runtime issues in dynamic libraries"。
 
-cdylib 被 NeoMind 主进程 `dlopen` 加载时，如果扩展内部自建 tokio runtime，会与主进程已有的 runtime 冲突（panic "Cannot start a runtime from within a runtime"）。ureq 是纯同步的，在 `execute_command` 的 async 上下文里用 `block_on` 包裹也不会嵌套 runtime。
+cdylib 运行在独立的 `neomind-extension-runner` 子进程中（运行器内已运行 tokio runtime；历史上由 NeoMind 主进程直接 `dlopen` 加载），如果扩展内部自建 tokio runtime，会与既有 runtime 冲突（panic "Cannot start a runtime from within a runtime"）。ureq 是纯同步的，在 `execute_command` 的 async 上下文里调用也不会嵌套 runtime。
 
 Tokio 仍然出现在依赖里（[L26-L27](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/Cargo.toml#L26-L27)），但只启用 `rt + sync` feature——这是 SDK 的 FFI 宏为 `RwLock` wrapper 需要的，不用于异步 IO。这个决策与 [案例 4 onvif-bridge](./4-onvif-bridge.md) 一致（跨案例呼应：所有 native cdylib 扩展都用同步 HTTP）。
 
@@ -443,9 +470,9 @@ Tokio 仍然出现在依赖里（[L26-L27](https://github.com/camthink-ai/NeoMin
 
 代价是扩展侧代码量增加 400 行（L230-L640）。
 
-### 决策 3：SDK 远程 crate 而非 workspace path（commit 39587eb）
+### 决策 3：SDK 远程 crate 而非 workspace path（历史提交 39587eb）
 
-**我们选 `neomind-extension-sdk = "0.6.3"`（crates.io 远程 crate）**；替代方案是 workspace path 依赖（`neomind-extension-sdk = { path = "../../sdk" }`）；理由见 commit [`39587eb`](https://github.com/camthink-ai/NeoMind-Extensions/commit/39587eb)："chore: update neomind-extension-sdk to 0.6.3, use remote crate for uink-rms-bridge"。
+**当前扩展仓库统一使用 `neomind-extension-sdk = "0.7.1"`（crates.io 远程 crate；平台主仓库当前 SDK 为 `0.8.1`）**；替代方案是 workspace path 依赖（`neomind-extension-sdk = { path = "../../sdk" }`）。历史提交 [`39587eb`](https://github.com/camthink-ai/NeoMind-Extensions/commit/39587eb)（"chore: update neomind-extension-sdk to 0.6.3, use remote crate for uink-rms-bridge"）首次完成了从本地 path 到 crates.io 远程依赖的迁移。
 
 uink-rms-bridge 的 `.nep` 包可能独立分发给客户（不随主仓库源码分发），workspace path 依赖在脱离 monorepo 后无法编译。远程 crate 解耦了扩展与主仓库的构建耦合，代价是 SDK 升级需要发版到 crates.io 才能被扩展消费（多一步发布流程）。
 
@@ -599,7 +626,9 @@ fn produce_metrics(&self) -> Result<Vec<ExtensionMetricValue>> {
 }
 ```
 
-[Source: lib.rs L1477-L1521](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/src/lib.rs#L1477-L1521)设备级遥测（battery 等）通过 `device_metrics_write` capability 直接写入 NeoMind 设备指标存储，不走 produce_metrics 路径——这样前端设备面板能实时看到每个 e-paper 的电量和信号。
+[Source: lib.rs L1477-L1521](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/src/lib.rs#L1477-L1521)
+
+设备级遥测（battery 等）通过 `device_metrics_write` capability 直接写入 NeoMind 设备指标存储，不走 produce_metrics 路径——这样前端设备面板能实时看到每个 e-paper 的电量和信号。
 
 **前端组件 DisplayEditorCard**：这是 uink-rms-bridge 与 [案例 4 onvif-bridge](./4-onvif-bridge.md)（无前端）的关键差异。`DisplayEditorCard` 是一个 380x420px 的交互卡片，内含 Canvas 编辑器（支持文字 / 图片 / 矩形元素拖拽排布）、Markdown 编辑模态框、实时预览。
 
@@ -699,7 +728,7 @@ Markdown → Image 渲染是扩展最易出 bug 的部分（字体覆盖、CJK �
 
 扩展通过 [`metadata.json`](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/metadata.json) 声明 5 个构建目标：darwin-aarch64（macOS Apple Silicon）、darwin-x86_64（macOS Intel）、linux-x86_64、linux-aarch64、windows-x86_64。
 
-每个平台编译为独立的 `.nep` 文件（native extension package），通过 GitHub Releases 分发（`https://github.com/camthink-ai/NeoMind-Extensions/releases/download/v2.7.6/uink-rms-bridge-2.7.6-{platform}.nep`）。NeoMind Runtime 启动时根据当前平台自动下载对应 `.nep` 并 `dlopen` 加载。
+每个平台编译为独立的 `.nep` 文件（native extension package），通过 GitHub Releases 分发（例如 audit 快照 `https://github.com/camthink-ai/NeoMind-Extensions/releases/download/v2.7.6/uink-rms-bridge-2.7.6-{platform}.nep`；当前源仓库已推进至 **v2.12.0**）。NeoMind Runtime 启动时根据当前平台自动下载对应 `.nep`，并在独立的 `neomind-extension-runner` 子进程中加载。
 
 ### 生产演进历史（重点：该扩展是"演进痕迹最多"的案例之一）
 
@@ -714,7 +743,7 @@ Markdown → Image 渲染是扩展最易出 bug 的部分（字体覆盖、CJK �
 | v2.7.2 | [`cd075d5`](https://github.com/camthink-ai/NeoMind-Extensions/commit/cd075d5) | 版本 bump |
 | v2.7.4 | [`8e81400`](https://github.com/camthink-ai/NeoMind-Extensions/commit/8e81400) | 版本 bump（OCR 批量识别优化附带） |
 | v2.7.5 | [`d2db401`](https://github.com/camthink-ai/NeoMind-Extensions/commit/d2db401) | release |
-| v2.7.6 | [`1e9a1f1`](https://github.com/camthink-ai/NeoMind-Extensions/commit/1e9a1f1) | 当前版本 |
+| v2.7.6 | [`1e9a1f1`](https://github.com/camthink-ai/NeoMind-Extensions/commit/1e9a1f1) | audit 时点快照版本（当前源仓库已推进至 v2.12.0） |
 
 ### 厂商云依赖风险
 
@@ -758,7 +787,7 @@ uink-rms-bridge 的 `src/` 目录**只有 `lib.rs` 一个文件，共 2250 行**
 | 2026-05-2x | [`39587eb`](https://github.com/camthink-ai/NeoMind-Extensions/commit/39587eb) | SDK 0.6.3 远程 crate 化（解耦 workspace） |
 | 2026-05-2x | [`24b47d2`](https://github.com/camthink-ai/NeoMind-Extensions/commit/24b47d2) | v2.7.0 版本 bump |
 | 2026-06-xx | [`422ba8d`](https://github.com/camthink-ai/NeoMind-Extensions/commit/422ba8d) | 安全加固（JWT 链强化） |
-| 2026-06-xx | [`1e9a1f1`](https://github.com/camthink-ai/NeoMind-Extensions/commit/1e9a1f1) | v2.7.6 当前版本 |
+| 2026-06-xx | [`1e9a1f1`](https://github.com/camthink-ai/NeoMind-Extensions/commit/1e9a1f1) | v2.7.6（audit 时点版本；当前源仓库为 v2.12.0） |
 
 ### 与 4 onvif-bridge 完整对比（协议桥接双子星）
 
@@ -812,4 +841,4 @@ uink-rms-bridge 是 NeoMind 生态中**唯一一个前后端一体的厂商专�
 
 ---
 
-*源仓库版本: v2.7.6 | SDK: 0.6 | 最后 audit: 2026-06-23*
+*源仓库版本: v2.12.0 | SDK: 0.7.1 (platform 0.8.1) | 最后 audit: 2026-06-23 | 最后更新：2026-12-12*

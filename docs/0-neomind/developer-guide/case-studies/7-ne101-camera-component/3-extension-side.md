@@ -26,7 +26,7 @@ ne101_camera 组件最容易被误解的一点是：它看起来在做「AI 物�
 
 当用户在 `AdvancedPanel` 里把总开关打开并从下拉框选择了一个扩展（例如 `locate-anything`）后，组件的 `generateTransformJsCode` 会把扩展 ID 写进生成的 Transform 代码的 `extensions.invoke()` 调用里，Transform 在主控沙箱执行时由平台负责把调用路由到对应扩展的 HTTP/RPC 端点。
 
-这个「组件 + 可插拔扩展」契约是 NeoMind 生态 AI 复用的**模板**：一个组件，N 个推理后端。同一个 ne101_camera 组件，搭配 `locate-anything` 就是「开放词汇目标检测」，搭配 `ocr-device-inference` 就是「OCR 文字识别」，搭配 `yolo-device-inference` 就是「边缘设备端 YOLOv8 推理」。
+这个「组件 + 可插拔扩展」契约是 NeoMind 生态 AI 复用的**模板**：一个组件，N 个推理后端。同一个 ne101_camera 组件，搭配 `locate-anything` 就是「开放词汇目标检测」，搭配 `ocr-device-inference` 就是「OCR 文字识别」，搭配 `yolo-device-inference` 就是「面向设备抓拍图像的 YOLOv8 推理」。
 
 组件本身不需要知道这些扩展的内部实现，只需要知道如何调用它们、如何归一化它们的响应（见 [4.3](./4-data-contract.md)）。
 
@@ -50,7 +50,7 @@ graph LR
     SLOT["processingExtensionId<br/>用户在 AdvancedPanel 选择"]
     E1["locate-anything<br/>开放词汇目标检测"]
     E2["image-analyzer<br/>YOLOv8 服务端推理"]
-    E3["yolo-device-inference<br/>YOLOv8 设备端推理"]
+    E3["yolo-device-inference<br/>NeoMind 主机端 YOLOv8 推理"]
     E4["ocr-device-inference<br/>PaddleOCR 文字识别"]
 
     COMP --> SLOT
@@ -82,7 +82,7 @@ var AI_EXT_IDS = ['locate-anything', 'image-analyzer', 'yolo-device-inference', 
 
 - **`locate-anything`** —— 基于 Grounding DINO 风格的开放词汇目标检测，支持「找一只猫」「找红色汽车」这类自由文本描述（phrase），是四个扩展里模式最多（5 个）、能力最广的一个。
 - **`image-analyzer`** —— 服务端 YOLOv8 目标检测，固定类别集（COCO 80 类），不需要 phrase 输入，适合「数人头」「数车辆」这类标准检测场景。
-- **`yolo-device-inference`** —— 边缘设备端 YOLOv8 推理，与 `image-analyzer` 功能类似但推理发生在 NE101 设备本身（而非服务端），延迟更低、不占服务端 GPU。
+- **`yolo-device-inference`** —— 运行在 NeoMind 边缘主机/服务器上的 YOLOv8 推理扩展，负责处理 NE101 上传的抓拍图像（并非运行在 NE101 摄像头 MCU 固件上）。它与 `image-analyzer` 功能相近，但面向设备抓拍图像提供专用的命令与响应契约。
 - **`ocr-device-inference`** —— PaddleOCR 文字识别，返回文本块及其多边形包围盒，用于「车牌识别」「告示牌文字提取」场景。
 
 这个白名单在 `AdvancedPanel` 的扩展加载逻辑里被使用，位于 [`bundle.js` L1488-L1491](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1488-L1491)。组件调用 `window.neomind.listExtensions()` 拿到平台所有已安装扩展的列表，然后用白名单做过滤：
@@ -439,4 +439,4 @@ function getExtMode(extensionId, templateName) {
 
 ---
 
-*最后更新: 2026-06-23*
+*最后更新：2026-12-12*

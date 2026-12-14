@@ -270,7 +270,7 @@ graph LR
   var AI_EXT_IDS = ['locate-anything', 'image-analyzer', 'yolo-device-inference', 'ocr-device-inference'];
 ```
 
-Source: [`bundle.js` L144`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L144-L144)
+Source: [`bundle.js` L144](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L144-L144)
 
 When the user switches `processingExtensionId` via the `ExtDropdown` ([L1371-L1446](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1371-L1446)) in AdvancedPanel:
 
@@ -310,7 +310,7 @@ function ExtDropdown(props) {
         }
 ```
 
-Source: [`bundle.js` L1489-L1491`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1489-L1491)
+Source: [`bundle.js` L1489-L1491](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1489-L1491)
 
 (b) the main component's effect detects the `processingExtId` change and calls `generateTransformJsCode(pipe)` to regenerate the Transform JS ([L277-L278](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L277-L278)), using the new extension's `mode.command` / `mode.imageArg` / `mode.responseType` in `extensions.invoke`;
 
@@ -319,7 +319,7 @@ Source: [`bundle.js` L1489-L1491`](https://github.com/camthink-ai/NeoMind-Dashbo
     L.push('  ' + imageArg + ': __imageData');
 ```
 
-Source: [`bundle.js` L277-L278`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L277-L278)
+Source: [`bundle.js` L277-L278](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L277-L278)
 
 (c) the detection normalizer switches based on `responseType`: `boxes_x1y1x2y2` runs `[x1,y1,x2,y2]` to bbox object conversion, `objects_bbox` / `detections_bbox` already use the bbox object shape directly, and `ocr_text_blocks` additionally converts object coordinates to arrays and renders polygons (commits [`403c0f1`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/commit/403c0f1) + [`b746c02`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/commit/b746c02)).
 
@@ -336,7 +336,7 @@ The most critical regression assertion was introduced by commit [`8656148`](http
     if (extensionId === 'locate-anything') L.push(',  nms_iou_threshold: 0.5');
 ```
 
-Source: [`bundle.js` L281-L282`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L281-L282)
+Source: [`bundle.js` L281-L282](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L281-L282)
 
 The matrix verifies "the JS generated when switching to locate-anything contains `nms_iou_threshold`; switching away makes this field disappear", preventing the NMS parameter from leaking into extensions that don't support it (which would cause `image-analyzer` to error with "unknown parameter").
 
@@ -368,15 +368,15 @@ stateDiagram-v2
 
 ## `source_ts` Alignment Verification
 
-**`source_ts` (source timestamp) is ne101_camera's core mechanism for preventing "ghost detections"**. Cameras push 2-5 new frames per second, AI inference takes 200-800ms, which means **by the time the inference result returns, the displayed frame may already be the next one** — if you just draw the previous frame's detections on the current frame, you get a ghost: "the person has already walked out of frame, but the detection box stays in place".
+**`source_ts` (source timestamp) is ne101_camera's core mechanism for preventing "ghost detections"**. While NE101 normally operates on low-power event-triggered or scheduled snapshots (and can upload back-to-back images during high-frequency test or burst captures), AI inference takes 200-800ms, which means **by the time the inference result returns, the displayed frame may already be the next capture** — if you just draw the previous frame's detections on the current frame, you get a ghost: "the person has already walked out of frame, but the detection box stays in place".
 
-The `source_ts` solution: the Transform JS emits `source_ts` alongside detections (taken from the input image's `ts` / `timestamp` field, [`bundle.js` L436`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L436-L436)), and the main component strictly compares `source_ts` against the current image's `imgTs` when receiving virtual data — only matching pairs are displayed.
+The `source_ts` solution: the Transform JS emits `source_ts` alongside detections (taken from the input image's `ts` / `timestamp` field, [`bundle.js` L436](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L436-L436)), and the main component strictly compares `source_ts` against the current image's `imgTs` when receiving virtual data — only matching pairs are displayed.
 
 ```js
     L.push('out[\'' + pfx + 'source_ts\'] = input_raw && (input_raw.ts || input_raw.timestamp) || null;');
 ```
 
-Source: [`bundle.js` L436`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L436-L436)
+Source: [`bundle.js` L436](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L436-L436)
 
 The alignment logic is a three-state machine defined in [`bundle.js` L858-L874](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L858-L874):
 
@@ -416,7 +416,7 @@ The side effect of this mechanism is "detection box flicker" (show-hide-show) wh
 In industrial vision scenarios, "misaligned detection" is more harmful than "temporarily no detection" — the former causes user misjudgment, the latter is just UI flicker. Strict `source_ts` matching prioritizes correctness over smoothness, preferring a brief absence of detection boxes over showing misaligned detections. This is standard practice in industrial vision systems and a typical expression of the "determinism first" philosophy.
 :::
 
-Commit [`e3a70be`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/commit/e3a70be) also fixed a related pit: the backend serializes detection results as JSON strings, so the frontend must `JSON.parse` before comparing (L856-L857), otherwise `typeof vDet === 'string'` never equals `imgTsVal` (a number).
+Commit [`e3a70be`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/commit/e3a70be) also fixed a related pit: the backend serializes detection results as JSON strings, so the frontend must `JSON.parse` first (L857), otherwise `vDet` remains a string (`typeof vDet === 'string'`) and `Array.isArray(vDet)` always evaluates to `false`, silently skipping all detections.
 
 ```mermaid
 stateDiagram-v2
@@ -448,7 +448,7 @@ The NeoMind platform provides two data channels for each device component:
 1. **WebSocket push** — high-frequency small data (battery, temperature, ts), multiple times per second
 2. **REST polling** — low-frequency large data (image base64 / URL, inference results), at second-level intervals.
 
-ne101_camera merges the three streams at [`bundle.js` L631`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L631-L631) with a single `Object.assign({}, wsValues, imageData || {}, virtualDataState[0] || {})`:
+ne101_camera merges the three streams at [`bundle.js` L631](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L631-L631) with a single `Object.assign({}, wsValues, imageData || {}, virtualDataState[0] || {})`:
 
 ```js
     // Merge: WS values as base (real-time small metrics), REST image data overlay, virtual metrics
@@ -460,7 +460,7 @@ ne101_camera merges the three streams at [`bundle.js` L631`](https://github.com/
     if (typeof rawImageSrc !== 'string') rawImageSrc = null;
 ```
 
-Source: [`bundle.js` L630-L636`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L630-L636)
+Source: [`bundle.js` L630-L636](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L630-L636)
 
 **The merge order is strictly WS-base → REST-overlay → virtual** — WS provides the baseline of real-time small metrics, REST overlays the image field with the latest image, and virtual data (Transform output of detections) covers detection-related fields last.
 
@@ -566,4 +566,4 @@ With no type checker, linter or bundler as a safety net, **determinism is the on
 
 ---
 
-*Last updated: 2026-06-23*
+*Last updated: 2026-12-12*

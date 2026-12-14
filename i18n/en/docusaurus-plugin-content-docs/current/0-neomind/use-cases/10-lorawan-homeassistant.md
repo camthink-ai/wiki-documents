@@ -46,7 +46,7 @@ Both bridges are standard NeoMind extensions: after installation, everything is 
 
 Both bridges are installed from the extension Marketplace (market version 2.12+):
 
-1. Open the **Extensions** page in NeoMind, click the **Marketplace** button in the toolbar (globe icon) to open the Marketplace dialog, search for `lorawan-bridge`, and click **Install**;
+1. Open **Settings → AI & Capabilities → Extensions** in NeoMind, click the **Marketplace** button in the toolbar (globe icon) to open the Marketplace dialog, search for `lorawan-bridge`, and click **Install**;
 2. Search for and install `homeassistant-bridge` the same way;
 3. After installation, open the extension detail page and confirm the status is **Running**.
 
@@ -596,4 +596,4 @@ Metrics and devices from both bridges are consumed like any other integration:
 
 ---
 
-*Last updated: 2026-10-21*
+*Last updated: 2026-12-12*

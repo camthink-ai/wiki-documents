@@ -130,7 +130,7 @@ graph LR
 
 1. **Helper 层**（[L7-L230](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L7-L230)）：纯函数工具集——`batteryMeta`、`formatValue`、`unitStr`、`timeAgo`、`getVal`、`getFirst`、`classColor`、`pipeRois`、`PinIcon`、`ModeIcon`。无 React 依赖、无状态、无副作用，可以单独抽出来跑在 Node.js 里做单元测试。
 2. **Template 引擎层**（[L239-L456](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L239-L456)）：`generateTransformJsCode(pipe)` + `fillTemplate` —— 从 pipeline 配置生成 Transform 的 JS 代码字符串。纯字符串拼接，无 React。
-3. **Main component 层**（[L472-L1332](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L472-L1332)）：`NE101CameraPanel(props)` —— 主组件，包含所有 hooks、effects、JSX 渲染逻辑。861 行，是五层中最重的一层。
+3. **Main component 层**（[L472-L1320](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L472-L1320)）：`NE101CameraPanel(props)` —— 主组件，包含所有 hooks、effects、JSX 渲染逻辑，是五层中最重的一层。
 4. **Shared UI 层**（[L1321-L1348](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1321-L1348)）：shadcn CSS 类常量（`INPUT_CLS` / `LABEL_CLS` / `FIELD_CLS` / `DESC_CLS`）+ `SwitchControl` 按钮工厂。
 5. **Settings panels 层**（[L1353-L1969](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1353-L1969)）：`ConfigPanel`（Display tab，5 行空壳）、`AdvancedPanel`（Advanced tab，522 行重逻辑）、`ExtDropdown`（shadcn 风格下拉框）、`imeInput`（uncontrolled 输入工厂）。
 
@@ -197,7 +197,7 @@ function NE101CameraPanel(props) {
 }
 ```
 
-Source: [`bundle.js` L472-L1332](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L472-L1332)
+Source: [`bundle.js` L472-L1320](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L472-L1320)
 
 ```js
 // Layer 4: Shared UI 层 L1321-L1348（CSS 类常量 + SwitchControl）
@@ -248,7 +248,7 @@ graph TB
     subgraph IIFE["IIFE 闭包作用域（1972 行）"]
         L1["① Helper 层 L7-L230<br/>batteryMeta / formatValue / classColor<br/>getVal / getFirst / pipeRois / PinIcon"]
         L2["② Template 引擎层 L239-L456<br/>generateTransformJsCode<br/>fillTemplate"]
-        L3["③ Main component 层 L472-L1332<br/>NE101CameraPanel(props)<br/>hooks / effects / JSX"]
+        L3["③ Main component 层 L472-L1320<br/>NE101CameraPanel(props)<br/>hooks / effects / JSX"]
         L4["④ Shared UI 层 L1321-L1348<br/>INPUT_CLS / LABEL_CLS<br/>SwitchControl"]
         L5["⑤ Settings panels 层 L1353-L1969<br/>ConfigPanel / AdvancedPanel<br/>ExtDropdown / imeInput"]
         EXPORT["return { default, ... }<br/>L1971-L1972"]
@@ -466,7 +466,7 @@ Source: [`bundle.js` L1363-L1448](https://github.com/camthink-ai/NeoMind-Dashboa
 
 NeoMind Dashboard 的 UI 使用 [shadcn/ui](https://ui.shadcn.com/) 组件库构建。shadcn/ui 的特点不是「安装一个 npm 包」，而是**把组件源码复制到项目的 `components/ui/` 目录**——这意味着平台页面上已经加载了 shadcn 的 Tailwind CSS 类定义（如 `bg-background` / `text-muted-foreground` / `data-[state=checked]:bg-primary`）。
 
-ne101_camera 的组件**无法 import 这些 shadcn 组件**（IIFE 没有模块解析），但它可以**复刻 shadcn 组件的 className 字符串**，让 Tailwind 的 JIT 编译器（已经在平台上运行）把同样的样式应用到组件的 DOM 元素上。
+ne101_camera 的组件**无法 import 这些 shadcn 组件**（IIFE 没有模块解析），但它可以**复刻 shadcn 组件的 className 字符串**——这些类名已在宿主应用的 Vite 构建期编译进宿主 CSS bundle（而非依赖运行时 JIT 扫描 DOM），因此组件 DOM 元素可以直接匹配相同的样式规则。
 
 这就是「shadcn CSS 类复刻」策略：把 shadcn 组件源码里的 `className="..."` 字符串**逐字复制**到 IIFE 的常量或 JSX 里。查看 Shared UI 层：[`bundle.js` L1321-L1348](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1321-L1348)。
 
@@ -483,11 +483,11 @@ var DESC_CLS = 'text-sm text-muted-foreground';
 
 `INPUT_CLS`（[L1325](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1325-L1325)）是从平台的 `components/ui/input.tsx` 文件里**逐字复制**的 className。
 
-只要平台上的 Tailwind 编译器扫描到了这些类名（它会的，因为 shadcn 的 Input 组件在平台其它地方也被使用），ne101_camera 的 `<input>` 元素就会获得与平台原生 Input 完全一致的视觉表现——包括 hover、focus、disabled 状态。
+只要宿主 Vite 构建期已经把这些类名编译进宿主 CSS bundle（它会的，因为 shadcn 的 Input 组件在宿主其它页面也被使用），ne101_camera 的 `<input>` 元素就会获得与平台原生 Input 完全一致的视觉表现——包括 hover、focus、disabled 状态。
 
 **SwitchControl：用 `data-state` 触发 shadcn Switch 的 CSS 规则**。查看源码：[`L1334-L1348`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1334-L1348)。shadcn 的 Switch 组件用 `data-[state=checked]:bg-primary` 这个 Tailwind 变体来控制开关颜色——`data-state` 属性为 `checked` 时背景变为主题色，为 `unchecked` 时为输入框灰色。
 
-`SwitchControl` 手动构建了一个 `<button role="switch" data-state={checked ? 'checked' : 'unchecked'}>`，className 里包含 `data-[state=checked]:bg-primary data-[state=unchecked]:bg-input`，完全匹配 shadcn Switch 的 DOM 契约。Tailwind 编译器看到这些类名，生成的 CSS 规则与平台 Switch 组件完全一致。
+`SwitchControl` 手动构建了一个 `<button role="switch" data-state={checked ? 'checked' : 'unchecked'}>`，className 里包含 `data-[state=checked]:bg-primary data-[state=unchecked]:bg-input`，完全匹配 shadcn Switch 的 DOM 契约。宿主构建期输出的 CSS bundle 已包含这些类名对应的规则，因此渲染样式与平台 Switch 组件完全一致。
 
 ```js
 // bundle.js L1334-L1348
@@ -540,7 +540,7 @@ Source: [`bundle.js` L1371-L1446](https://github.com/camthink-ai/NeoMind-Dashboa
 - **选择**：逐字复制 shadcn 组件的 className 字符串到 IIFE 常量/JSX。
 - **备选方案 A**：用内联样式（`style={{ background: 'hsl(var(--background))' }}`）。否决理由：内联样式**无法匹配 Tailwind 的伪类和状态变体**——`hover:` / `focus-visible:` / `data-[state=checked]:` 这些选择器只能通过 CSS 类或 `<style>` 标签实现，不能写在 `style` 属性里。内联样式只能做静态样式，交互状态（hover 变色、focus 描边）全部丢失。
 - **备选方案 B**：请求平台暴露一个组件注册 API（如 `window.neomind.ui.Input`），让组件从平台「借」shadcn 组件实例。否决理由：平台目前没有暴露这样的 API（见 [2.1](./2-architecture.md) 的注入三连，只注入了 `React` + `jsxRuntime`）。设计这样一个 API 需要考虑版本兼容、props 契约、样式隔离等一系列问题，短期内不会实现。className 复刻是当前唯一可行的方案。
-- **理由**：className 复刻利用了 Tailwind JIT 编译器的全局扫描机制——只要类名出现在 DOM 里（无论是平台的 shadcn 组件还是 ne101_camera 的 JSX），Tailwind 就会生成对应的 CSS 规则。这让 ne101_camera 的视觉效果与平台原生组件**像素级一致**，且无需任何额外依赖。
+- **理由**：className 复刻复用的是宿主应用在 Vite 构建期已编译进宿主 CSS bundle 的 Tailwind 样式规则（而非运行时 JIT 扫描 DOM）——只要类名与宿主已使用的 shadcn 组件一致，组件的 JSX 就能直接命中这些规则，让 ne101_camera 的视觉效果与平台原生组件**像素级一致**，且无需任何额外依赖。
 - **代价**：如果平台升级 shadcn 组件（修改了 Input 的 className），ne101_camera 的复刻版本会**不同步**——平台的 Input 变了 padding，ne101_camera 的 `INPUT_CLS` 还是旧的。这需要组件维护者定期同步 className 字符串。实践中这个代价可以接受：shadcn 组件的 className 很少大改，且差异通常是视觉上的微小调整（如 padding 从 `py-2` 变成 `py-2.5`），不会破坏功能。
 
 ---
@@ -553,11 +553,11 @@ Source: [`bundle.js` L1371-L1446](https://github.com/camthink-ai/NeoMind-Dashboa
 |------|------|----------|------|
 | **IIFE 注入范式** | `var React = window.React` + IIFE 闭包（[L1-L5](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1-L5)） | ESM bundle / UMD | 平台保证单 React 实例，IIFE 从机制上杜绝多实例；零构建，`<script>` 标签直接加载 |
 | **多键导出对象** | `return { default, NE101CameraPanel, ConfigPanel, AdvancedPanel }`（[L1971](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1971-L1971)） | 单个 default 函数 | 平台需独立寻址配置面板；`default` + 命名导出双暴露兼容新旧加载器 |
-| **单 IIFE 五层结构** | 按行号分五层（helper / template / main / shared UI / panels），函数提升解决跨层调用（[L7](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L7-L230) / [L239](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L239-L456) / [L472](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L472-L1332) / [L1321](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1321-L1348) / [L1353](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1353-L1969)） | 拆成 ESM 模块 / class 组织 | 零构建 + 闭包作用域 = 无需打包器的模块化；函数提升消除顺序依赖 |
+| **单 IIFE 五层结构** | 按行号分五层（helper / template / main / shared UI / panels），函数提升解决跨层调用（[L7](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L7-L230) / [L239](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L239-L456) / [L472](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L472-L1320) / [L1321](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1321-L1348) / [L1353](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1353-L1969)） | 拆成 ESM 模块 / class 组织 | 零构建 + 闭包作用域 = 无需打包器的模块化；函数提升消除顺序依赖 |
 | **无条件顶层 hooks** | 所有 hooks 在函数顶部无条件调用，条件逻辑放 JSX 里（[L1522-L1534](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1522-L1534)，commit [`0601cd4`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/commit/0601cd4)） | 条件 hooks + 守卫 | React Rules of Hooks 硬性约束，hook 调用顺序不一致直接导致 #310 崩溃 |
 | **uncontrolled input** | `defaultValue` + `onChange` 单向同步（[L1459-L1468](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1459-L1468)，commit [`b060a25`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/commit/b060a25)） | controlled `value`+state / hooks-in-factory | IME 安全、无 hooks、永远响应输入；工厂函数里不能用 hooks |
 | **Display + Advanced 双面板** | `ConfigPanel`（空壳，[L1353-L1357](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1353-L1357)）+ `AdvancedPanel`（重逻辑，[L1363-L1969](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1363-L1969)） | 单个大表单 | 匹配平台 Display/Advanced 双 tab 用户心理模型；普通用户不被高级字段吓到 |
-| **shadcn CSS 类复刻** | 逐字复制 className 字符串（[L1321-L1348](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1321-L1348)） | 内联样式 / 请求平台组件 API | Tailwind JIT 全局扫描让复刻类名获得一致样式；内联样式无法匹配 hover/focus 伪类 |
+| **shadcn CSS 类复刻** | 逐字复制 className 字符串（[L1321-L1348](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1321-L1348)） | 内联样式 / 请求平台组件 API | 复用 Vite 构建期编译进宿主 CSS bundle 的规则让复刻类名获得一致样式；内联样式无法匹配 hover/focus 伪类 |
 
 :::tip 核心原则
 
@@ -585,4 +585,4 @@ Source: [`bundle.js` L1371-L1446](https://github.com/camthink-ai/NeoMind-Dashboa
 
 ---
 
-*最后更新: 2026-06-23*
+*最后更新：2026-12-12*

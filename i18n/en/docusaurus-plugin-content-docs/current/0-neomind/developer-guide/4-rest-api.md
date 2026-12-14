@@ -2,6 +2,7 @@
 description: "NeoMind REST API reference: OpenAPI spec and tooling (Scalar console / code generation / Apifox import), auth (JWT + API Key), unified response format, main endpoint groups (devices / dashboards / rules / agents / messages / extensions / data-push / LLM backends), public endpoints, error format."
 keywords: [NeoMind, REST API, OpenAPI, Swagger, HTTP, JWT, API Key, code generation]
 tags: [NeoMind, Developer Guide]
+sidebar_label: "REST API Reference"
 ---
 
 # REST API Reference
@@ -14,7 +15,7 @@ The NeoMind backend serves a REST API on Axum. This page is an **integrator's ov
 |------|-------|
 | Base URL | `http://<SERVER_IP>:9375/api` |
 | Interactive API console | `http://<SERVER_IP>:9375/api/docs` (Scalar — browse and debug) |
-| OpenAPI 3 spec | `GET /api/docs/openapi.json` (as of 1.2.2: 360 operations, 284 paths, 142 schemas) |
+| OpenAPI 3 spec | `GET /api/docs/openapi.json` (as of 1.5.0: `393` `paths()` operations / `384` `#[utoipa::path]` annotations across `306` unique paths, `149` schemas, `38` tags) |
 | Machine-readable route list (with auth classes) | `GET /api/docs/routes.json` |
 | Endpoint definitions (source) | `crates/neomind-api/src/server/router.rs` |
 | Default port | 9375 (override with `--port` or the `NEOMIND_PORT` env var) |
@@ -23,7 +24,7 @@ The NeoMind backend serves a REST API on Axum. This page is an **integrator's ov
 
 ## OpenAPI Spec & Tooling
 
-As of **0.9.24** (the 0.9.x line is the legacy platform version line — the current line is 1.2.x; same for the version notes below) the OpenAPI 3.0 spec covers **every** REST operation — all non-wildcard operations carry full annotations (the other 4 are wildcard routes; see "Honest limits" below), all schemas are registered and every `$ref` resolves (as of 1.2.2: 360 operations, 142 schemas). You can import the spec into any standards-compliant tool or generate a typed client directly.
+As of **0.9.24** (the 0.9.x line is the legacy platform version line — the current line is 1.5.0; same for the version notes below) the OpenAPI 3.0 spec covers **every** REST operation — all non-wildcard operations carry full annotations (the other 4 are wildcard routes; see "Honest limits" below), all schemas are registered and every `$ref` resolves (as of 1.5.0: `393` `paths()` operations / `384` `#[utoipa::path]` annotations across `306` unique paths, `149` schemas). You can import the spec into any standards-compliant tool or generate a typed client directly.
 
 ### Download the spec
 
@@ -37,7 +38,7 @@ curl -o neomind-openapi.json http://<SERVER_IP>:9375/api/docs/openapi.json
 
 Open `/api/docs` in a browser — nothing to install:
 
-1. The left tree groups endpoints by domain tag (devices, rules, agents, dashboards … 39 groups); expand any endpoint to see its parameters, request-body schema and documented response codes;
+1. The left tree groups endpoints by domain tag (devices, rules, agents, dashboards … 38 groups); expand any endpoint to see its parameters, request-body schema and documented response codes;
 2. Click an endpoint → **Try it out** → fill in parameters/body → **Execute**; the real response (headers and timing included) appears on the right;
 3. **Auth**: the spec itself embeds no security definitions (auth classes are in the table below; the per-endpoint authority is `routes.json`). When debugging protected endpoints, add the header manually — in the console's parameter area add `X-API-Key: <your key>` (or `Authorization: Bearer <jwt>`) to the request;
 4. The console's top-right corner exports the spec file (OpenAPI JSON).
@@ -114,6 +115,14 @@ X-API-Key: <key>
 
 API Keys are independent of user sessions and can be scoped and set to expire.
 
+### 3-Role RBAC Model (`Admin` / `User` / `Viewer`)
+
+NeoMind enforces three access tiers in `crates/neomind-api/src/server/router.rs`:
+
+- **`Admin`**: full access; exclusively owns high-privilege routes (extension install/uninstall/config, LLM backend mutations & activation, built-in LLM model/runtime control, system self-upgrade, retention mutation, skill writes, IM bridges, user admin, etc.); API keys must carry wildcard `*`
+- **`User`**: standard operational read/write & execution (devices, dashboards, rules, agents, messages, chat sessions, read-only skill matching, etc.)
+- **`Viewer`**: read-only access to protected resources; mutations and device actuation are blocked, while read-only `POST` validation/preview endpoints (`/agents/plan-preview`, `/agents/validate-cron`, `/agents/validate-llm`, `/skills/match`, `/skills/validate`, `/mentions/resolve`, and `/agents/:id/executions/details`) remain allowed
+
 ### Public Endpoints (No Auth)
 
 A handful of endpoints are open:
@@ -158,9 +167,11 @@ A handful of endpoints are open:
 
 HTTP status codes follow convention: 4xx client errors, 5xx server errors. Pull the human-readable text from `error.message`.
 
+> **Unified error envelope since 0.9.24**: Auth failures (401/403) and rate-limiting (429) previously returned a different shape (`error` as a plain string without `success`); they now match the envelope above with `code` set to `UNAUTHORIZED`, `FORBIDDEN`, or `RATE_LIMITED`. A single deserializer handles every error path. Rate-limited responses also include a `Retry-After` header.
+
 ## Field Naming Convention
 
-> **Important gotcha**: the backend returns **snake_case** (e.g. `data_source`), the frontend uses **camelCase** (e.g. `dataSource`). The frontend converts every API response via `web/src/store/persistence/types.ts::fromDashboardDTO()`. When you parse the JSON yourself as an integrator, trust the backend's snake_case.
+> **Important gotcha**: the backend returns **snake_case** (e.g. `data_source`), the frontend uses **camelCase** (e.g. `dataSource`). The frontend converts dashboard API responses via `web/src/store/persistence/types.ts::fromDashboardDTO()`. When you parse the JSON yourself as an integrator, trust the backend's snake_case.
 
 > This page targets integrators and script authors. UI-level operations live in the [User Guide](../user-guide/1-install-setup.md).
 
@@ -180,8 +191,8 @@ HTTP status codes follow convention: 4xx client errors, 5xx server errors. Pull 
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | `/devices` | List devices |
-| POST | `/devices` | Create device (requires `connection_config: {}` even if empty) |
-| GET | `/devices/:id` | Device detail (metrics + commands; `status` is three-state: `online` / `offline` (seen before, timed out) / `disconnected` (never seen)) |
+| POST | `/devices` | Create device (requires `connection_config: {}` even if empty). **Note upsert semantics**: if `device_id` already exists, its name and config are **replaced**, and the response includes `updated_existing: true` to indicate an overwrite |
+| GET | `/devices/:id` | Device detail (metrics + commands; `status` is **four-state**: `online` / `connectedIdle` / `offline` / `disconnected`, alongside an independent `transport_connected` boolean) |
 | GET | `/devices/:id/current` | Current values for all device metrics |
 | PUT | `/devices/:id` | Update device. `offline_timeout_secs` tri-state: **absent** = keep current, `null` = clear override (fall back to template/global), number = set (30–86400 seconds) |
 | DELETE | `/devices/:id` | Delete device |
@@ -222,8 +233,10 @@ Query parameters for `GET /devices/:id/telemetry` (timestamps are always **Unix 
 | GET | `/dashboards/:id` | Dashboard detail |
 | PUT | `/dashboards/:id` | Update dashboard (including layout) |
 | DELETE | `/dashboards/:id` | Delete dashboard |
+| GET | `/dashboards/:id/snapshot` | Get a dashboard data snapshot |
 | POST | `/dashboards/:id/share` | Generate a share link (with expiration) |
 | GET | `/share/:token` | Access a shared dashboard (no auth) |
+| GET | `/share/:token/snapshot` | Get a shared dashboard data snapshot (no auth) |
 
 ### Rules
 
@@ -249,35 +262,59 @@ Query parameters for `GET /devices/:id/telemetry` (timestamps are always **Unix 
 
 Condition types: `comparison` / `range` / `logical`. Action types: `notify` / `execute` / `trigger_agent`. Trigger types: `data_change` / `schedule` / `manual`.
 
-### Agents
+### Agents (V2)
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/agents` | List agents |
-| POST | `/agents` | Create agent |
-| GET | `/agents/:id` | Agent detail |
-| PUT | `/agents/:id` | Update agent |
-| DELETE | `/agents/:id` | Delete agent |
+| GET / POST | `/agents` | List / create agents |
+| GET / PUT / DELETE | `/agents/:id` | Get / update / delete an agent |
+| GET | `/agents/tools` | List tools available to agents |
+| GET | `/agents/schema` | Get agent configuration schema |
+| POST | `/agents/plan-preview` / `/agents/test-preview` | Preview execution plan / test-run preview before creation |
+| POST | `/agents/validate-cron` / `/agents/validate-llm` | Validate cron expression / LLM backend availability |
 | POST | `/agents/:id/status` | Control execution (body `{"status": "active"}` / `"paused"`) |
-| GET | `/agents/:id/executions` | Execution history |
+| POST | `/agents/:id/execute` / `/agents/:id/invoke` | Trigger execution / synchronous invoke |
+| POST | `/agents/:id/dry-run` / `/agents/:id/test` | Dry-run (no persisted side effects) / test run |
+| GET | `/agents/:id/explain-last` / `/agents/:id/latest-execution` | Explain last decision / fetch latest execution summary |
+| GET | `/agents/:id/executions` / `/agents/:id/executions/:eid` | Execution history list / single execution detail |
+| POST | `/agents/:id/executions/details` | Batch fetch execution details |
+| GET / DELETE | `/agents/:id/memory` | Read / clear agent memory |
+| GET | `/agents/:id/stats` / `/agents/:id/available-resources` | Run statistics / bindable resources |
+| GET / POST / DELETE | `/agents/:id/messages` (and `DELETE /agents/:id/messages/:message_id`) | Read / send / clear user messages to an agent |
 
 > **Required fields for create**: `user_prompt` (required), `schedule: {"schedule_type": "..."}` (required). When no resources are bound, also set `execution_mode: "free"`. **Structured output** is supported: pass `output_schema` (a JSON Schema) at creation time and the agent's execution result is constrained to it; `operator_config` configures the execution policy for operator-style agents.
 
+### Skills
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | `/skills` | List built-in and user skills |
+| GET | `/skills/:id` | Get skill detail |
+| POST | `/skills` | Create a user skill (admin) |
+| PUT / DELETE | `/skills/:id` | Update / delete a user skill (admin) |
+| POST | `/skills/match` | Match relevant skills against input text |
+| POST | `/skills/validate` | Validate skill Markdown and frontmatter |
+| POST | `/skills/reload` | Reload skills from `data/skills/` (admin) |
+
 ### Builtin LLM
 
-Management endpoints for the platform's built-in (local-model) LLM runtime, all under the `/builtin-llm` prefix (9 endpoints, as of 1.2.2):
+Management endpoints for the platform's built-in (local-model and standalone llama.cpp runtime) LLM service, all under the `/builtin-llm` prefix (**15 endpoints**):
 
 | Method | Path | Description |
 |--------|------|-------------|
 | GET | `/builtin-llm/status` | Built-in LLM runtime status |
 | GET | `/builtin-llm/models` | List available built-in models |
+| GET | `/builtin-llm/runtime` | Inspect standalone llama.cpp runtime version and hardware variant |
 | DELETE | `/builtin-llm/model` | Delete the current model |
 | POST | `/builtin-llm/download` | Download a model (**long task**, see "Honest limits") |
 | POST | `/builtin-llm/download/cancel` | Cancel an in-flight download |
 | POST | `/builtin-llm/import-local` | Import a local model file (**long task**) |
 | POST | `/builtin-llm/upload-model` | Upload a model file (**long task**) |
 | POST | `/builtin-llm/activate` | Activate a specific model |
-| POST | `/builtin-llm/restart` | Restart the built-in LLM runtime |
+| POST | `/builtin-llm/restart` / `/builtin-llm/stop` | Restart / stop the built-in LLM runtime |
+| POST | `/builtin-llm/runtime/check` | Check for standalone llama.cpp runtime updates |
+| POST | `/builtin-llm/runtime/variant` | Switch hardware acceleration variant (`cpu` / `cuda` / `vulkan` / `jetson`) |
+| POST | `/builtin-llm/runtime/upgrade` / `/builtin-llm/runtime/revert` | Upgrade / revert the standalone llama.cpp runtime |
 
 ### LLM Backends
 
@@ -286,9 +323,13 @@ Management endpoints for the platform's built-in (local-model) LLM runtime, all 
 | GET | `/llm-backends` | List backends |
 | POST | `/llm-backends` | Add backend (Ollama / OpenAI / Anthropic / …) |
 | GET | `/llm-backends/:id` | Backend detail (includes probed capabilities) |
-| PUT | `/llm-backends/:id` | Update backend |
-| DELETE | `/llm-backends/:id` | Delete backend |
+| PUT / DELETE | `/llm-backends/:id` | Update / delete backend |
+| POST | `/llm-backends/:id/activate` / `/llm-backends/:id/test` | Activate backend / test connectivity |
 | PATCH | `/llm-backends/:id/capabilities` | Manually override capability (body `{"multimodal": true}` / `false` / `null`, null clears) |
+| GET | `/llm-backends/model-capabilities` | Query LiteLLM model capability registry |
+| GET | `/llm-backends/ollama/models` | List available models from local Ollama |
+| GET | `/llm-backends/llamacpp/server-info` | Inspect external llama.cpp server info |
+| POST | `/llm/generate` | One-shot LLM generation (no chat session created) |
 
 ### Sessions (Chat)
 
@@ -326,9 +367,28 @@ Management endpoints for the platform's built-in (local-model) LLM runtime, all 
 | GET | `/extensions/:id/commands` | List extension commands |
 | POST | `/extensions/:id/command` | Execute an extension command |
 | GET | `/extensions/:id/components` | Dashboard components provided by the extension |
+| GET / WS | `/extensions/:id/stream` | Extension stream session (Push-mode real-time frames; see [Realtime API](#realtime-api)) |
 
 > **Marketplace component install** (`POST /frontend-components/market/install`, since 0.9.24): failures return real 4xx/5xx (component not found, marketplace unreachable, …) instead of HTTP 200 wrapping `success:false` — clients branching on status codes are now reliable.
-| GET / WS | `/extensions/:id/stream` | Extension stream session (Push-mode real-time frames; see [Realtime API](#realtime-api)) |
+
+### IM Bridges
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET / POST | `/im-bridges` | List / create IM bridge configurations (admin) |
+| DELETE | `/im-bridges/:id` | Delete an IM bridge (admin) |
+| GET / POST | `/im-bridges/:id/invites` | List / create binding invite tokens (admin) |
+| DELETE | `/im-bridges/:id/invites/:token` | Revoke an invite token (admin) |
+| GET / DELETE | `/im-bridges/:id/allowlist` (and `DELETE /im-bridges/:id/allowlist/:chat_id`) | View / remove chat allowlist entries (admin) |
+| GET | `/im-bridges/:id/sessions` | List bridge sessions (admin) |
+| POST | `/im-bridges/:id/sessions/:chat_id/reset` | Reset a bridge session context (admin) |
+
+### Mentions & Operations
+
+| Method | Path | Description |
+|--------|------|-------------|
+| GET / POST | `/mentions/search` / `/mentions/resolve` | `@` mention search and entity resolution (devices / agents / extensions, etc.) |
+| GET | `/operations` / `/operations/:id` (and `/v1/operations*`) | List async operations and inspect single operation progress/result |
 
 ### Data Push
 
@@ -344,12 +404,19 @@ Management endpoints for the platform's built-in (local-model) LLM runtime, all 
 | POST | `/data-push/:id/stop` | Stop |
 | GET | `/data-push/:id/logs` | Delivery logs |
 
-### Storage & System
+### Settings, Retention Storage & System
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/settings/*` | System settings (retention policy, etc.) |
+| GET / PUT | `/settings/retention` | Query / update retention policy (includes `storage` shard and legacy byte usage breakdown) |
+| POST | `/settings/retention/cleanup` | Trigger immediate retention cleanup of expired data and shards (admin) |
+| GET / PUT | `/settings/web-search` | Read / update web search provider and encrypted API keys (admin) |
+| POST | `/settings/web-search/test` | Probe live web search connectivity with saved settings (admin) |
+| GET | `/stats/system` | System runtime and disk usage summary |
+| POST | `/stats/data-dir/refresh` | Manually refresh `data/` directory byte usage |
+| GET | `/telemetry/stats` | Telemetry storage statistics (shards and series overview) |
 | GET | `/system/network-info` | Network info (MQTT / webhook endpoints) |
+| GET / POST | `/system/upgrade/check` · `/system/upgrade` · `/system/upgrade/status` | Check for updates / start server self-upgrade / poll upgrade status (paired with `SystemUpgradeProgress` events) |
 | GET | `/metrics` | Prometheus text metrics (public): HTTP request counters, uptime, event-bus drop counters |
 
 ## Realtime API
@@ -374,7 +441,14 @@ Push-mode extensions (video/audio and other continuous-frame outputs) establish 
 
 `meta` mirrors the Text envelope fields (minus `data`/`sequence`); control messages (`session_created`, `error`, etc.) always travel on Text frames — the WS frame type is the first-level discriminator. Any combination of old/new frontends and old/new servers degrades safely.
 
-The canonical reference for the realtime protocol (WebSocket / SSE) is the frontend implementation: `web/src/lib/events.ts` and `web/src/lib/websocket.ts`.
+The canonical reference for the realtime protocol (WebSocket / SSE) is the frontend implementation: `web/src/lib/events.ts` and `web/src/lib/websocket.ts`. For a real-world Push frame case study, see [Case Study: yolo-video](./case-studies/3-yolo-video-v2.md).
+
+## Related Pages
+
+- [Onboard a Device](../user-guide/3-onboard-device.md) — Webhook ingestion and device model
+- [Automation Rules](../user-guide/7-automation-rules.md) · [Data Push](../user-guide/7c-data-push.md) · [Notifications](../user-guide/8-notifications.md)
+- [Extensions](../user-guide/9-extensions.md) · [Configure LLM Backends](../user-guide/2-configure-llm.md)
+- [Device Type Development](./6-device-type-development.md) · [Extension Development](./7-extension-development.md)
 
 ## Error Handling Example
 
@@ -402,4 +476,4 @@ else:
 
 ---
 
-*Last updated: 2026-09-14*
+*Last updated: 2026-12-12*

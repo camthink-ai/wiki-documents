@@ -1,13 +1,13 @@
 ---
-description: "NeoMind system architecture overview: process model, data lifecycle, data transforms, extension mechanism, agent model, and notification system. Based on actual codebase, user-facing."
-keywords: [NeoMind, core concepts, architecture, data flow, process model]
+description: "NeoMind system architecture overview: process model, data lifecycle, weekly-sharded storage, data transforms, extension mechanism, Agent V2 model, and notification system. Based on actual codebase, user-facing."
+keywords: [NeoMind, core concepts, architecture, data flow, Agent V2, process model]
 tags: [NeoMind, Concepts]
 sidebar_label: "Core Concepts"
 ---
 
 # Core Concepts
 
-> **5-minute version**: devices connect via MQTT / Webhook → data lands in embedded storage (Telemetry) → transforms create derived metrics → dashboards visualize, rules alert, AI agents analyze, and notifications reach people. Extensions run as isolated processes adding vision / voice / protocol-bridge capabilities. Details below.
+> **5-minute version**: devices connect via MQTT / Webhook → data lands in weekly-sharded embedded storage (Telemetry) → transforms create derived metrics → dashboards visualize, rules alert, AI Agent V2 analyzes, and notifications reach people. Extensions run as isolated processes adding vision / voice / protocol-bridge capabilities. Details below.
 
 This page explains the NeoMind system from a user's perspective. If you're writing code, see the [Developer Architecture doc](../developer-guide/2-architecture.md).
 
@@ -17,18 +17,18 @@ This page explains the NeoMind system from a user's perspective. If you're writi
 
 ## System Overview
 
-NeoMind is a **self-contained edge AI platform** — API server, MQTT broker, time-series storage, and rule engine are all packed into a single process. Start it up and everything works, with zero external databases or message brokers.
+NeoMind is a **self-contained edge AI platform** — the API server, MQTT broker, time-series storage, and rule engine all run inside a single process. Start it up and everything works with zero external databases or message brokers, and all frontend static assets and fonts are bundled locally for true zero-CDN offline operation.
 
 ```mermaid
 flowchart TB
     subgraph neo["NeoMind Single Process"]
         MQTT["MQTT Broker :1883<br/>Auto-Discovery"]:::core
         API["REST API :9375<br/>WebSocket · SSE"]:::core
-        STORE[("Telemetry Store<br/>redb embedded")]:::store
+        STORE[("Telemetry Store<br/>redb weekly shards")]:::store
         TRANSFORM["Transform<br/>JS → derived metrics"]:::pipeline
         RULE["Rule Engine<br/>Event-driven · JSON"]:::core
-        AGENT["AI Agent<br/>Think-Act-Observe"]:::ai
-        WEBUI["Web UI<br/>Dashboard · AI Chat"]:::consumer
+        AGENT["AI Agent V2<br/>Contracts · Think-Act-Observe"]:::ai
+        WEBUI["Web UI (0-CDN Offline)<br/>Dashboard 2.0 · AI Chat"]:::consumer
         MSG["Notifications<br/>7 external channel types"]:::consumer
 
         MQTT ==> STORE
@@ -38,11 +38,11 @@ flowchart TB
         STORE -.-> RULE
         STORE -.-> AGENT
         RULE -.->|"notify"| MSG
-        STORE -.->|"SSE push"| WEBUI
+        STORE -.->|"WebSocket push"| WEBUI
     end
 
     DEV["IoT Devices<br/>Sensors · Cameras · Controllers"]:::device
-    LLM["LLM Backend<br/>Built-in · Ollama · Cloud"]:::external
+    LLM["LLM Backend<br/>Built-in (llama.cpp / RKNN3) · Ollama · Cloud"]:::external
     EXT["Extension Process (isolated)<br/>YOLO · OCR · Device Bridge"]:::extension
     TARGET["Notification Targets<br/>Email · Feishu · DingTalk · Slack · TG"]:::external
 
@@ -66,17 +66,17 @@ flowchart TB
 
 | Component | Port | Implementation | Role |
 |-----------|------|---------------|------|
-| **REST API** | 9375 | Axum + WebSocket/SSE | Web UI hosting, REST endpoints, real-time push (device data, AI Chat) |
+| **REST API** | 9375 | Axum + WebSocket / SSE | Web UI hosting, REST endpoints, WebSocket live push (dashboards `/api/events/ws`, AI Chat `/api/chat`), plus SSE stream `/api/events/stream` |
 | **MQTT Broker** | 1883 | Embedded rmqtt | Device communication hub, MQTT Auto-Discovery support |
-| **Telemetry Store** | — | redb embedded | Time-series data, zero-config persistence, aggregation queries |
+| **Telemetry Store** | — | redb embedded (weekly shards) | Time-series data in compact binary v1 shards (`telemetry_shards/YYYY-Www.redb`), aggregation queries |
 | **Transform** | — | JavaScript (Boa engine) pipeline | Raw data → derived metrics (unit conversion, aggregation, custom formulas), 3 scope levels |
-| **Rule Engine** | — | Event-driven | Evaluates on data write (zero latency), pure JSON conditions + actions |
-| **AI Agent** | — | LLM + CLI toolchain | Natural language understanding, Think-Act-Observe loop, Interval/Cron/Event/Manual scheduling |
+| **Rule Engine** | — | Event-driven | Evaluates on data write or connectivity change (zero latency), pure JSON conditions + actions, incl. `__online` / `__transport_connected` virtual metrics |
+| **AI Agent V2** | — | Execution contracts + in-process CLI | Declarative inputs/outputs, metric write-back, Tool Graph safety gates, Interval/Cron/Event/Manual scheduling |
 | **Notifications** | — | 7 external channel types | Webhook · Email · Feishu · DingTalk · WeCom · Slack · Telegram (plus the in-app message center) |
-| **Extension System** | — | Process isolation + FFI | Vision AI (YOLO/OCR), device bridges (Modbus/OPC-UA), independent process won't crash main service |
+| **Extension System** | — | Native process isolation + FFI | Vision AI (YOLO/OCR), device bridges (Modbus/OPC-UA); isolated processes keep the main service safe |
 
 :::info Why no external dependencies?
-All core components share a single redb storage file — data is written once and consumed by multiple readers. No PostgreSQL, Mosquitto, or Redis needed. The only optional external dependency is an LLM — the built-in model downloads locally with one click (fully offline); Ollama and cloud APIs are also supported. Extensions run as separate processes, communicating with the main service via FFI.
+All core components share the embedded redb storage engine — data is written once and consumed by multiple readers. No PostgreSQL, Mosquitto, or Redis needed. The only optional external dependency is an LLM — built-in models download locally with one click (`llama.cpp` and Rockchip RKNN3 NPU supported, fully offline); Ollama and cloud APIs are also supported. Extensions run as separate processes, communicating with the main service via FFI.
 :::
 
 ---
@@ -89,15 +89,15 @@ The full path of a data point from device to consumer:
 flowchart LR
     DEV["Sensor<br/>temp 25.6°C"]:::device
     DEV -->|"MQTT / Webhook"| INGEST["Ingestion"]:::core
-    INGEST --> STORE[("Telemetry<br/>redb")]:::store
+    INGEST --> STORE[("Telemetry<br/>redb shards")]:::store
 
     STORE -.->|on write| TRANSFORM["Transform<br/>JS Pipeline"]:::pipeline
     TRANSFORM -.->|derived metrics| STORE
 
-    STORE -.->|SSE push| DASH["Dashboard<br/>live refresh"]:::consumer
-    STORE -.->|event trigger| RULE["Rule Engine<br/>threshold check"]:::core
+    STORE -.->|WebSocket push| DASH["Dashboard 2.0<br/>live refresh"]:::consumer
+    STORE -.->|event trigger| RULE["Rule Engine<br/>threshold & state check"]:::core
     RULE -.->|match| ACTION["Notify / Execute / Trigger Agent"]:::consumer
-    STORE -.->|on-demand pull| AGENT["Agent<br/>context data"]:::ai
+    STORE -.->|on-demand pull| AGENT["Agent V2<br/>context data"]:::ai
 
     classDef device fill:#f8cecc,stroke:#b85450,color:#6b1a1a
     classDef core fill:#d5e8d4,stroke:#82b366,color:#1f4d1f
@@ -117,7 +117,7 @@ Downlink topic: device/{device_type}/{device_id}/downlink
 Discovery topic: {discovery_prefix}/announce
 ```
 
-JSON published to the uplink topic is automatically parsed into telemetry data and stored (manually added devices report on this convention). An **unregistered** device lands in the **pending approval list** no matter which topic it publishes to — the device is only registered after approval. Supports [MQTT Auto-Discovery](https://www.home-assistant.io/docs/mqtt/discovery/) — a device publishes a single announce message to auto-register itself.
+JSON published by a registered device to the uplink topic is automatically parsed into telemetry data and stored. An **unregistered** device never writes telemetry or comes online directly — it enters the **Pending Devices** list as a draft and is registered only after admin approval. Supports [MQTT Auto-Discovery](https://www.home-assistant.io/docs/mqtt/discovery/) — a device publishes an announce message to enter the discovery queue.
 
 **Webhook (stateless)** — for one-off pushes or devices that can't run an MQTT client:
 
@@ -127,7 +127,7 @@ curl -X POST http://localhost:9375/api/devices/<DEVICE_ID>/webhook \
   -d '{"temperature": 25.6, "humidity": 60}'
 ```
 
-A first webhook push from an unknown device does **not** create the device directly — the data is still ingested, and the device lands in the **Pending Devices list** for approval; it is only created after you approve it.
+When an **unregistered device** pushes to a Webhook, NeoMind emits **only** a source-IP-throttled `DeviceDiscovered` discovery draft so the device appears in the **Pending Devices** list — it does **not** write to Telemetry storage and does **not** publish `DeviceMetric` or `DeviceOnline` events (preventing unbounded storage injection via rotating arbitrary IDs). Telemetry is ingested only after an admin approves and registers the device.
 
 ### Data Structure
 
@@ -146,19 +146,19 @@ Extensions write computation results into Telemetry via the `device_metrics_writ
 
 ### Data Query & Aggregation
 
-Stored data is queried via REST API — dashboards, rules, and agents all use the same query endpoint:
+Stored data is queried via REST API — dashboards, rules, and agents all use the same query endpoint (transparently querying across weekly shards and legacy `telemetry.redb`):
 
 ```bash
-# Query temperature data from the last 1 hour
+# Query temperature data for the specified time range (start/end in Unix seconds)
 curl "http://localhost:9375/api/telemetry?source=device:demo-sensor&metric=temperature&start=1788768000&end=1788854400"
 
-# Aggregate by 5-minute time buckets (avg/min/max/sum/count)
+# Aggregate by time buckets (aggregate=avg/min/max/sum/count, with bucketed)
 curl "http://localhost:9375/api/telemetry?source=device:demo-sensor&metric=temperature&start=1788768000&end=1788854400&aggregate=avg&bucketed=true"
 ```
 
 | Parameter | Description |
 |-----------|-------------|
-| `source` | Data source (`{type}:{id}`, e.g. `device:demo-sensor`) |
+| `source` | Data source (`{type}:{id}`, e.g. `device:demo-sensor` or `system:host`) |
 | `metric` | Metric name (required together with `source`) |
 | `start` / `end` | Time range (Unix seconds) |
 | `aggregate` | Aggregation function (`avg` / `min` / `max` / `sum` / `count`) |
@@ -168,11 +168,10 @@ curl "http://localhost:9375/api/telemetry?source=device:demo-sensor&metric=tempe
 
 ### Data Retention & Cleanup
 
-Telemetry ships with **auto-cleanup enabled by default**: metrics are kept for 30 days, image-like data for 3 days, and sessions forever — adjust (or set to keep forever) under Settings → Preferences → Data Management:
+Telemetry ships with **auto-cleanup enabled by default**: device metrics are kept for **30 days**, **System Metrics Retention** (`system:*`) defaults to **14 days**, image-like data for **3 days**, and sessions **forever** — adjust or disable under **Settings → System & Data → Data & Maintenance**:
 
-- **By duration**: Auto-delete data older than N days (e.g. retain 90 days); regular metrics, image-like data, and sessions each have their own retention period, and the cleanup interval is configurable too
-
-Policies run periodically by a background task without affecting real-time write performance.
+- **By duration**: A background job periodically (default hourly) prunes expired records per category without blocking real-time writes
+- **Weekly shard reclamation**: New writes land in `data/telemetry_shards/YYYY-Www.redb`; expired shards are reclaimed cleanly (legacy `data/telemetry.redb` stays readable until expiry)
 
 ---
 
@@ -185,7 +184,7 @@ flowchart LR
     RAW["Raw Data<br/>temperature: 25.6°C<br/>humidity: 60%"]:::raw
     RAW -->|on write| JS["JavaScript Pipeline<br/>f(input) → output"]:::pipeline
     JS --> DERIVED["Derived Metrics<br/>dew_point: 16.7°C<br/>comfort_index: 0.72"]:::derived
-    DERIVED -.->|write to Telemetry| STORE[("redb")]:::store
+    DERIVED -.->|write to Telemetry| STORE[("redb shards")]:::store
 
     classDef raw fill:#f8cecc,stroke:#b85450,color:#6b1a1a
     classDef pipeline fill:#fff2cc,stroke:#d6b656,color:#7f6000,font-weight:bold
@@ -228,11 +227,11 @@ Derived metrics are written to Telemetry in `transform:{output_prefix}:{field}` 
 
 ## Extension Model
 
-Extensions are NeoMind's capability mechanism — written in Rust, running in **separate processes**, communicating with the main process via FFI.
+Extensions are NeoMind's plugin mechanism — written in Rust as native dynamic libraries, running in **isolated processes**, and communicating with the main process over FFI.
 
 ```mermaid
 flowchart LR
-    MAIN["Main Process<br/>ExtensionRunner"]:::core
+    MAIN["Main Process<br/>Extension Manager"]:::core
     MAIN -.->|"spawn process"| PROC["Extension Process<br/>neomind_export!()"]:::extension
     PROC -.->|"FFI / serde JSON"| MAIN
     PROC --> MODEL["ML Model<br/>lazy-loaded on first call"]:::extension
@@ -248,7 +247,7 @@ flowchart LR
 
 **1. Process Isolation** — extension crashes don't affect the main service
 
-YOLO extension panics due to a model loading failure? The main service and other extensions are completely unaffected. ExtensionRunner auto-detects crashes and restarts based on policy (consecutive crashes trigger circuit-breaker protection).
+If a YOLO extension panics during model loading, the main service and other extensions keep running unaffected. The extension runner detects crashes and restarts according to policy, tripping a circuit breaker on repeated failures.
 
 **2. Capability Declaration** — declared at startup, denied if undeclared
 
@@ -267,14 +266,14 @@ Also supports `Custom(String)` for custom capabilities.
 
 **3. Lazy Loading** — ML models load on first call, then stay resident
 
-A about 12 MB YOLOv8n model doesn't occupy memory at startup — it loads into memory on the first detection command, then stays resident for subsequent calls.
+A ~12 MB YOLOv8n model doesn't occupy memory at startup — it loads into memory on the first detection command, then stays resident for subsequent calls.
 
 **4. Cross-Process Communication** — serde JSON serialization, debug-friendly
 
 No custom binary protocol. All requests and responses between extensions and the main process are JSON — readable in logs, easy to troubleshoot.
 
 :::note Why not WASM or Docker?
-- **vs WASM** — WASM can't directly call GPU/ML frameworks, but NeoMind extensions' core use case is vision inference (YOLO, OCR)
+- **vs WASM** — WASM can't directly call GPU/ML frameworks, while NeoMind extensions focus on vision inference (YOLO, OCR); WASM was removed in v1.2.0 in favor of native process isolation
 - **vs Docker** — containers start slowly (seconds), have high overhead, and aren't suited for "one main process managing dozens of lightweight extensions"
 - **Process + FFI** achieves the best balance of performance, isolation, and developer experience
 :::
@@ -283,26 +282,27 @@ No custom binary protocol. All requests and responses between extensions and the
 
 ---
 
-## Agent Model
+## Agent Model (Agent V2)
 
-Agents are NeoMind's "brain" — they receive natural language instructions, understand intent, and execute operations through tool calls.
+Agents are NeoMind's "brain" — they receive natural language instructions or structured contracts, understand intent, execute operations through tool calls, and under **Agent V2** provide verifiable, safety-gated autonomous execution.
 
 ```mermaid
 flowchart TB
     CHAT["User Message<br/>(AI Chat)"]:::chat
-    SCHED["Timer / Event<br/>(AI Agent)"]:::agent
+    SCHED["Timer / Event<br/>(AI Agent V2)"]:::agent
 
-    CHAT --> COLLECT["Collect Context<br/>device data + memory + skills"]:::process
+    CHAT --> COLLECT["Collect Context<br/>Authorized inputs + memory + skills"]:::process
     SCHED --> COLLECT
 
-    COLLECT --> LLM["LLM Inference<br/>select tools"]:::process
-    LLM --> EXEC["Execute Tools<br/>neomind CLI commands"]:::process
+    COLLECT --> LLM["LLM Inference<br/>select tools / structured output"]:::process
+    LLM --> GATE["Tool Graph Safety Gates<br/>check dependencies & confirmations"]:::process
+    GATE --> EXEC["Execute Tools / Controlled Actions<br/>neomind CLI · metric write-back"]:::process
     EXEC --> OBSERVE["Observe Results"]:::process
     OBSERVE --> DONE{"Task done?"}:::decision
     DONE -->|no| LLM
 
-    DONE -->|yes| CHAT_OUT["Stream Response<br/>to User"]:::chat
-    DONE -->|yes| AGENT_OUT["Update Journal<br/>+ Knowledge"]:::agent
+    DONE -->|yes| CHAT_OUT["WebSocket Stream<br/>to User"]:::chat
+    DONE -->|yes| AGENT_OUT["Update Journal + Knowledge<br/>emit ai:* & write back metrics"]:::agent
 
     classDef chat fill:#dae8fc,stroke:#6c8ebf,color:#1a3d6b,font-weight:bold
     classDef agent fill:#d5e8d4,stroke:#82b366,color:#1f4d1f,font-weight:bold
@@ -310,16 +310,23 @@ flowchart TB
     classDef decision fill:#fff2cc,stroke:#d6b656,color:#7f6000
 ```
 
-### Two Interaction Modes
+### Two Interaction Modes & Agent V2 Contracts
 
 NeoMind's AI shares the same Think-Act-Observe loop, but runs in two modes:
 
 | Mode | Trigger | Context Memory | Response | Typical Scenario |
 |------|---------|----------------|----------|------------------|
-| **AI Chat** | User types a message | Conversation history + MemorySnapshot | Real-time streaming | "Check sensor status" / "Identify objects in this image" |
-| **AI Agent** | Timer / Event | Journal + Knowledge Files | Background, silent | "Patrol devices every 5 min" / "Analyze on temperature spike" |
+| **AI Chat** | User types a message | Conversation history + MemorySnapshot | Real-time WebSocket streaming | "Check sensor status" / "Identify objects in this image" |
+| **AI Agent V2** | Timer / Event | Journal + Knowledge Files | Background, silent + contract outputs | "Patrol devices every 5 min" / "Analyze on temperature spike" |
 
-**AI Chat** is interactive — the user asks, the AI calls tools in real time and streams the response, with support for image uploads and multimodal analysis. **AI Agent** is autonomous — triggered on schedule or event, it runs independently in the background and logs experience to its Journal. Both share the same toolset (neomind CLI + extension commands). Agents also have a third execution shape — **Structured mode**: outputs are schema-constrained and automatically land as `ai:{agent_id}:{field}` virtual metrics for dashboards and rules (see [AI Agent — Structured Mode](../user-guide/6-ai-agent.md#structured-mode-l0-operator)).
+**AI Chat** is interactive — ask questions with `@` entity mentions and `/skill` shortcuts, watch tool calls stream in real time, and upload images for multimodal analysis. **AI Agent V2** runs autonomously in the background with structured guardrails designed for small local models:
+
+- **Upstream `ai:` chaining**: Declare an upstream agent's `ai:{agent_id}:{field}` output as an authorized input to build multi-stage agent pipelines
+- **Declarative outputs & metric write-back**: Besides publishing `ai:{agent_id}:{field}` virtual metrics, validated structured outputs can write directly back to target device metrics
+- **Controlled actions & Tool Graph safety gates**: External actions declare prerequisites and idempotency, passing dependency and confirmation checks before execution
+- **Dry-run preview**: Run a read-only trial directly against the agent configuration to inspect its reasoning path and output with zero side effects
+
+See [AI Agent](../user-guide/6-ai-agent.md) for details.
 
 ### Scheduling Modes (AI Agent only)
 
@@ -350,25 +357,25 @@ Each mode has its own memory system:
 
 | Mode | Memory Structure | Purpose |
 |------|-----------------|---------|
-| **AI Chat** | Conversation history + MemorySnapshot (`user.md` / `knowledge.md` / `procedures.md`) | Remembers user preferences, key facts, and operating procedures across sessions |
+| **AI Chat** | Conversation history + MemorySnapshot (`USER.md` / `KNOWLEDGE.md` / `PROCEDURES.md`) | Remembers user preferences, key facts, and operating procedures across sessions |
 | **AI Agent** | Journal (redb) + Knowledge Files (Markdown) | Accumulates experience across executions: success/failure, learned patterns, device identity, mission, patrol routines |
 
 <details>
-<summary>📖 Deep Dive: Execution Loop Details</summary>
+<summary>Deep Dive: Execution Loop Details</summary>
 
 The agent core is a **Think-Act-Observe loop**, max 30 rounds (configurable):
 
 ```
 1. Think  — LLM analyzes current state (data + memory + previous result), decides next step
-2. Act    — calls a tool (e.g. `neomind device list`)
+2. Act    — validates via Tool Graph safety gates and calls a tool (e.g. `neomind device list`)
 3. Observe — reads the tool result
 4. Repeat 1-3 until done or round limit reached
-5. Respond — reports results in natural language, updates memory
+5. Respond — reports results in natural language (or commits structured outputs and metric write-backs), updates memory
 ```
 
 **Safety mechanisms**:
 - Global timeout: 5 minutes (300s) forced termination
-- Tool timeouts: Shell defaults to 30s (max 600s), web requests 15s, extensions 300s
+- Tool timeouts: Shell defaults to 90s (max 600s), web search 30s (15s per HTTP request), `web_fetch` 15s, extensions 300s
 - Concurrency: 10 global parallel executions, 2 per LLM backend
 - Context compaction: compresses history by priority when exceeding window size (system prompt never dropped)
 
@@ -380,7 +387,7 @@ The agent core is a **Think-Act-Observe loop**, max 30 rounds (configurable):
 
 ## Rules & Notifications
 
-The rule engine evaluates conditions **immediately** when data is written to Telemetry — no polling, zero-latency triggers.
+The rule engine evaluates conditions **immediately** when data is written to Telemetry or when device/extension connectivity changes — no polling, zero-latency triggers.
 
 ### Rule Structure (Pure JSON)
 
@@ -406,6 +413,12 @@ The rule engine evaluates conditions **immediately** when data is written to Tel
 | **Comparison** | Single value comparison | temp `>` 30, status `=` "online" |
 | **Range** | Range check | humidity between 40-60 |
 | **Logical** | Logical combination | (temp `>` 30) AND (humidity `<` 50) |
+
+Beyond regular device metrics, rules can watch **connectivity lifecycle virtual metrics** (edge-triggered, allowing `cooldown: 0`):
+
+- `device:<id>:__online` — device online/offline transitions (`1` = online, `0` = offline)
+- `device:<id>:__transport_connected` — underlying transport connection transitions (`1` = connected, `0` = disconnected)
+- `extension:<id>:__online` — extension process online/offline transitions (`1` = running, `0` = offline)
 
 ### Notification Channel Routing
 
@@ -433,18 +446,20 @@ Create a message channel + create a rule with a `Notify` action = automatic deli
 
 NeoMind uses an embedded redb database. The data directory defaults to `data/`:
 
-| File | Purpose |
-|------|---------|
-| `telemetry.redb` | Time-series telemetry for all devices |
+| File / Dir | Purpose |
+|------------|---------|
+| `telemetry_shards/YYYY-Www.redb` | Weekly ISO-week sharded time-series telemetry (compact binary v1 encoding; all new writes land here) |
+| `telemetry.redb` | Legacy time-series database (remains readable until aged out by retention) |
 | `sessions.redb` | User sessions |
 | `devices.redb` / `dashboards.redb` / `rules.redb` / `agents.redb` | Per-domain primary data |
 | `messages.redb` | Notification delivery records |
 | `memory/` | Agent memory files (Markdown) |
-| `skills/` | Skill definitions (YAML + Markdown) |
+| `skills/` | Skill definitions (YAML + Markdown) and `.usage.json` (usage hit counters) |
+| `backups/` | Automatic and manual configuration backups (`backup-<YYYYMMDD-HHMMSSmmm>/`) |
 | `extensions/` | Extension binaries and config |
 | `logs/` | Runtime logs |
 
-Data retention is configurable (auto-cleanup is enabled by default: metrics 30 days, images 3 days, sessions forever). Old data is auto-cleaned per policy.
+Data retention is configurable under **Settings → System & Data → Data & Maintenance** (auto-cleanup is enabled by default: device metrics 30 days, system metrics 14 days, images 3 days, sessions forever). Old data is auto-cleaned per policy.
 
 > See [System Requirements — Data Storage](../product-overview/4-system-requirements.md#data-storage) for details.
 
@@ -458,11 +473,11 @@ NeoMind's core philosophy is **edge first**:
 |-----------|----------------|----------------|
 | **Latency** | 100-500ms (network round-trip) | `<10ms` (local inference) |
 | **Privacy** | Data leaves the device | Stays on the local network |
-| **Offline** | Fails without internet | 100% offline (with Ollama) |
+| **Offline** | Fails without internet | 100% true offline (built-in `llama.cpp` / RKNN3 models + zero-CDN UI fonts) |
 | **Cost** | Ongoing API billing | One-time hardware cost |
 
 :::tip Cloud is optional, not excluded
-NeoMind also supports cloud LLMs (OpenAI / Anthropic / GLM / DeepSeek, etc.). The core idea isn't "reject the cloud" — it's "**edge by default, cloud on demand**". Handle what you can locally without network hassle; switch to cloud when you need more power.
+NeoMind also supports dual-protocol cloud LLMs (OpenAI / Anthropic protocols with presets for DeepSeek / Qwen / GLM / Kimi / MiniMax / Gemini, etc.). The core idea isn't "reject the cloud" — it's "**edge by default, cloud on demand**". Handle what you can locally without network hassle; switch to cloud when you need more power.
 :::
 
 ---
@@ -470,7 +485,7 @@ NeoMind also supports cloud LLMs (OpenAI / Anthropic / GLM / DeepSeek, etc.). Th
 ## Next Steps
 
 | I want to... | Go to |
-|-------------|-------|
+|--------------|-------|
 | Try it hands-on | [5-Minute Quick Start](../quick-start/1-five-minute-guide.md) |
 | Look up terms | [Glossary](./1-glossary.md) |
 | Configure LLM | [Configure LLM Backend](../user-guide/2-configure-llm.md) |
@@ -481,4 +496,4 @@ NeoMind also supports cloud LLMs (OpenAI / Anthropic / GLM / DeepSeek, etc.). Th
 
 ---
 
-*Last updated: 2026-10-21*
+*Last updated: 2026-12-12*

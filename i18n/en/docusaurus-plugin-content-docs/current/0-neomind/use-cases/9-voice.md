@@ -53,7 +53,7 @@ ASR and TTS can be orchestrated by voice-assistant or called standalone (voice i
 
 ## 3. Install the Extensions
 
-Install the extension that matches your scenario from the extension marketplace on the **Extensions** page (market 2.12+ works for all):
+Install the extension that matches your scenario from the extension marketplace under **Settings → AI & Capabilities → Extensions** (market 2.12+ works for all):
 
 | Scenario | Extensions to install | Extra preparation |
 |------|------------|----------|
@@ -63,7 +63,7 @@ Install the extension that matches your scenario from the extension marketplace 
 
 Steps:
 
-1. Open the **Extensions** page, open the extension marketplace, search for the extension name (e.g. `voice-assistant`) and install it;
+1. Open **Settings → AI & Capabilities → Extensions**, open the extension marketplace, search for the extension name (e.g. `voice-assistant`) and install it;
 2. Back in the extension list, confirm the extension status is **Running**;
 3. The Rust part of these extensions works once installed, but each one's **Python inference / orchestration service is a separate process** that must be started following the steps below — the extension reaches it over HTTP / WebSocket (default ports: orchestrator 9384, sensevoice-asr 9383, moss-tts-nano 9382, cosyvoice-3 9385, voice-edge-tts 9386).
 
@@ -535,7 +535,7 @@ End-to-end conversation via voice-assistant (PoC; later wired to Agent for devic
 Flow:
 
 1. `cd extensions/voice-assistant/service && ./start.sh` to start the orchestrator (9384); `curl http://127.0.0.1:9384/config` to confirm readiness;
-2. Install **voice-assistant** from the Extensions page; confirm Running;
+2. Install **voice-assistant** from **Settings → AI & Capabilities → Extensions**; confirm Running;
 3. Add **VoiceAssistantCard** on the Dashboard; configure `wsUrl` / `language` / `voice` and save;
 4. Tap the mic and authorize → the card shakes hands via `start`/`ready` and enters LISTENING (you may hear the greeting clip);
 5. Speak → VAD segmentation → `asr_start`/`transcript` → `llm_sentence` → `tts_start` + PCM playback → `tts_end`/`stop` (full frame sequence in 4.4);
@@ -548,7 +548,7 @@ sensevoice-asr turns speech into text for an [AI Agent](../user-guide/6-ai-agent
 
 Flow:
 
-1. Install **sensevoice-asr**; `./start.sh` the inference service (9383); `curl /health` and expect `{"status":"ok"}`;
+1. Install **sensevoice-asr** from **Settings → AI & Capabilities → Extensions**; `./start.sh` the inference service (9383); `curl /health` and expect `{"status":"ok"}`;
 2. The front end (or a capture script) records via the browser's MediaRecorder, wraps it as 16-bit WAV and base64-encodes it;
 3. Call the extension command: `POST /api/extensions/sensevoice-asr/command` with body `{"command":"transcribe","args":{"audio_base64":"…","language":"auto"}}`;
 4. Take `text` from the response (filter noise transcripts with a business-side minimum length);
@@ -607,4 +607,4 @@ Flow:
 
 ---
 
-*Last updated: 2026-09-09*
+*Last updated: 2026-12-12*

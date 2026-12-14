@@ -53,7 +53,7 @@ NeoMind 的代码库为 AI 编程工具（如 **Claude Code**）做了专门优�
 |------|------|------|--------------|
 | **[NeoMind](https://github.com/camthink-ai/NeoMind)** | Rust + TypeScript | 核心平台（后端 + 前端 + Tauri 桌面） | `neomind` 服务、`neomind-extension-runner`、Web 前端 |
 | **[NeoMind-Extensions](https://github.com/camthink-ai/NeoMind-Extensions)** | Rust | 官方扩展市场（视觉 / 语音 / 流媒体 / 工业桥接等 27 个） | `.nep` 扩展包 |
-| **[NeoMind-DeviceTypes](https://github.com/camthink-ai/NeoMind-DeviceTypes)** | JSON（+ 元数据） | 设备类型定义（129 个，指标 / 指令 / 默认配置） | JSON 类型文件 |
+| **[NeoMind-DeviceTypes](https://github.com/camthink-ai/NeoMind-DeviceTypes)** | JSON（+ 元数据） | 设备类型定义（131 个类型文件，`types/index.json` 索引 130 个，指标 / 指令 / 默认配置） | JSON 类型文件 |
 | **[NeoMind-Dashboard-Components](https://github.com/camthink-ai/NeoMind-Dashboard-Components)** | TypeScript / React | Dashboard 组件市场（6 个） | JS 组件包 |
 
 ## 技术栈速查
@@ -61,7 +61,7 @@ NeoMind 的代码库为 AI 编程工具（如 **Claude Code**）做了专门优�
 **主项目（NeoMind）**：
 
 - 后端：Rust（edition 2021，工具链 1.92.0）、Tokio 异步运行时、Axum Web 框架、redb 嵌入式存储、serde 序列化
-- 前端：React 18 + TypeScript + Vite + Zustand + Radix UI + Tailwind CSS
+- 前端：React 18 + TypeScript + Vite + Zustand + Radix UI + Tailwind CSS（自托管 `@fontsource-variable/plus-jakarta-sans` 离线字体、按需懒加载 i18n、ESLint `--max-warnings 0` 与 `max-lines: 500` 代码行数棘轮门禁）
 - 桌面：Tauri 2.x
 - 协议：REST + WebSocket + SSE + MQTT 3.1.1
 
@@ -77,23 +77,23 @@ NeoMind 的代码库为 AI 编程工具（如 **Claude Code**）做了专门优�
 
 设备类型是一个 JSON 文件，声明 `metrics`（指标）、`commands`（指令）与默认配置；提交 PR 合并后所有用户开箱即用。
 
-> 完整字段说明、payload_template 命令模板与 129 个现有类型参考 → [设备类型开发](./6-device-type-development.md)
+> 完整字段说明、payload_template 命令模板与 131 个现有类型参考 → [设备类型开发](./6-device-type-development.md)
 
 ### 扩展开发 — 能力最强的接入方式
 
-流程：SDK 模板创建 crate → 实现 `Extension` trait 并用 `neomind_export!` 导出 → 声明 capability（20 种内置或自定义）→（可选）打包 ML 模型 → 打包 `.nep` 安装。
+流程：SDK 模板创建 crate → 实现 `Extension` trait 并用 `neomind_export!` 导出 → 声明 capability（21 种内置或 `Custom(String)` 自定义）→（可选）打包 ML 模型 → 打包 `.nep` 安装。
 
 > 前置 [Extension SDK](./3-extension-sdk.md)；完整教程 [扩展开发实战](./7-extension-development.md)；真实工程案例见 [案例研究](./case-studies/0-overview.md)。
 
 ### Dashboard 组件开发 — 自定义可视化
 
-React 组件 + 配置 schema，可选绑定数据源与设备；用 ECharts / Recharts / 自绘 SVG 均可。
+React 组件 + 配置 schema，可选绑定数据源与设备；用 Recharts / 自绘 SVG 均可。
 
 > manifest 字段、Props API 与安装流程 → [Dashboard 组件开发](./8-dashboard-component-dev.md)；进阶案例 [metric_card](./case-studies/6-metric-card-component.md) 与 [NE101 相机](./case-studies/7-ne101-camera-component/index.md)。
 
 ### 主项目开发
 
-典型工作：修 Bug / 加 HTTP API（[REST API 参考](./4-rest-api.md)）/ 加 LLM 后端 / 改前端（务必先读 `web/DESIGN_SPEC.md`）。
+典型工作：修 Bug / 加 HTTP API（[REST API 参考](./4-rest-api.md)）/ 加 LLM 后端（`neomind-agent/src/llm_backends/backends/`）/ 改前端（务必先读 `web/DESIGN_SPEC.md`）。
 
 **编译与运行**：
 
@@ -116,4 +116,4 @@ cd web && npm run tauri:dev
 
 ---
 
-*最后更新: 2026-09-08*
+*最后更新：2026-12-12*

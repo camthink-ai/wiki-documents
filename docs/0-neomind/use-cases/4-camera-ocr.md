@@ -54,7 +54,7 @@ flowchart LR
 | **NeoMind 平台** | v0.9.0+ | 边缘 AI 管理 | ✅ |
 | **paddle-ocr-v6 扩展** | v2.7.8+ | 本地 OCR 推理引擎 | ✅ |
 | **ne101_camera 组件** | v2.14.10+ | 摄像头面板 + AI 处理流水线 | ✅（随组件市场提供）|
-| **本地 LLM** | Ollama 等 | AI Chat 后端 | 可选 |
+| **本地 LLM** | NeoMind v1.5.0 内置本地 LLM（如 `Spark-X2.6-1.7B`、`Qwen3.5-4B`）或 Ollama 等 | AI Chat / Agent 后端 | 可选 |
 
 ---
 
@@ -76,9 +76,9 @@ flowchart LR
 
 ### 4.1 安装 paddle-ocr-v6 扩展
 
-进入 **Extensions（扩展）** 页面，打开扩展市场，搜索 **paddle-ocr-v6** 并下载安装；安装完成后确认状态为 **Running**。
+进入 **设置 → AI 与能力 → 扩展** 页面，打开扩展市场，搜索 **paddle-ocr-v6** 并下载安装；安装完成后确认状态为 **Running**。
 
-![进入扩展市场](https://resources.camthink.ai/wiki/img/ai-application/neomind/camera-ocr/02-extension-market.png)
+![进入扩展市场](https://resources.camthink.ai/NeoMind/v150/extensions-marketplace.png)
 
 ![下载并安装 paddle-ocr-v6 扩展包](https://resources.camthink.ai/wiki/img/ai-application/neomind/camera-ocr/03-install-extension.png)
 
@@ -194,23 +194,26 @@ virtual.paddle_ocr_v6.inference_time_ms // 单帧推理耗时（ms）
 
 前几节的 OCR、检测、定位都是**结构化流水线**，输出确定的文字 / 框 / 类别。当需要更开放的理解——描述现场、判断异常、给出建议、用自然语言回顾历史——可以改用 **AI Agent + 视觉大模型**：Agent 绑定相机设备，每当新画面到达就用视觉 LLM 分析，结果沉淀进长期记忆供后续查询。这条路径不经过 `processingExtensionId` 流水线，而是由 Agent 直接消费设备图像。
 
-> 需要先配置具备视觉能力的 LLM 后端（如多模态 Ollama 模型或云端视觉模型），参见 [配置 LLM 后端](../user-guide/2-configure-llm.md) 与 [AI Agent](../user-guide/6-ai-agent.md)。
+> 需要先配置具备视觉能力的 LLM 后端：可直接使用 NeoMind v1.5.0 内置视觉模型（原生视觉 **`Qwen3.5-4B`**，或视觉伴侣 **`MiniCPM-V-4.7-1B`** / **`LFM3-VL-2B`**），也可选用多模态 Ollama 模型或云端视觉模型，参见 [配置 LLM 后端](../user-guide/2-configure-llm.md) 与 [AI Agent](../user-guide/6-ai-agent.md)。
 
 **步骤**：
 
-1. **创建 AI Agent**：在 AI Agent 页面新建 Agent，绑定目标相机设备，用提示词定义分析内容（如「描述现场人员活动与设备状态，发现异常时提醒」）。
+1. **创建 AI Agent（V2 `BuilderShell` 三步编辑器）**：在左侧导航进入 **Agents** 页面并点击 **Create AI Agent**，在三步编辑器中配置：
+   - **步骤 1（任务与数据源）**：选择视觉模型，编写提示词（如「描述现场人员活动与设备状态，发现异常时触发告警」），并在 **`InputContract`** 中绑定目标相机的图像指标（`device_metric` 或 `whole_device`）。
+   - **步骤 2（动作与输出契约）**：按需配置 `ToolPolicy` 与 `OutputContract`（可将视觉摘要写回设备 AI 指标）。
+   - **步骤 3（调度、护栏与通知）**：将 **`TriggerSpec`** 设为 **`event`**（新帧到达即触发），配置三向 **`NotifyPolicy`**（`on_complete` / `on_alert` / `on_failure`），保存前可点击底部 **`Dry run`** 进行只读试跑验证。
 
-![创建 AI Agent](https://resources.camthink.ai/wiki/img/ai-application/neomind/camera-ocr/llm-create-agent.png)
+![在 BuilderShell 中创建 AI Agent V2](https://resources.camthink.ai/NeoMind/v150/agent-editor-step1.png)
 
-2. **持续采集 + LLM 分析**：Agent 以事件触发——设备每上报一帧图像即调用视觉 LLM 对画面进行分析。
+2. **持续采集 + LLM 分析**：Agent 以 `event` 触发——设备每上报一帧图像即调用视觉 LLM 对画面进行分析。
 
 ![持续采集图像并由 LLM 分析](https://resources.camthink.ai/wiki/img/ai-application/neomind/camera-ocr/llm-continuous-analysis.png)
 
-3. **查看分析结果**：每次分析的描述、判断与建议记录在 Agent 运行历史中。
+3. **查看分析结果**：每次分析的描述、判断与建议记录在 Agent 详情页的运行历史与执行证据面板中。
 
 ![每次分析的结果](https://resources.camthink.ai/wiki/img/ai-application/neomind/camera-ocr/llm-analysis-results.png)
 
-4. **长期记忆**：Agent 可把关键信息写入长期记忆，跨次分析积累上下文（现场基线、历史事件等）。
+4. **长期记忆**：Agent 可把关键信息写入长期记忆，跨次分析积累上下文（现场基线、历史事件等）；记忆与运行配额参数可在 **设置 → AI 与能力 → Agent 与记忆**（`Settings → AI & Capabilities → Agent & Memory`）中调整。
 
 ![长期记忆读写更新](https://resources.camthink.ai/wiki/img/ai-application/neomind/camera-ocr/llm-memory.png)
 
@@ -274,4 +277,4 @@ NeoMind 共有三个 OCR 扩展，都能接入本篇同一条 `processingExtensi
 
 ---
 
-*最后更新: 2026-09-08*
+*最后更新：2026-12-12*

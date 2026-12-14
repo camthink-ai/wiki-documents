@@ -26,6 +26,7 @@ pub struct DeviceConfig {
     pub connection_config: ConnectionConfig, // 协议相关配置
     pub adapter_id: Option<String>,  // 管理此设备的适配器 ID
     pub last_seen: i64,              // 最后活跃时间戳（0 = 从未连接）
+    pub offline_timeout_secs: Option<u64>, // 单设备离线判定阈值（秒）；None = 回退模板/全局默认
     // … 其余字段见源码（crates/neomind-storage/src/device_registry.rs）
 }
 ```
@@ -37,7 +38,9 @@ pub struct DeviceConfig {
 ```rust
 pub struct ConnectionConfig {
     // MQTT 相关
+    #[serde(rename = "telemetryTopic")]
     pub telemetry_topic: Option<String>,   // 上行数据主题
+    #[serde(rename = "commandTopic")]
     pub command_topic: Option<String>,     // 下行命令主题
     pub json_path: Option<String>,         // JSON 取值路径
 
@@ -86,6 +89,10 @@ pub struct MetricDefinition {
 
 > DataSourceId 格式为 `device:{device_id}:{metric_name}`，仪表板和规则引擎通过此 ID 引用设备指标。
 
+### 4 态设备连接模型
+
+平台将传输层连通性（`transport_connected`，来自嵌入 `rmqtt` Broker 的连接/断开 Hook）与数据活跃度（是否在 `offline_timeout` 内收到过遥测数据）**独立追踪**，从而形成四态状态：`online`（连通且有近期数据）、`connectedIdle`（传输层在线但暂无近期数据）、`offline`（曾上报但数据已超时且传输未连）、`disconnected`（传输断开且无近期数据）。
+
 ## 数据接入协议
 
 ### MQTT（推荐）
@@ -132,6 +139,10 @@ NeoMind 内嵌 MQTT 3.1.1 Broker（端口 `1883`），设备直接连接即可�
 
 `timestamp` 可省略（自动用当前时间），`data` 对象的 key 必须与设备类型的 metric name 对应。
 
+### CT-Prov 蓝牙零接触配网（BLE Provisioning）
+
+针对 CamThink 等支持 CT-Prov/1 协议的设备，可通过桌面端/移动端或管理员调用 `POST /api/devices/ble-provision` 完成两阶段 BLE 配网（先解析目标 MQTT 配置而不提前建虚设备，BLE 写入成功后再注册正式设备并打标 `ble_provisioned`）。
+
 ## 自动发现流程
 
 NeoMind 默认开启自动发现。任何向 MQTT Broker 发送数据的未知设备都会被捕获为 **Draft（草稿）**，等待用户审批。
@@ -148,7 +159,7 @@ NeoMind 匹配已知设备类型？─── 是 ──→ 直接创建设备（
         ▼
 用户在 Web UI 或 CLI 审批 ─── approve ──→ 注册为正式设备
         │                                    │
-        │ reject                              │ 指标开始写入 telemetry.redb
+        │ reject                              │ 指标开始写入 telemetry.redb / telemetry_shards/
         ▼                                    │
   删除 Draft                                 ▼
                                     仪表板 / 规则 / Agent 可用
@@ -234,7 +245,7 @@ neomind device types get <TYPE_ID>
 
 模板中引用 **`${request_id}`** 时，平台会在发送前**自动注入唯一请求 ID**（`req-<UUID>`，无需在 `parameters` 中声明），设备回应答中带回同值即可关联请求-响应，无需设备端自己维护序号。
 
-> 完整字段说明见 [NeoMind-DeviceTypes README](https://github.com/camthink-ai/NeoMind-DeviceTypes)。该仓库目前维护着 **129 个设备类型模板**（`types/` 目录共 130 个文件，含 `index.json`），其中 **126 个为 Milesight LoRaWAN 传感器**；NE301/NE101 相机类型为 `mode: full`（NE301 的命令带 `payload_template`），可直接导入参考。
+> 完整字段说明见 [NeoMind-DeviceTypes README](https://github.com/camthink-ai/NeoMind-DeviceTypes)。该仓库目前维护着 **131 个设备类型文件**（`types/index.json` 中索引 **130** 个），其中 **126 个为 Milesight LoRaWAN 传感器**，另含 `ek410_Eink`、`ne101_camera`、`ne301_camera`、`ne302_camera`、`ne503_camera`；NE301/NE101 相机类型为 `mode: full`（NE301 的命令带 `payload_template`），可直接导入参考。
 
 ## REST API 快速参考
 
@@ -355,4 +366,4 @@ while True:
 
 ---
 
-*最后更新: 2026-09-08*
+*最后更新：2026-12-12*

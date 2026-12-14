@@ -13,22 +13,19 @@ tags: [NeoMind, 开发指南]
 
 ## 工作原理
 
-```
-┌────────────────────────┐         ┌──────────────────────────┐
-│  你的扩展 crate          │         │  neomind-extension-runner │
-│  (cdylib)               │         │  (主进程的子模块)         │
-│                         │  FFI    │                          │
-│  impl Extension ──┐     │ ◀─────▶ │  ExtensionProxy          │
-│  neomind_export! ─┤     │  C ABI  │   - spawn 进程            │
-│   生成 extern "C" │     │         │   - capability 校验       │
-│   入口函数        │     │         │   - metric/command 转发   │
-└────────────────────┴────┘         └──────────────────────────┘
+```text
+┌──────────────────────┐       FFI       ┌──────────────────────┐  stdin/stdout  ┌──────────────────────────┐
+│  你的扩展 crate       │     (C ABI)     │ neomind-extension-   │   JSON IPC     │      主进程 (neomind)    │
+│  (cdylib)            │ ◀─────────────▶ │ runner (独立子进程)   │ ◀────────────▶ │  IsolatedExtensionProxy  │
+│  impl Extension      │                 │  - dlopen 动态库      │                │   - spawn / 生命周期     │
+│  neomind_export!     │                 │  - 进程/资源隔离      │                │   - capability 校验      │
+└──────────────────────┘                 └──────────────────────┘                └──────────────────────────┘
 ```
 
 - 你只写 Rust trait impl + 一行 `neomind_export!`
 - SDK 宏生成约定的 C ABI 入口（`extern "C"` 函数）
-- runner 加载你的 `.so` / `.dylib` / `.dll`，调用入口，包装为 `ExtensionProxy` 注册到主进程
-- 跨 FFI 边界的数据用 serde JSON 序列化（metric 值、命令参数、配置）
+- 主进程启动独立的 `neomind-extension-runner` 子进程；runner 通过 FFI 加载你的 `.so` / `.dylib` / `.dll`，并通过 stdin/stdout JSON IPC 与主进程内的 `IsolatedExtensionProxy` 通信
+- 跨 FFI / IPC 边界的数据用 serde JSON 序列化（metric 值、命令参数、配置）
 
 ## Cargo.toml 模板
 
@@ -140,7 +137,7 @@ pub extern "C" fn neomind_extension_abi_version() -> u32 { 3 }
 | `set_output_sender()` | 推送模式启动 | 保存输出通道，后续主动推送数据 |
 | `start_push()` / `stop_push()` | 推送开始/停止 | 启动/停止后台推送任务 |
 
-> **推送帧格式（0.9.23+；0.9.x 为旧平台版本线，现版本 1.2.x，该特性在 1.2.x 中继续可用）**：Push 扩展的输出经 `/api/extensions/:id/stream` WS 端点送达前端。客户端在 `init` 配置传入 `{"binary": true}` 并得到 `session_created.binary` 确认后，`send_push_output` 的二进制负载（JPEG/PCM 等）改以 WS Binary 帧直传（`[kind u8][version u8][sequence u64][meta_len u32][meta JSON][payload]`），省去 base64；未协商时自动回退旧版 Text + base64，扩展代码无需任何改动——协商完全由宿主与前端处理。
+> **推送帧格式（0.9.23+；0.9.x 为旧平台版本线，现版本 1.5.0，该特性在 1.5.0 中继续可用）**：Push 扩展的输出经 `/api/extensions/:id/stream` WS 端点送达前端。客户端在 `init` 配置传入 `{"binary": true}` 并得到 `session_created.binary` 确认后，`send_push_output` 的二进制负载（JPEG/PCM 等）改以 WS Binary 帧直传（`[kind u8][version u8][sequence u64][meta_len u32][meta JSON][payload]`），省去 base64；未协商时自动回退旧版 Text + base64，扩展代码无需任何改动——协商完全由宿主与前端处理。
 
 ## 延伸阅读
 
@@ -214,6 +211,14 @@ config_parameters: Some(vec![
 
 > 用 SDK 提供的 builder（`MetricBuilder`、`CommandBuilder`、`ParamBuilder`）链式构造，比手写字面量更安全。
 
+### 动态指标辅助（`dynamic_metrics`）
+
+对于多路视频流、批处理作业或并发会话等运行期动态增减实例的场景，静态 `metrics()` 无法预先穷举所有指标。SDK 提供 `neomind_extension_sdk::dynamic_metrics` 模块：
+
+- `MetricTemplate`：定义基础指标模板（如 `fps`、`latency_ms`）及单位/范围
+- `DynamicMetricsRegistry`：按运行期实例动态注册（`upsert` / `remove` / `clear`）、写入指标值（`set` / `clear_value`），并在 `metrics()` 与 `produce_metrics()` 中直接导出 `descriptors()` / `values()`
+- `format_metric_name` / `sanitize_label`：按 `<base_metric>.<label>` 规范生成稳定的指标名（如 `fps.cam1`）
+
 ## neomind_export! 宏
 
 trait 实现完之后，**只需一行**：
@@ -230,7 +235,7 @@ neomind_extension_sdk::neomind_export!(MyExtension);
 
 扩展运行在隔离进程里，启动时**必须声明所需能力**。runner 按声明授权，未声明的能力调用会被拒。
 
-扩展通过 `CapabilityContext` 调用平台能力。以下是 SDK 的**规范 capability 清单**（与 `neomind-extension-sdk` 的 `ExtensionCapability` 枚举一一对应，共 **20 种内置**）：
+扩展通过 `CapabilityContext` 调用平台能力。以下是 SDK 的**规范 capability 清单**（与 `neomind-extension-sdk` 的 `ExtensionCapability` 枚举一一对应，共 **21 种内置**）：
 
 **设备与指令**
 
@@ -265,15 +270,16 @@ neomind_extension_sdk::neomind_export!(MyExtension);
 | `agent_trigger` | 触发 Agent 执行 |
 | `rule_trigger` | 触发规则 |
 
-**Agent 对话流（6 个）**
+**Agent 对话流与 LLM 补全（7 个）**
 
 | Capability 常量 | 含义 |
 |-----------------|------|
 | `chat_stream` | 流式对话（token 级事件经 EventPush 推送） |
 | `chat_stream_cancel` / `chat_stream_cancel_turn` | 取消进行中的流式会话 / 会话内指定回合 |
 | `chat_session_open` / `chat_session_send` / `chat_session_close` | 打开持久会话订阅 / 发消息（返回 turn_id）/ 关闭会话 |
+| `llm_complete` | 单次 LLM 补全（不创建 Chat 会话、不挂载工具，可选传入图片） |
 
-> 除内置 20 种外，SDK 允许以 `Custom(String)` 声明任意自定义能力名（生态惯例如 `network`、`ml-model`、`camera`、`serial`、`filesystem:read/write`），运行时按声明字符串校验。
+> 除内置 21 种外，SDK 允许以 `Custom(String)` 声明任意自定义能力名（生态惯例如 `network`、`ml-model`、`camera`、`serial`、`filesystem:read/write`），运行时按声明字符串校验。
 
 > Capability 是**最小权限原则**的体现：只声明你真正需要的。完整能力-使用场景对照与跨平台构建矩阵见 [附录：工程标准](./case-studies/appendix-standards.md)；实际用法可参考[案例研究](./case-studies/0-overview.md)中的真实扩展。
 
@@ -338,7 +344,23 @@ async fn execute_command(&self, cmd: &str, args: &Value) -> Result<Value> {
 
 **交叉编译**建议用 `cross` 或 GitHub Actions 矩阵（NeoMind-Extensions 仓库的 CI 是参考样板）。
 
-**打包成 `.nep`**：把多平台二进制 + metadata.json + （可选）模型文件打成单个 `.nep` 归档，用户在 NeoMind Extensions 页一键安装，runner 会自动挑匹配当前平台的二进制。
+**打包成 `.nep`**：把多平台二进制（`binaries/{darwin_aarch64,darwin_x86_64,linux_amd64,linux_arm64,windows_amd64}/...`）+ **`manifest.json`** +（可选）模型 / 前端组件文件打成单个 `.nep` 归档，用户在 NeoMind Extensions 页一键安装，runner 会自动挑匹配当前平台的二进制。
+
+**硬件加速变体契约（CUDA / Jetson）**：
+- `.nep` 包内部的 `manifest.json` 键名与 `binaries/` 目录**始终使用纯 OS+架构名称**（如 `linux_arm64`），无论是 CPU 还是 Jetson / CUDA 构建都不加变体后缀
+- 变体区分**仅存在于扩展市场的 `metadata.json` `builds` 键与发布文件名中**（如 `xxx-linux_arm64-jetson.nep` 对应 `metadata.json` 中的 `linux-aarch64-jetson` 条目）
+- 下载端按优先级自动探测：`/etc/nv_tegra_release`（Jetson）优先于 `nvidia-smi`（CUDA），否则回退 CPU，并可通过 `NEOMIND_EXTENSION_VARIANT=cpu|cuda|jetson` 覆盖
+
+## 协议级测试套件（`testkit`）
+
+在 `[dev-dependencies]` 中启用 `features = ["testkit"]`：
+
+```toml
+[dev-dependencies]
+neomind-extension-sdk = { version = "0.8.1", features = ["testkit"] }
+```
+
+`neomind_extension_sdk::testkit` 提供内存通道版 Mock Runner（`TestKit` / `TestKitConfig`）、能力调用记录器（`CapabilityRecorder` / `MockCapabilityProvider`）、事件注入器（`EventInjector`）以及超时断言（`assert_event_processed_within`），可在不启动完整 NeoMind 服务的情况下验证命令执行、事件分发、流生命周期死锁与能力调用参数。
 
 ## 验证与调试
 
@@ -373,4 +395,4 @@ curl -X POST http://localhost:9375/api/extensions/sync
 
 ---
 
-*最后更新: 2026-09-08*
+*最后更新：2026-12-12*

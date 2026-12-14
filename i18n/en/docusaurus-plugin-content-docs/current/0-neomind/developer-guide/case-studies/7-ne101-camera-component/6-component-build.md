@@ -128,7 +128,7 @@ The 1972-line IIFE is not a flat slab of code — it is organized into five laye
 
 1. **Helper layer** ([L7-L230](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L7-L230)): pure function toolset — `batteryMeta`, `formatValue`, `unitStr`, `timeAgo`, `getVal`, `getFirst`, `classColor`, `pipeRois`, `PinIcon`, `ModeIcon`. No React dependency, no state, no side effects; can be extracted to run in Node.js for unit testing.
 2. **Template engine layer** ([L239-L456](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L239-L456)): `generateTransformJsCode(pipe)` + `fillTemplate` — generates the Transform's JS code string from pipeline config. Pure string building, no React.
-3. **Main component layer** ([L472-L1332](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L472-L1332)): `NE101CameraPanel(props)` — the main component with all hooks, effects, and JSX rendering logic. 861 lines, the heaviest layer.
+3. **Main component layer** ([L472-L1320](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L472-L1320)): `NE101CameraPanel(props)` — the main component with all hooks, effects, and JSX rendering logic, the heaviest layer.
 4. **Shared UI layer** ([L1321-L1348](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1321-L1348)): shadcn CSS class constants (`INPUT_CLS` / `LABEL_CLS` / `FIELD_CLS` / `DESC_CLS`) + `SwitchControl` button factory.
 5. **Settings panels layer** ([L1353-L1969](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1353-L1969)): `ConfigPanel` (Display tab, 5-line stub), `AdvancedPanel` (Advanced tab, 523 lines of heavy logic), `ExtDropdown` (shadcn-style dropdown), `imeInput` (uncontrolled input factory).
 
@@ -195,7 +195,7 @@ function NE101CameraPanel(props) {
 }
 ```
 
-Source: [`bundle.js` L472-L1332](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L472-L1332)
+Source: [`bundle.js` L472-L1320](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L472-L1320)
 
 ```js
 // Layer 4: Shared UI layer L1321-L1348 (CSS class constants + SwitchControl)
@@ -246,7 +246,7 @@ graph TB
     subgraph IIFE["IIFE closure scope (1972 lines)"]
         L1["Layer 1: Helper L7-L230<br/>batteryMeta / formatValue / classColor<br/>getVal / getFirst / pipeRois / PinIcon"]
         L2["Layer 2: Template engine L239-L456<br/>generateTransformJsCode<br/>fillTemplate"]
-        L3["Layer 3: Main component L472-L1332<br/>NE101CameraPanel(props)<br/>hooks / effects / JSX"]
+        L3["Layer 3: Main component L472-L1320<br/>NE101CameraPanel(props)<br/>hooks / effects / JSX"]
         L4["Layer 4: Shared UI L1321-L1348<br/>INPUT_CLS / LABEL_CLS<br/>SwitchControl"]
         L5["Layer 5: Settings panels L1353-L1969<br/>ConfigPanel / AdvancedPanel<br/>ExtDropdown / imeInput"]
         EXPORT["return { default, ... }<br/>L1971-L1972"]
@@ -300,10 +300,6 @@ var setEditingIdx = editingIdxState[1];
 ```
 
 The comment `// ROI hooks — MUST be called unconditionally, before any conditional code` is a **blood-tear warning** to future maintainers: `roiEnabled` is a plain variable (not a hook), and even when it is false, the 6 hooks below (`useState` x3 + `useRef` x2 + `useState` x1) must all execute. Conditional rendering (e.g., whether the ROI canvas is shown) happens in the JSX return after the hooks, guarded by `roiEnabled && jsx(...)`, not at the hook call layer.
-
-**Why this pitfall is IIFE-specific**: in a normal ESM + Vite + ESLint project, the `react-hooks/rules-of-hooks` plugin scans all hook calls **at build time** and flags "useState inside an if block" as a lint error — the code cannot even be committed.
-
-The IIFE pattern has no ESLint (no `.eslintrc` config, no build step), so this rule relies entirely on developer discipline — once neglected, the error surfaces only at runtime (the instant the user toggles the ROI switch). This is the hidden cost of the "zero-build" paradigm, and why ne101_camera maintains `test_bundle.js` for logic testing.
 
 :::tip Engineering Lesson
 
@@ -464,7 +460,7 @@ This is a 76-line custom dropdown component replacing the native `<select>` elem
 
 The NeoMind Dashboard UI is built with the [shadcn/ui](https://ui.shadcn.com/) component library. The defining characteristic of shadcn/ui is not "install an npm package" but **copy component source code into the project's `components/ui/` directory** — meaning the platform page already has shadcn's Tailwind CSS class definitions loaded (e.g., `bg-background` / `text-muted-foreground` / `data-[state=checked]:bg-primary`).
 
-ne101_camera's component **cannot import these shadcn components** (IIFE has no module resolution), but it can **replicate the className strings** of shadcn components, letting Tailwind's JIT compiler (already running on the platform) apply the same styles to the component's DOM elements.
+ne101_camera's component **cannot import these shadcn components** (IIFE has no module resolution), but it can **replicate the className strings** of shadcn components so the component's DOM elements match the Tailwind rules already compiled into the host CSS bundle at Vite build time (rather than via runtime JIT DOM scanning).
 
 This is the "shadcn CSS class replica" strategy: **verbatim copy** the `className="..."` strings from shadcn component source code into the IIFE's constants or JSX. See the Shared UI layer: [`bundle.js` L1321-L1348](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1321-L1348).
 
@@ -479,11 +475,11 @@ var FIELD_CLS = 'flex flex-col gap-1.5';
 var DESC_CLS = 'text-sm text-muted-foreground';
 ```
 
-`INPUT_CLS` ([L1325](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1325-L1325)) is the className **verbatim copied** from the platform's `components/ui/input.tsx` file. As long as the platform's Tailwind compiler has scanned these class names (it will, because shadcn's Input component is used elsewhere on the platform), ne101_camera's `<input>` element gets the exact same visual treatment as the platform's native Input — including hover, focus, and disabled states.
+`INPUT_CLS` ([L1325](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1325-L1325)) is the className **verbatim copied** from the platform's `components/ui/input.tsx` file. As long as the host's Vite build has already compiled these class names into its CSS bundle (it has, because shadcn's Input component is used elsewhere in the host), ne101_camera's `<input>` element gets the exact same visual treatment as the platform's native Input — including hover, focus, and disabled states.
 
 **SwitchControl: using `data-state` to trigger shadcn Switch's CSS rules**. See source: [`L1334-L1348`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1334-L1348).
 
-shadcn's Switch component uses the Tailwind variant `data-[state=checked]:bg-primary` to control the switch color — when the `data-state` attribute is `checked`, the background becomes the theme primary color; when `unchecked`, it becomes the input gray. `SwitchControl` manually constructs a `<button role="switch" data-state={checked ? 'checked' : 'unchecked'}>`, with the className containing `data-[state=checked]:bg-primary data-[state=unchecked]:bg-input`, perfectly matching shadcn Switch's DOM contract. The Tailwind compiler sees these class names and generates CSS rules identical to the platform's Switch component.
+shadcn's Switch component uses the Tailwind variant `data-[state=checked]:bg-primary` to control the switch color — when the `data-state` attribute is `checked`, the background becomes the theme primary color; when `unchecked`, it becomes the input gray. `SwitchControl` manually constructs a `<button role="switch" data-state={checked ? 'checked' : 'unchecked'}>`, with the className containing `data-[state=checked]:bg-primary data-[state=unchecked]:bg-input`, perfectly matching shadcn Switch's DOM contract. Because the host's build-time CSS bundle already includes the rules for these class names, the rendered styles match the platform's Switch component identically.
 
 ```js
 // bundle.js L1334-L1348
@@ -536,7 +532,7 @@ Source: [`bundle.js` L1371-L1446](https://github.com/camthink-ai/NeoMind-Dashboa
 - **Choice**: verbatim copy shadcn component className strings into IIFE constants/JSX.
 - **Alternative A**: use inline styles (`style={{ background: 'hsl(var(--background))' }}`). Rejected because: inline styles **cannot match Tailwind's pseudo-class and state variants** — `hover:` / `focus-visible:` / `data-[state=checked]:` selectors can only be implemented via CSS classes or `<style>` tags, not in `style` attributes. Inline styles handle only static styling; interactive states (hover color change, focus ring) are completely lost.
 - **Alternative B**: request the platform to expose a component registry API (e.g., `window.neomind.ui.Input`) so components can "borrow" shadcn component instances from the platform. Rejected because: the platform does not currently expose such an API (see [2.1](./2-architecture.md)'s injection trio — only `React` + `jsxRuntime` are injected). Designing such an API requires addressing version compatibility, props contracts, style isolation, and more — unlikely in the short term. className replica is the only feasible approach today.
-- **Rationale**: className replica leverages Tailwind JIT compiler's global scanning mechanism — as long as class names appear in the DOM (whether from the platform's shadcn components or ne101_camera's JSX), Tailwind generates the corresponding CSS rules. This gives ne101_camera **pixel-perfect** visual parity with platform-native components, with zero additional dependencies.
+- **Rationale**: className replica reuses the Tailwind utility rules already compiled into the host CSS bundle at Vite build time (rather than runtime JIT DOM scanning) — as long as the class names match shadcn components already used by the host, the component's DOM elements pick up those rules directly. This gives ne101_camera **pixel-perfect** visual parity with platform-native components, with zero additional dependencies.
 - **Cost**: if the platform upgrades its shadcn components (modifying Input's className), ne101_camera's replica will **desync** — the platform's Input changes padding while ne101_camera's `INPUT_CLS` remains old. This requires component maintainers to periodically sync className strings. In practice, this cost is acceptable: shadcn component classNames rarely undergo major changes, and differences are typically minor visual adjustments (e.g., padding from `py-2` to `py-2.5`) that do not break functionality.
 
 ---
@@ -549,11 +545,11 @@ The 7 design decisions from this page are consolidated below, each with "choice 
 |----------|--------|-------------|-----------|
 | **IIFE injection pattern** | `var React = window.React` + IIFE closure ([L1-L5](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1-L5)) | ESM bundle / UMD | Platform guarantees single React instance; IIFE eliminates multi-instance at mechanism level; zero-build, `<script>` tag loads directly |
 | **Multi-key export object** | `return { default, NE101CameraPanel, ConfigPanel, AdvancedPanel }` ([L1971](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1971-L1971)) | Single default function | Platform needs to independently address config panels; `default` + named export dual-exposure for old/new loader compat |
-| **Single-IIFE five-layer structure** | Five layers by line number (helper / template / main / shared UI / panels), function hoisting for cross-layer calls ([L7](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L7-L230) / [L239](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L239-L456) / [L472](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L472-L1332) / [L1321](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1321-L1348) / [L1353](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1353-L1969)) | Split into ESM modules / class organization | Zero-build + closure scope = modularization without a bundler; function hoisting eliminates ordering dependency |
+| **Single-IIFE five-layer structure** | Five layers by line number (helper / template / main / shared UI / panels), function hoisting for cross-layer calls ([L7](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L7-L230) / [L239](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L239-L456) / [L472](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L472-L1320) / [L1321](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1321-L1348) / [L1353](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1353-L1969)) | Split into ESM modules / class organization | Zero-build + closure scope = modularization without a bundler; function hoisting eliminates ordering dependency |
 | **Unconditional top-level hooks** | All hooks called unconditionally at function top, conditional logic in JSX ([L1522-L1534](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1522-L1534), commit [`0601cd4`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/commit/0601cd4)) | Conditional hooks + guards | React Rules of Hooks is a hard constraint; inconsistent hook order directly causes #310 crash |
 | **Uncontrolled input** | `defaultValue` + `onChange` one-way sync ([L1459-L1468](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1459-L1468), commit [`b060a25`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/commit/b060a25)) | Controlled `value`+state / hooks-in-factory | IME-safe, hook-free, always responsive; factory functions cannot use hooks |
 | **Display + Advanced dual panels** | `ConfigPanel` (stub, [L1353-L1357](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1353-L1357)) + `AdvancedPanel` (heavy logic, [L1363-L1969](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1363-L1969)) | Single large form | Matches platform Display/Advanced dual-tab user mental model; ordinary users not intimidated by advanced fields |
-| **shadcn CSS class replica** | Verbatim copy className strings ([L1321-L1348](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1321-L1348)) | Inline styles / request platform component API | Tailwind JIT global scanning gives replica classes consistent styling; inline styles cannot match hover/focus pseudo-classes |
+| **shadcn CSS class replica** | Verbatim copy className strings ([L1321-L1348](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1321-L1348)) | Inline styles / request platform component API | Reusing rules compiled into host CSS bundle at Vite build time gives replica classes consistent styling; inline styles cannot match hover/focus pseudo-classes |
 
 The common theme across these 7 decisions: **choosing the simplest approach that works under the "zero-build" constraint**.
 
@@ -587,4 +583,4 @@ This engineering philosophy of "returning to browser primitives" is the fundamen
 
 ---
 
-*Last updated: 2026-06-23*
+*Last updated: 2026-12-12*

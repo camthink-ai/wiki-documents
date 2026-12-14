@@ -55,7 +55,7 @@ Beyond a camera and the platform, all face-recognition inference (detection + fe
 | **Smart Camera** | NE101 or NE301 | Image capture | ✅ |
 | **NeoMind Platform** | v0.9.0+ ([Download](https://github.com/camthink-ai/NeoMind/releases/latest)) | Edge AI management | ✅ |
 | **Face Recognition Extension** | face-recognition 2.12+ | Face detection and identity recognition | ✅ |
-| **Local LLM** | Ollama | AI Chat backend | Optional |
+| **Local LLM** | NeoMind v1.5.0 built-in local LLM (e.g., `Spark-X2.6-1.7B`) or Ollama | AI Chat backend | Optional |
 
 ---
 
@@ -90,7 +90,7 @@ The extension is published in the official extension marketplace; the current ve
 
 ### 4.1 Install from the Extension Marketplace (Recommended)
 
-**Step 1**: Go to the **Extensions** management page, click the **Extension Marketplace** icon (globe) in the toolbar, and search for `face-recognition`
+**Step 1**: Go to **Settings → AI & Capabilities → Extensions**, click the **Extension Marketplace** icon (globe) in the toolbar, and search for `face-recognition`
 
 ![Searching face-recognition in the marketplace](https://resources.camthink.ai/wiki/img/ai-application/neomind/face-recognition/extension-1.png)
 
@@ -120,9 +120,9 @@ neomind extension market-install face-recognition --version 2.12.0
 
 ### 5.1 Create Dashboard and Add Face Recognition Component
 
-Go to the **Dashboard** management page, click **Create Dashboard**, then click **Add Panel** and select the **Face Recognition** component under the **Extensions** tab (provided by the `face-recognition` extension):
+Go to the **Dashboard** management page, click **Create Dashboard**, then click **Add Component** and select the **Face Recognition** component under the **Extensions** tab (provided by the `face-recognition` extension):
 
-![Create a dashboard](https://resources.camthink.ai/wiki/img/ai-application/neomind/face-recognition/dashboard-1.png)
+![Create a dashboard](https://resources.camthink.ai/NeoMind/v150/dashboard-create-dialog.png)
 ![Selecting Face Recognition in the component library](https://resources.camthink.ai/wiki/img/ai-application/neomind/face-recognition/dashboard-2.png)
 
 ### 5.2 Bind Device
@@ -274,7 +274,7 @@ hello, please analyse the history data and result of 'face recognition', reply i
 
 ![Querying recognition records in AI Chat](https://resources.camthink.ai/wiki/img/ai-application/neomind/face-recognition/chat-box.png)
 
-> **Tip**: AI Chat requires an LLM backend (e.g., Ollama). For configuration, refer to [NeoMind Quick Start](../user-guide/1-install-setup.md) or [Configure LLM Backend](../user-guide/2-configure-llm.md).
+> **Tip**: AI Chat requires an LLM backend (you can use NeoMind v1.5.0's built-in local LLM such as `Spark-X2.6-1.7B`, or configure Ollama / cloud backends). For configuration, refer to [NeoMind Quick Start](../user-guide/1-install-setup.md) or [Configure LLM Backend](../user-guide/2-configure-llm.md).
 
 ---
 
@@ -355,4 +355,4 @@ Locate issues with the trio: the extension detail page **Logs** tab for process 
 
 ---
 
-*Last updated: 2026-09-08*
+*Last updated: 2026-12-12*

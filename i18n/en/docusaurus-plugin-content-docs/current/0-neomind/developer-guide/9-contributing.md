@@ -39,11 +39,21 @@ npm run dev                         # Frontend (port 5173)
 The project uses default `rustfmt` and `clippy` configuration (no custom `.rustfmt.toml`).
 
 ```bash
-# Must run before committing
-cargo fmt --all              # Format
-cargo clippy --all-targets   # Lint (must be warning-free)
-cargo test                   # Unit tests
+# Must run before committing (matches every CI gate)
+./scripts/verify-all.sh
+
+# Or run the Rust gates individually
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked --features neomind-agent/test-utils
 ```
+
+> **macOS Homebrew Clippy PATH trap**: `rust-toolchain.toml` pins `1.92.0`. If `/opt/homebrew/bin/cargo` comes first on `PATH`, Homebrew's newer `clippy-driver` is used instead and emits false warnings. Prepend the toolchain bin dir (and omit `+1.92.0`):
+> ```bash
+> PATH="$HOME/.rustup/toolchains/1.92.0-aarch64-apple-darwin/bin:$PATH" \
+>   cargo clippy --workspace --all-targets --locked -- -D warnings
+> ```
+> **Why `--features neomind-agent/test-utils` is required**: `behavior_tests.rs` and the mock-LLM suites are gated behind that feature, so a plain `cargo test --workspace` skips them and reports green on a tree CI would fail.
 
 Key conventions:
 - Public types must have doc comments (`///`)
@@ -55,9 +65,10 @@ Key conventions:
 
 ```bash
 cd web
-npm run lint           # ESLint + TypeScript checks
-npm run build:check    # Type checking + circular dependency detection
-npm run test           # Vitest unit tests
+npm run lint           # ESLint (--max-warnings 0, zero-warning baseline)
+npx tsc --noEmit       # TypeScript typecheck
+npx vitest run         # Vitest unit tests
+npm run build:check    # Production build + circular chunk + bundle budget check
 ```
 
 Key conventions (see `web/DESIGN_SPEC.md` for full details):
@@ -65,7 +76,8 @@ Key conventions (see `web/DESIGN_SPEC.md` for full details):
 - **Icons**: Use only `lucide-react`, imported via `@/design-system/icons`
 - **Loading states**: Page-level uses skeleton screens (`LoadingState variant="page"`), button-level uses Spinners
 - **Dialogs**: Use `UnifiedFormDialog` (forms) or `FullScreenDialog` (builders). Don't use raw `Dialog`
-- **i18n**: All user-visible text must go through the `t()` function — no hardcoded strings
+- **i18n**: All user-visible text must go through the `t()` function, with feature namespaces lazy-loaded on demand — no hardcoded strings
+- **Offline assets & line-count ratchet**: Zero external CDN font requests (self-hosted `@fontsource-variable/plus-jakarta-sans`); ESLint enforces a `max-lines: 500` ratchet for all new and refactored files
 
 ## Commit Conventions
 
@@ -83,7 +95,7 @@ The project follows [Conventional Commits](https://www.conventionalcommits.org/)
 | `chore` | Misc (deps, refactoring) | `chore: bump neomind-extension-sdk to 0.8.1` |
 | `docs` | Documentation | `docs: enrich extension management user guide` |
 | `refactor` | Refactoring (no behavior change) | `refactor(web): unify data source config factories` |
-| `chore(release)` | Release | `chore(release): v1.2.2` |
+| `chore(release)` | Release | `chore(release): v1.5.0` |
 
 Common scopes: `web` (frontend), `devices`, `agent`, `extension`, `rules`, `api`, `cli`, `messages`, `storage`.
 
@@ -99,8 +111,10 @@ git commit -m "feat(agent): add event trigger context section to tool system pro
 3. **Local verification**:
 
 ```bash
-cargo fmt --all && cargo clippy --all-targets && cargo test
-cd web && npm run lint && npm run build:check
+./scripts/verify-all.sh
+cd web && npm run build:check
+# Validate CHANGELOG format before release
+python3 scripts/extract_changelog.py --version 1.5.0 --check
 ```
 
 4. **Push & open PR**: PR title uses Conventional Commits format. Description includes:
@@ -118,30 +132,32 @@ The project runs two GitHub Actions pipelines:
 
 | Job | Content |
 |-----|---------|
-| **Frontend checks** | `npm run lint:ci` → `tsc --noEmit` → `vitest run` (unit tests) |
+| **Frontend checks** | `npm run lint` (`--max-warnings 0`) → `npx tsc --noEmit` → `npx vitest run` → `npm run build:check` → Playwright Chromium + `node scripts/smoke-chunks.mjs` route-chunk smoke |
 | **Skill ↔ CLI drift** | Verifies skill manifests stay in sync with CLI commands |
-| **Skill parser tests** | Skill parser/matcher tests |
-| **Rust lint** | `cargo fmt --check` + `cargo clippy --workspace --all-targets -- -D warnings` |
-| **Rust tests** | `cargo test --workspace --locked` (full test suite) |
-| **Desktop checks** | Compile check of `web/src-tauri` (Tauri desktop shell builds) |
+| **llama.cpp pin sync** | `python3 scripts/check_llama_pin_sync.py` verifies llama.cpp version pins are in sync |
+| **Skill parser tests** | `cargo test -p neomind-agent --lib skills::` |
+| **Rust lint** | `cargo fmt --all -- --check` + `cargo clippy --workspace --all-targets --locked -- -D warnings` |
+| **Rust tests** | `cargo test --workspace --locked --features neomind-agent/test-utils` (full workspace test suite) |
+| **Desktop checks** | `web/src-tauri` `cargo check --locked` (standalone Tauri workspace compile check) |
 | **cargo audit** | Dependency security advisory scan |
 
 **2. Build (`.github/workflows/build.yml`)** — the release pipeline, triggered by a **tag push or manually**:
 
-| Job | Content | Artifacts |
-|-----|---------|-----------|
-| **Frontend** | `npm run lint` → `npm run build` | Web frontend static files |
-| **Desktop** | Tauri build (macOS arm64 / Windows x86_64 / Linux x86_64 / Linux arm64) | 4 platform desktop installers |
-| **Server** | `cargo build --release` (Linux amd64 / Linux arm64 / Darwin arm64) | 3 platform server binaries |
-| **Release** | After the three build jobs finish, uploads artifacts to GitHub Release; `cleanup-releases` then deletes old releases (keeps latest 3) | GitHub Release assets |
+| Job | Dependencies & Content | Artifacts |
+|-----|------------------------|-----------|
+| **Quality gates** | Reuses all checks from `ci.yml`; if any gate fails, all downstream builds are skipped | — |
+| **Frontend** | `needs: quality-gates`; `npm run build:check` | `frontend-dist` and `neomind-web.tar.gz` |
+| **Desktop** | `needs: build-frontend`; Tauri build (macOS arm64 / Windows x86_64 / Linux x86_64 / Linux arm64) | 4 platform desktop installers |
+| **Server** | `needs: quality-gates`; `cargo build --release` (Linux amd64 / Linux arm64 / Darwin arm64), native capability IPC smoke on Linux amd64 (`capability_e2e_test`), plus separated `*-debug-symbols.tar.gz` on Linux | 3 platform server binaries + Linux debug symbol sidecars |
+| **Release** | `needs: [build-frontend, build-desktop, build-server]`; uploads artifacts to GitHub Release; `cleanup-releases` then deletes old releases (keeps latest 3) | GitHub Release assets |
 
-> The three build jobs run in parallel; Release / cleanup run after them sequentially.
+> `build-frontend` and `build-server` run in parallel once `quality-gates` passes; `build-desktop` depends on `build-frontend`; `release` / `cleanup-releases` run sequentially afterwards.
 
 ## Testing Requirements
 
 | Test type | Command | When to run |
 |-----------|---------|-------------|
-| Rust unit tests | `cargo test` | After every Rust code change |
+| Rust unit tests | `cargo test --workspace --locked --features neomind-agent/test-utils` | After every Rust code change |
 | Rust integration tests | `cargo test -- --ignored` | When touching real LLM calls (requires `--ignored` flag) |
 | Frontend unit tests | `cd web && npm run test` | After every frontend code change |
 | Frontend E2E | `cd web && npm run test:e2e` | When changing user interaction flows |
@@ -167,4 +183,4 @@ Each repo has its own README and contribution guide.
 
 ---
 
-*Last updated: 2026-09-08*
+*Last updated: 2026-12-12*

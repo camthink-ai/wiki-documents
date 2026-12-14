@@ -37,8 +37,8 @@ NeoMind 提供两种途径实现目标检测与通知推送，可根据场景需
 
 | | 方案 A：YOLO Inference 扩展 | 方案 B：AI Agent |
 |------|---------------------------|------------------|
-| **工作原理** | 在本地运行 ONNX 模型进行目标检测，默认使用 YOLOv8n（COCO 80 类），支持替换自训练模型 | 接入 LLM（示例：Ollama + Qwen3.5-4B），通过自然语言提示词定义检测逻辑与通知行为 |
-| **通知机制** | 需在消息页面单独配置通知规则 | 提示词中直接定义通知触发条件与内容 |
+| **工作原理** | 在本地运行 ONNX 模型进行目标检测，默认使用 YOLOv8n（COCO 80 类），支持替换自训练模型 | 接入视觉 LLM（内置 `Qwen3.5-4B`、Ollama 或云端模型），通过自然语言提示词与 `InputContract`/`OutputContract` 定义检测逻辑 |
+| **通知机制** | 需在 **自动化 → 规则** 配置触发规则，经 **消息 → 渠道** 推送 | 内置三向 **`NotifyPolicy`**（`on_complete` / `on_alert` / `on_failure`），直接向已启用渠道推送 |
 | **适合场景** | 固定目标检测、对响应速度有要求、批量部署 | 检测逻辑灵活多变、需要上下文理解、快速原型验证 |
 
 详细的性能对比与选型建议，请参见 [第 8 节](#8-方案对比与选型建议)。
@@ -51,7 +51,7 @@ NeoMind 提供两种途径实现目标检测与通知推送，可根据场景需
 |------|----------|------|------|------|
 | **智能相机** | NE101 或 NE301 | 1+ | 图像采集 | ✅ |
 | **NeoMind 平台** | v0.9.0+ | 1 | 边缘 AI 管理 | [下载](https://github.com/camthink-ai/NeoMind/releases/latest) ✅ |
-| **LLM 推理环境** | Ollama / OpenAI / Anthropic 等 | 1 | AI Agent 后端 | 方案 B |
+| **LLM 推理环境** | 内置本地 LLM（`llama.cpp` `b12977`，如 `Qwen3.5-4B`）/ Ollama / OpenAI / Anthropic 等 | 1 | AI Agent 后端 | 方案 B |
 | **太阳能供电套件** | 10W 光伏板 + 7AH 可充电电池 | 1 | 户外长期部署 | 可选 |
 
 > 方案 A 仅需前两项；方案 B 额外需要 LLM 推理环境。
@@ -66,9 +66,17 @@ NeoMind 提供两种途径实现目标检测与通知推送，可根据场景需
 
 ### 3.2 LLM 后端配置（方案 B 必需）
 
-如果选择方案 B（AI Agent），需要配置 LLM 后端。支持以下两种方式：
+如果选择方案 B（AI Agent），需要配置具备视觉能力的 LLM 后端。支持以下三种方式：
 
-**方式一：本地部署 Ollama（推荐）**
+**方式一：NeoMind 内置本地 LLM（推荐，零外置安装）**
+
+NeoMind v1.5.0 内置 `llama.cpp`（`b12977`）推理运行时，无需单独安装 Ollama。进入 **设置 → AI 与能力 → LLM 后端**，在顶部的 **Built-in Model** 卡片中可一键下载模型：
+
+- **`Spark-X2.6-1.7B`**：默认文本与工具调用模型，轻量高效
+- **`Qwen3.5-4B`**：原生自带视觉能力（自动附带 `mmproj`），适合方案 B 直接分析相机图像
+- **VLM 视觉伴侣**：也可搭配 **`MiniCPM-V-4.7-1B`** 或 **`LFM3-VL-2B`**，在独立端口与主聊天模型并行处理视觉任务
+
+**方式二：本地部署 Ollama**
 
 ```bash
 # 安装 Ollama
@@ -85,11 +93,11 @@ ollama list
 # 确认输出中包含 qwen3.5:4b
 ```
 
-然后在 NeoMind 的 **Settings → LLM 配置** 中添加 Ollama 后端，端点地址为 `http://localhost:11434`，选择 `qwen3.5:4b` 模型。
+然后在 NeoMind 的 **设置 → AI 与能力 → LLM 后端** 中添加 Ollama 后端，端点地址为 `http://localhost:11434`，选择 `qwen3.5:4b` 模型。
 
-**方式二：调用云端 LLM API**
+**方式三：调用云端 LLM API**
 
-在 NeoMind 的 **Settings → LLM 配置** 中添加对应的 LLM 后端：
+在 NeoMind 的 **设置 → AI 与能力 → LLM 后端** 中添加对应的云端后端：
 
 - **OpenAI**：填写 API Key，选择模型（如 `gpt-4`）
 - **Anthropic**：填写 API Key，选择模型（如 `claude-sonnet-4-6`）
@@ -118,9 +126,9 @@ YOLO Inference 扩展使用 ONNX 模型在本地进行目标检测推理，响�
 
 ### 4.1 安装 YOLO 扩展
 
-**步骤 1**：进入 **Extensions（扩展）** 管理页面
+**步骤 1**：进入 **设置 → AI 与能力 → 扩展** 管理页面
 
-![扩展管理页面](https://resources.camthink.ai/wiki/img/ai-application/neomind/ai-agent-and-extension-solutions/1-extensions-page.png)
+![设置中的扩展管理页面](https://resources.camthink.ai/NeoMind/v150/settings-extensions.png)
 
 **步骤 2**：找到 **Yolo Device Inference** 扩展，点击安装
 
@@ -164,46 +172,53 @@ YOLO Inference 扩展使用 ONNX 模型在本地进行目标检测推理，响�
 
 ---
 
-## 5. 方案 B：AI Agent
+## 5. 方案 B：AI Agent（V2）
 
-AI Agent 通过 LLM 大语言模型对图像进行智能分析，使用自然语言提示词定义检测逻辑和通知行为，适合复杂灵活的分析场景。
+AI Agent 通过视觉 LLM 对图像进行智能分析，在 V2 契约式编辑器（`BuilderShell`）中通过自然语言提示词、输入/输出契约和触发策略定义检测与通知行为，适合复杂灵活的分析场景。
 
 ### 5.1 创建 AI Agent
 
-**步骤 1**：进入 **AI Agent** 管理页面
+**步骤 1**：在左侧导航进入 **Agents** 管理页面
 
-![AI Agent 管理页面](https://resources.camthink.ai/wiki/img/ai-application/neomind/ai-agent-and-extension-solutions/ai-agent-1.png)
+![AI Agent 管理页面](https://resources.camthink.ai/NeoMind/v150/agents-list.png)
 
-**步骤 2**：点击 **创建 Agent**，填写基本信息：
+**步骤 2**：点击右上角 **Create AI Agent** 打开三步 **`BuilderShell`** 编辑器，在左侧配置导轨填写基本信息并选择视觉模型（如内置 `Qwen3.5-4B` 或配备 VLM 伴侣的后端），也可直接选用 `vision` / `event_review` 任务模板：
 
-- **名称**：例如 "人物识别与通知智能体"
-- **描述**：检测图像中的人物并提供通知
+- **Name（名称）**：例如 "人物识别与通知智能体"
+- **Description（描述）**：检测图像中的人物并触发告警通知
 
-### 5.2 配置提示词与执行规则
+### 5.2 配置三步契约与触发规则
 
-AI Agent 的核心是提示词（Prompt）和执行规则。通过配置提示词定义分析逻辑，通过执行规则定义触发条件。
+Agent V2 将分析逻辑、工具权限、结构化输出与触发通知拆分为清晰的三步工作区：
 
-![Agent 提示词配置](https://resources.camthink.ai/wiki/img/ai-application/neomind/ai-agent-and-extension-solutions/ai-agent-3.png)
-![Agent 执行规则配置](https://resources.camthink.ai/wiki/img/ai-application/neomind/ai-agent-and-extension-solutions/ai-agent-4.png)
-![Agent 执行规则配置（续）](https://resources.camthink.ai/wiki/img/ai-application/neomind/ai-agent-and-extension-solutions/ai-agent-5.png)
+![Agent V2 编辑器步骤 1：任务目标与 InputContract](https://resources.camthink.ai/NeoMind/v150/agent-editor-step1.png)
+
+![Agent V2 编辑器步骤 2 与步骤 3：动作输出契约、调度护栏与三向通知](https://resources.camthink.ai/NeoMind/v150/agent-editor-step2-3.png)
 
 **配置步骤**：
 
-1. **输入提示词**：定义 Agent 的分析逻辑和通知行为
+1. **步骤 1 — 任务目标与数据源（Mission & Data Sources）**：
+   - 输入 **`user_prompt`**：定义 Agent 的图像分析逻辑与告警判定标准
 
-**提示词示例**：
+   **提示词示例**：
 
-```
-Detect objects in images, identify people and their characteristics,
-count total people. When detected, notify user with:
-1) detection results,
-2) total person count,
-3) each person's characteristics
-```
+   ```
+   Detect objects in images, identify people and their characteristics,
+   count total people. Report structured detection results, total person count,
+   and each person's characteristics, and mark alert criteria as met when people are detected.
+   ```
 
-2. **选择执行规则**：定义何时触发 Agent。本次案例使用 **Event 触发**，选择指定设备，当 Image Data 到达时自动触发 Agent 调用 LLM 进行分析
+   - 配置 **`InputContract`**（`input.requirements[]`）：绑定目标相机设备的图像指标（`device_metric` 或 `whole_device`），设置新鲜度（`freshness`）与缺失处理策略（`on_missing`）。
 
-3. **用户可灵活配置**：根据业务需求调整提示词内容、触发条件和关联设备
+2. **步骤 2 — 动作与输出契约（Actions & Output）**：
+   - **`ToolPolicy`**：按需选择 `disabled`（纯单轮推理，直接基于 `InputContract` 抓取的图像分析）、`scoped`（受限白名单工具）或 `unrestricted`。
+   - **`ControlledAction[]`**：如需在满足条件时安全下发设备控制指令，可声明受输入证据新鲜度门控的受控动作。
+   - **`OutputContract`**：定义结构化输出字段（如 `person_count`、`summary`、`alert_triggered`），并可配置 `write_targets[]` 将 AI 推理结果写回相机虚拟指标或发布为 `ai:{agent_id}:{field}`。
+
+3. **步骤 3 — 调度、护栏与三向通知（Schedule, Guardrails & Notifications）**：
+   - **`TriggerSpec`**：选择 **`event`**（事件驱动），绑定目标相机设备，当新图像数据到达时自动触发执行。
+   - **`PacingPolicy`**：设置 `burst_merge_secs`、`min_interval_secs`、`max_runs_per_day` 与 `failure_threshold`，防止高频抓拍导致连续重复触发。
+   - **三向 `NotifyPolicy`**：勾选 **`on_complete`**、**`on_alert`**（仅在满足告警条件且证据充分时通知）或 **`on_failure`**，并选择目标消息渠道。
 
 **提示词编写要点**：
 
@@ -211,14 +226,16 @@ count total people. When detected, notify user with:
 |------|------|------|
 | **检测目标** | 明确要检测的对象 | "identify people and their characteristics" |
 | **数量统计** | 要求计数 | "count total people" |
-| **通知条件** | 何时触发通知 | "When detected, notify user" |
-| **通知内容** | 通知包含哪些信息 | "detection results, person count, characteristics" |
+| **告警判定标准** | 配合 `on_alert` 决定何时告警 | "mark alert criteria as met when people are detected" |
+| **输出内容** | 对应 `OutputContract` 字段 | "detection results, person count, characteristics" |
 
 > **提示**：提示词支持自然语言描述，可以根据业务需求灵活调整。例如加入 "wearing safety helmet" 可以检测是否佩戴安全帽，加入 "entering restricted area" 可以检测闯入禁区。
 
-### 5.3 验证 Agent 运行
+### 5.3 试跑与验证 Agent 运行
 
-Agent 创建并启用后，当关联设备有新的图像数据时，Agent 会自动触发 LLM 进行分析，并通过内部通知推送结果。在聊天界面中可以查看 Agent 的分析结果和通知记录。
+1. 保存前可点击编辑器底部的 **`Dry run`** 按钮执行只读试跑：系统会实际抓取相机图像并调用 LLM 推理，但拦截副作用动作、不写入正式执行历史、不发送外部通知，方便快速调优提示词。
+2. 保存并启用 Agent 后，每当绑定相机有新图像到达时，事件触发器会自动驱动推理并按 **`NotifyPolicy`** 发送通知。
+3. 在 **Agent 详情页**（**执行证据面板**）可查看每次运行的完整日志、采集到的输入图像/指标、告警判定结论与回执；同时可在左侧 **Messages（消息）** 页面查看推送记录。
 
 ---
 
@@ -230,7 +247,7 @@ Agent 创建并启用后，当关联设备有新的图像数据时，Agent 会�
 
 进入 **Dashboard（仪表板）** 管理页面，点击 **创建仪表板**：
 
-> 📷 待补截图｜创建仪表板 · 建议路径 `…/neomind/object-detection/05-create-dashboard.png`
+![创建仪表板对话框](https://resources.camthink.ai/NeoMind/v150/dashboard-create-dialog.png)
 
 
 
@@ -270,19 +287,19 @@ Agent 创建并启用后，当关联设备有新的图像数据时，Agent 会�
 
 ### 7.1 应用内通知
 
-根据 AI Agent 的提示词配置，当检测到目标时，NeoMind 会自动在 App 上显示通知。点击通知标签，可以查看具体的通知细节，关联检测图片。
+当 AI Agent 按 `NotifyPolicy` 触发通知或自动化规则执行 `notify` 动作时，NeoMind 会自动在应用内消息中心显示通知。点击通知标签可查看具体详情及关联的检测信息：
 
 ![App 通知详情](https://resources.camthink.ai/wiki/img/ai-application/neomind/ai-agent-and-extension-solutions/notification-1.png)
 
-![通知列表](https://resources.camthink.ai/wiki/img/ai-application/neomind/ai-agent-and-extension-solutions/notification-2.png)
+![消息中心列表](https://resources.camthink.ai/NeoMind/v150/messages-list.png)
 
-### 7.2 邮件通知（可选）
+### 7.2 邮件通知与规则联动（可选）
 
-如果用户需要通过邮件接收通知，可以进行以下配置：
+如果需要通过邮件接收通知，或在方案 A（YOLO 扩展）中按指标阈值触发通知：
 
-**步骤 1**：在 **Settings** 中添加 Email Channel，配置 SMTP 服务器信息（服务器地址、端口、用户名、密码等）
+**步骤 1**：进入 **消息 → 渠道**（**`Messages → Channels`**），新建 **Email** 渠道并配置 SMTP 服务器信息（服务器地址、端口、用户名、密码、发件地址等）；保存后在操作菜单点击 **Manage Recipients** 添加收件人，并可通过 **Configure Filter** 按来源类型、分类或最低严重度过滤转发范围。
 
-**步骤 2**：进入 **Messages（消息）** 页面，创建通知规则，设置触发条件（如检测到人物时触发），选择邮件通知渠道，保存规则即可
+**步骤 2**：方案 A 需在 **自动化 → 规则**（详见 [自动化规则](../user-guide/7-automation-rules.md)）中创建规则，设置触发条件（如 YOLO 检测到人物时触发）并添加 `notify` 动作；方案 B 可直接在 Agent V2 的 **`NotifyPolicy`** 中勾选该渠道，无需额外建规则。
 
 ---
 
@@ -297,7 +314,7 @@ Agent 创建并启用后，当关联设备有新的图像数据时，Agent 会�
 | **部署难度** | 低（一键安装扩展） | 中（需配置 LLM 后端） |
 | **硬件要求** | 低 | 较高（需要 GPU 或大内存支持 LLM） |
 | **灵活度** | 参数可调，支持替换自定义模型 | 提示词可自由定义检测逻辑 |
-| **通知方式** | 需额外配置通知规则 | 提示词直接驱动 |
+| **通知方式** | 需在 **自动化 → 规则** 配置触发规则 | 三向 `NotifyPolicy` + `OutputContract` 直接驱动 |
 | **可扩展性** | 支持替换 ONNX 模型 | 支持修改提示词和切换 LLM |
 
 ### 选型建议
@@ -329,6 +346,4 @@ Agent 创建并启用后，当关联设备有新的图像数据时，Agent 会�
 
 ---
 
----
-
-*最后更新: 2026-09-09*
+*最后更新：2026-12-12*

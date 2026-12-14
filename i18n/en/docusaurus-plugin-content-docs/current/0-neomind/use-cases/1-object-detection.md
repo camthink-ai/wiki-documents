@@ -37,8 +37,8 @@ NeoMind offers two approaches for object detection and notification push. Choose
 
 | | Approach A: YOLO Inference Extension | Approach B: AI Agent |
 |------|---------------------------|------------------|
-| **How It Works** | Runs ONNX models locally for object detection. Default: YOLOv8n (COCO 80 classes), supports custom trained models | Connects to an LLM (example: Ollama + Qwen3.5-4B), defines detection logic and notification behavior via natural language prompts |
-| **Notification** | Requires separate notification rules in the Messages page | Notification triggers and content defined directly in the prompt |
+| **How It Works** | Runs ONNX models locally for object detection. Default: YOLOv8n (COCO 80 classes), supports custom trained models | Connects to a vision LLM (built-in `Qwen3.5-4B`, Ollama, or cloud model), defining detection logic via prompts plus `InputContract`/`OutputContract` |
+| **Notification** | Requires trigger rules in **Automation → Rules**, delivered via **Messages → Channels** | Built-in 3-way **`NotifyPolicy`** (`on_complete` / `on_alert` / `on_failure`) delivers directly to enabled channels |
 | **Best For** | Fixed object detection, latency-sensitive scenarios, batch deployment | Flexible detection logic, contextual understanding, rapid prototyping |
 
 For detailed performance comparison and selection guidance, see [Section 8](#8-comparison-and-selection-guide).
@@ -51,7 +51,7 @@ For detailed performance comparison and selection guidance, see [Section 8](#8-c
 |------|----------|------|------|------|
 | **Smart Camera** | NE101 or NE301 | 1+ | Image capture | ✅ |
 | **NeoMind Platform** | v0.9.0+ | 1 | Edge AI management | [Download](https://github.com/camthink-ai/NeoMind/releases/latest) ✅ |
-| **LLM Runtime** | Ollama / OpenAI / Anthropic etc. | 1 | AI Agent backend | Approach B |
+| **LLM Runtime** | Built-in local LLM (`llama.cpp` `b12977`, e.g., `Qwen3.5-4B`) / Ollama / OpenAI / Anthropic etc. | 1 | AI Agent backend | Approach B |
 | **Solar Power Kit** | 10W panel + 7AH rechargeable battery | 1 | Outdoor long-term deployment | Optional |
 
 > Approach A requires only the first two items; Approach B additionally needs an LLM runtime.
@@ -66,9 +66,17 @@ Complete the NeoMind installation, registration, and basic configuration first. 
 
 ### 3.2 LLM Backend Configuration (Required for Approach B)
 
-If you choose Approach B (AI Agent), configure an LLM backend. Two options are available:
+If you choose Approach B (AI Agent), configure a vision-capable LLM backend. Three options are available:
 
-**Option 1: Local Ollama Deployment (Recommended)**
+**Option 1: NeoMind Built-in Local LLM (Recommended, Zero External Install)**
+
+NeoMind v1.5.0 ships with a built-in `llama.cpp` (`b12977`) runtime — no external Ollama installation required. Go to **Settings → AI & Capabilities → LLM Backends** and download a model in one click on the **Built-in Model** card:
+
+- **`Spark-X2.6-1.7B`**: Default model for text and tool calling, lightweight and fast
+- **`Qwen3.5-4B`**: Native vision support (automatically includes `mmproj`), ideal for analyzing camera images directly in Approach B
+- **VLM Companions**: Or pair **`MiniCPM-V-4.7-1B`** / **`LFM3-VL-2B`** to run alongside your main chat model on a separate port for vision tasks
+
+**Option 2: Local Ollama Deployment**
 
 ```bash
 # Install Ollama
@@ -85,11 +93,11 @@ ollama list
 # Confirm the output includes qwen3.5:4b
 ```
 
-Then add an Ollama backend in NeoMind's **Settings → LLM Configuration**, with the endpoint `http://localhost:11434`, and select the `qwen3.5:4b` model.
+Then add an Ollama backend in NeoMind's **Settings → AI & Capabilities → LLM Backends**, with the endpoint `http://localhost:11434`, and select the `qwen3.5:4b` model.
 
-**Option 2: Cloud LLM API**
+**Option 3: Cloud LLM API**
 
-Add the corresponding LLM backend in NeoMind's **Settings → LLM Configuration**:
+Add the corresponding cloud backend in NeoMind's **Settings → AI & Capabilities → LLM Backends**:
 
 - **OpenAI**: Enter your API Key and select a model (e.g., `gpt-4`)
 - **Anthropic**: Enter your API Key and select a model (e.g., `claude-sonnet-4-6`)
@@ -118,9 +126,9 @@ The YOLO Inference extension uses ONNX models for local object detection inferen
 
 ### 4.1 Install the YOLO Extension
 
-**Step 1**: Navigate to the **Extensions** management page
+**Step 1**: Navigate to **Settings → AI & Capabilities → Extensions**
 
-![Extensions management page](https://resources.camthink.ai/wiki/img/ai-application/neomind/ai-agent-and-extension-solutions/1-extensions-page.png)
+![Extensions management page in Settings](https://resources.camthink.ai/NeoMind/v150/settings-extensions.png)
 
 **Step 2**: Find the **Yolo Device Inference** extension and click Install
 
@@ -164,46 +172,53 @@ To detect specific targets (e.g., industrial defects, specific products, safety 
 
 ---
 
-## 5. Approach B: AI Agent
+## 5. Approach B: AI Agent (V2)
 
-AI Agent uses an LLM to intelligently analyze images, with natural language prompts defining detection logic and notification behavior, ideal for complex and flexible analysis scenarios.
+AI Agent uses a vision LLM to intelligently analyze images. In the V2 contract-driven editor (`BuilderShell`), you define detection logic, input/output contracts, and trigger/notification policies, making it ideal for complex and flexible analysis scenarios.
 
 ### 5.1 Create an AI Agent
 
-**Step 1**: Navigate to the **AI Agent** management page
+**Step 1**: Navigate to **Agents** in the left navigation
 
-![AI Agents page](https://resources.camthink.ai/wiki/img/ai-application/neomind/ai-agent-and-extension-solutions/ai-agent-1.png)
+![AI Agents list page](https://resources.camthink.ai/NeoMind/v150/agents-list.png)
 
-**Step 2**: Click **Create Agent** and fill in the basic information:
+**Step 2**: Click **Create AI Agent** to open the 3-step **`BuilderShell`** workspace. In the left config rail, fill in basic info and select a vision-capable model (such as built-in `Qwen3.5-4B` or a backend with a VLM companion), or pick the `vision` / `event_review` task template:
 
 - **Name**: e.g., "Person Detection & Notification Agent"
 - **Description**: Detect people in images and send notifications
 
-### 5.2 Configure Prompts and Execution Rules
+### 5.2 Configure 3-Step Contracts and Trigger Rules
 
-The core of AI Agent is the prompt and execution rules. Prompts define the analysis logic, while execution rules define trigger conditions.
+Agent V2 separates analysis logic, tool permissions, structured output, and trigger/notification delivery into a clean 3-step workspace:
 
-![Agent prompt configuration](https://resources.camthink.ai/wiki/img/ai-application/neomind/ai-agent-and-extension-solutions/ai-agent-3.png)
-![Agent execution rules](https://resources.camthink.ai/wiki/img/ai-application/neomind/ai-agent-and-extension-solutions/ai-agent-4.png)
-![Agent execution rules (cont.)](https://resources.camthink.ai/wiki/img/ai-application/neomind/ai-agent-and-extension-solutions/ai-agent-5.png)
+![Agent V2 Editor Step 1: Mission and InputContract](https://resources.camthink.ai/NeoMind/v150/agent-editor-step1.png)
+
+![Agent V2 Editor Steps 2 and 3: Actions, OutputContract, Schedule, Guardrails, and Notifications](https://resources.camthink.ai/NeoMind/v150/agent-editor-step2-3.png)
 
 **Configuration steps**:
 
-1. **Enter the prompt**: Define the Agent's analysis logic and notification behavior
+1. **Step 1 — Mission & Data Sources**:
+   - Enter **`user_prompt`**: Define the Agent's image analysis logic and alert criteria
 
-**Prompt example**:
+   **Prompt example**:
 
-```
-Detect objects in images, identify people and their characteristics,
-count total people. When detected, notify user with:
-1) detection results,
-2) total person count,
-3) each person's characteristics
-```
+   ```
+   Detect objects in images, identify people and their characteristics,
+   count total people. Report structured detection results, total person count,
+   and each person's characteristics, and mark alert criteria as met when people are detected.
+   ```
 
-2. **Select execution rules**: Define when to trigger the Agent. This example uses **Event trigger**, selecting the specified device — when Image Data arrives, the Agent automatically calls the LLM for analysis
+   - Configure **`InputContract`** (`input.requirements[]`): Bind the target camera device's image metric (`device_metric` or `whole_device`), along with `freshness` and `on_missing` policies.
 
-3. **Flexible configuration**: Adjust prompts, trigger conditions, and associated devices based on your business needs
+2. **Step 2 — Actions & Output**:
+   - **`ToolPolicy`**: Choose `disabled` (single-pass reasoning directly on the image fetched by `InputContract`), `scoped` (allowlisted tools), or `unrestricted`.
+   - **`ControlledAction[]`**: Optionally declare device commands gated by input evidence freshness.
+   - **`OutputContract`**: Define structured output fields (e.g., `person_count`, `summary`, `alert_triggered`), optionally set `write_targets[]` to write AI metrics back to the camera device, or `publish` as `ai:{agent_id}:{field}`.
+
+3. **Step 3 — Schedule, Guardrails & Notifications**:
+   - **`TriggerSpec`**: Select **`event`** and bind the target camera device so incoming image data automatically triggers the Agent.
+   - **`PacingPolicy`**: Configure `burst_merge_secs`, `min_interval_secs`, `max_runs_per_day`, and `failure_threshold` to guard against bursty captures.
+   - **3-Way `NotifyPolicy`**: Enable **`on_complete`**, **`on_alert`** (notifies only when alert criteria are met with valid evidence), or **`on_failure`**, and select target channels.
 
 **Prompt writing tips**:
 
@@ -211,14 +226,16 @@ count total people. When detected, notify user with:
 |------|------|------|
 | **Detection target** | Specify the objects to detect | "identify people and their characteristics" |
 | **Counting** | Request a count | "count total people" |
-| **Notification condition** | When to trigger notification | "When detected, notify user" |
-| **Notification content** | What information to include | "detection results, person count, characteristics" |
+| **Alert criteria** | Works with `on_alert` to decide when to notify | "mark alert criteria as met when people are detected" |
+| **Output content** | Maps to `OutputContract` fields | "detection results, person count, characteristics" |
 
 > **Tip**: Prompts support natural language descriptions and can be flexibly adjusted for your business needs. For example, adding "wearing safety helmet" detects helmet compliance, and "entering restricted area" detects zone intrusion.
 
-### 5.3 Verify Agent Operation
+### 5.3 Dry Run and Verify Agent Operation
 
-Once the Agent is created and enabled, it will automatically trigger the LLM for analysis when the associated device receives new image data, and push results via in-app notifications. You can view the Agent's analysis results and notification history in the chat interface.
+1. Before saving, click **`Dry run`** at the bottom of `BuilderShell` to execute a read-only trial: the runtime fetches real camera inputs and runs LLM reasoning while blocking side-effect actions, skipping formal history persistence, and sending zero external notifications.
+2. Once saved and enabled, whenever new image data arrives from the bound camera, the event trigger executes the Agent and dispatches alerts per **`NotifyPolicy`**.
+3. Open the **Agent detail page** (**Execution Evidence Panel**) to inspect run logs, collected inputs, and alert verdicts, and view pushed alerts on the **Messages** page.
 
 ---
 
@@ -229,6 +246,8 @@ The dashboard can display inference results from both approaches simultaneously 
 ### 6.1 Create a Dashboard
 
 Navigate to the **Dashboard** management page and click **Create Dashboard**:
+
+![Create Dashboard dialog](https://resources.camthink.ai/NeoMind/v150/dashboard-create-dialog.png)
 
 ### 6.2 Add YOLO Inference Panel
 
@@ -266,19 +285,19 @@ The completed dashboard displays detection results from both the YOLO extension 
 
 ### 7.1 In-App Notifications
 
-Based on the AI Agent's prompt configuration, NeoMind automatically displays notifications in the app when targets are detected. Click the notification tag to view details and the associated detection image.
+When the AI Agent sends notifications via `NotifyPolicy` or an automation rule runs a `notify` action, NeoMind automatically displays them in the in-app notification center. Click a notification tag to view details and associated detection info:
 
 ![App notification details](https://resources.camthink.ai/wiki/img/ai-application/neomind/ai-agent-and-extension-solutions/notification-1.png)
 
-![Notification list](https://resources.camthink.ai/wiki/img/ai-application/neomind/ai-agent-and-extension-solutions/notification-2.png)
+![Messages list](https://resources.camthink.ai/NeoMind/v150/messages-list.png)
 
-### 7.2 Email Notifications (Optional)
+### 7.2 Email Notifications and Rule Triggers (Optional)
 
-To receive notifications via email:
+To receive notifications via email or trigger alerts from Approach A (YOLO extension) virtual metrics:
 
-**Step 1**: In **Settings**, add an Email Channel and configure the SMTP server (server address, port, username, password, etc.)
+**Step 1**: Navigate to **Messages → Channels**, create an **Email** channel, and configure the SMTP server (server address, port, username, password, from address, etc.). After saving, open the action menu and click **Manage Recipients** to add recipient addresses, and optionally use **Configure Filter** to filter deliveries by source type, category, or minimum severity.
 
-**Step 2**: Navigate to **Messages**, create a notification rule, set the trigger condition (e.g., trigger when a person is detected), select the email notification channel, and save the rule.
+**Step 2**: For Approach A, create a notification rule under **Automation → Rules** (see [Automation Rules](../user-guide/7-automation-rules.md)) with a trigger condition (e.g., when YOLO detects a person) and a `notify` action. For Approach B, select the channel directly in Agent V2's **`NotifyPolicy`** — no separate rule is needed.
 
 ---
 
@@ -293,7 +312,7 @@ To receive notifications via email:
 | **Deployment Difficulty** | Low (one-click extension install) | Medium (requires LLM backend configuration) |
 | **Hardware Requirements** | Low | Higher (GPU or large memory for LLM) |
 | **Flexibility** | Adjustable parameters, supports custom models | Freely define detection logic via prompts |
-| **Notification Method** | Requires separate notification rules | Driven directly by prompts |
+| **Notification Method** | Requires trigger rules in **Automation → Rules** | Driven directly by 3-way `NotifyPolicy` + `OutputContract` |
 | **Extensibility** | Supports ONNX model replacement | Supports prompt modification and LLM switching |
 
 ### Selection Guide
@@ -325,6 +344,4 @@ To receive notifications via email:
 
 ---
 
----
-
-*Last updated: 2026-06-15*
+*Last updated: 2026-12-12*

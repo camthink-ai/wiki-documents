@@ -2,7 +2,7 @@
 description: "CamThink NE101 感知摄像头的产品能力、为什么需要专门组件、在 NeoMind 生态中的设备绑定定位、与 metric_card 的递进关系"
 keywords: [NeoMind, NE101, CamThink, 设备绑定, business background]
 tags: [NeoMind, 案例, 业务背景]
-sidebar_label: "Background"
+sidebar_label: "Business Background"
 ---
 
 # 业务背景：为什么 NeoMind 需要 NE101 Camera 组件
@@ -21,9 +21,9 @@ sidebar_label: "Background"
 
 NE101 与 NeoMind 主控之间走 MQTT 协议：设备把遥测发到 `devices/{device_id}/telemetry` 主题，NeoMind 订阅后通过 WebSocket 把增量推给前端组件。这种链路决定了 ne101_camera 组件的数据接入方式不是「数据源绑定」（DataSource 是为「扩展周期产出的指标」设计的），而是「设备绑定」（DeviceBinding 直接订阅某个具体设备的遥测流）。
 
-NE101 设备本身的抓拍触发由设备固件管理（定时器或外部 MQTT 指令），ne101_camera 组件**不负责命令触发**——其 manifest 的 `has_actions: false` 明确声明了这一点。
+NE101 设备本身的定时/事件抓拍调度由设备固件管理，而 manifest 中的 `has_actions: false` 表示组件**不启用 Dashboard 级别的批量操作栏**（generic action bar）；面向摄像头的交互控制（如通过组件内 `sendDeviceCommand` 下发的抓拍触发命令，以及通过组件配置与 `processingExtensionId` 触发的 AI 扩展推理流水线）则直接通过组件配置与扩展/设备命令工作。
 
-组件的角色是**消费设备上报的数据**：接收遥测增量（image_url + battery + signal + temp），展示最新抓拍图像，并通过 `processingExtensionId` 将图像交给 AI 扩展处理。
+组件的核心角色是**连接设备遥测与 AI 处理**：接收遥测增量（`image_url` + `battery` + `signal` + `temp`），展示最新抓拍图像、电量状态与交互式触发控制，并通过 `processingExtensionId` 将图像交给 AI 扩展处理。
 
 > **源码佐证**：manifest 的 `description.zh` 就写明了「显示最新抓拍、电量状态和触发控制」——这三个能力组合正是 NE101 设备能力的镜像。详见 [manifest.json L4-L7](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/manifest.json#L4-L7):
 
@@ -103,7 +103,7 @@ graph TB
     class NE101 flagship
 ```
 
-图中的虚线箭头是本案例最重要的跨类关系：`device` 类的 ne101_camera 通过 `processingExtensionId` 字段消费 `extension` 类的 AI 扩展。这种「设备组件 + 可插拔扩展」的协作模式是 NeoMind 生态复用 AI 能力的核心机制，3 扩展侧（v1.1）会深入讲解。
+图中的虚线箭头是本案例最重要的跨类关系：`device` 类的 ne101_camera 通过 `processingExtensionId` 字段消费 `extension` 类的 AI 扩展。这种「设备组件 + 可插拔扩展」的协作模式是 NeoMind 生态复用 AI 能力的核心机制，[3 扩展侧](./3-extension-side.md)会深入讲解。
 
 ---
 
@@ -251,7 +251,7 @@ sequenceDiagram
 **链路关键点**：
 
 - 步骤 3-4 的「WebSocket 推增量 → 组件拉 JPEG」是异步的，组件必须用 state 保存最新 image_url，且要处理「image 还在加载、Canvas 还没建立」的边界情况（commit `d7836b8` 修复了 ResizeObserver 在 image 异步加载时没建立的问题）。
-- 步骤 8-10 的「组件 → 主控 → 扩展 → 回写」是 ne101_camera 最核心的创新链路，被称为 **Transform 生命周期**。组件在 `processingEnabled: true` 时创建一个命名 Transform（`ne101-{deviceId}-{extId}-{template}`），主控负责调度，扩展负责推理，结果通过虚拟指标 `detections` 回写。详见 3 扩展侧（v1.1）+ 4 数据契约（MVP）。
+- 步骤 8-10 的「组件 → 主控 → 扩展 → 回写」是 ne101_camera 最核心的创新链路，被称为 **Transform 生命周期**。组件在 `processingEnabled: true` 时创建一个命名 Transform（`ne101-{deviceId}-{extId}-{template}`），主控负责调度，扩展负责推理，结果通过虚拟指标 `detections` 回写。详见 [3 扩展侧](./3-extension-side.md) + [4 数据契约](./4-data-contract.md)。
 - 步骤 11 的「解析 JSON string」是因为 `detections` 虚拟指标被序列化成了字符串（commit `e3a70be` 修复了这个解析），组件必须 `JSON.parse` 后才能用。
 
 ---
@@ -260,9 +260,9 @@ sequenceDiagram
 
 本案例面向两类读者：
 
-**第一类：组件开发者——正在为某个特定设备类型写专用面板。** 如果你手上有一个 ONVIF 摄像头、一个 Modbus 传感器、一个 Zigbee 执行器，想知道「怎么为这个设备写一个 NeoMind 组件」，本案例就是你的范本。你应该重点读 1（本节）+ 2 架构总览（v1.1）+ 6 组件构建（MVP），理解「设备绑定 + 命令触发 + 配置面板」的三件套写法。
+**第一类：组件开发者——正在为某个特定设备类型写专用面板。** 如果你手上有一个 ONVIF 摄像头、一个 Modbus 传感器、一个 Zigbee 执行器，想知道「怎么为这个设备写一个 NeoMind 组件」，本案例就是你的范本。你应该重点读 1（本节）+ [2 架构总览](./2-architecture.md) + [6 组件构建](./6-component-build.md)，理解「设备绑定 + 命令触发 + 配置面板」的三件套写法。
 
-**第二类：集成者——想把一个 AI 扩展接到摄像头设备上。** 如果你是 AI 扩展的开发者，想让你的扩展能被 ne101_camera（或其它设备绑定组件）消费，你应该重点读 1（本节）+ 3 扩展侧（v1.1）+ 4 数据契约（MVP），理解 `processingExtensionId` 契约的输入输出格式、`detections` 虚拟指标的 schema、Transform 生命周期的管理规则。
+**第二类：集成者——想把一个 AI 扩展接到摄像头设备上。** 如果你是 AI 扩展的开发者，想让你的扩展能被 ne101_camera（或其它设备绑定组件）消费，你应该重点读 1（本节）+ [3 扩展侧](./3-extension-side.md) + [4 数据契约](./4-data-contract.md)，理解 `processingExtensionId` 契约的输入输出格式、`detections` 虚拟指标的 schema、Transform 生命周期的管理规则。
 
 两类读者都需要前置读完 [6 metric_card](../6-metric-card-component.md) 案例的 1-3，因为 metric_card 教的「IIFE 注入 + manifest 契约 + fetchData 拉取」是本案例的底层骨架。
 
@@ -270,13 +270,13 @@ sequenceDiagram
 
 ## 后续章节预告
 
-- **2 架构总览（v1.1）**：拆解 1972 行 IIFE 的模块分层，画出组件树和数据流图。
-- **3 扩展侧（v1.1）**：深入 `processingExtensionId` 契约，讲解扩展如何消费图像、如何回写检测结果。
-- **4 数据契约 ★（MVP）**：MQTT 主题命名、WebSocket 增量消息格式、`detections` 字段 schema、单矩形 ROI vs 多 ROI 数组的 JSON 结构。
-- **5 前端消费 ★（MVP）**：组件如何拉取 detections、解析 JSON string、按类别上色（commit `c276c23` 的 golden-angle HSV rotation）、画检测框。
-- **6 组件构建 ★（MVP）**：`NE101CameraPanel` 命名导出的写法、React hooks 在 IIFE 中的陷阱（commit `b060a25` / `0601cd4`）、配置面板的分层设计。
-- **7 ROI 叠加（v1.1）**：单矩形 vs 多 ROI 数组的渲染差异、归一化坐标到像素坐标的映射、`object-cover` 的非线性缩放处理。
-- **8 运维与扩展（v1.1）**：版本演进（133 commits 的关键节点）、调试 Trace 技巧、性能优化（避免重复创建 Transform、Canvas 重绘节流）。
+- **[2 架构总览](./2-architecture.md)**：拆解 1972 行 IIFE 的模块分层，画出组件树和数据流图。
+- **[3 扩展侧](./3-extension-side.md)**：深入 `processingExtensionId` 契约，讲解扩展如何消费图像、如何回写检测结果。
+- **[4 数据契约 ★](./4-data-contract.md)**：MQTT 主题命名、WebSocket 增量消息格式、`detections` 字段 schema、单矩形 ROI vs 多 ROI 数组的 JSON 结构。
+- **[5 前端消费 ★](./5-frontend-consume.md)**：组件如何拉取 detections、解析 JSON string、按类别上色（commit `c276c23` 的 golden-angle HSV rotation）、画检测框。
+- **[6 组件构建 ★](./6-component-build.md)**：`NE101CameraPanel` 命名导出的写法、React hooks 在 IIFE 中的陷阱（commit `b060a25` / `0601cd4`）、配置面板的分层设计。
+- **[7 集成测试](./7-integration-test.md)**：端到端集成测试、`test_bundle.js` 沙箱提取、ROI 双坐标系验证矩阵、多扩展切换测试以及 WS+REST 双通道测试。
+- **[8 深度复盘](./8-deep-dive.md)**：版本演进（133 commits 的关键节点）、调试 Trace 兴衰、Boa 引擎兼容与 `_configHash` 性能优化、源码卫生复盘。
 
 ---
 
@@ -286,17 +286,17 @@ sequenceDiagram
 
 | Commit | 类型 | 一句话说明 | 涉及章节 |
 |--------|------|------------|----------|
-| `c276c23` | feat | per-class detection colors via golden-angle HSV rotation（按类别上色，黄金角 HSV 轮转） | 5 前端消费 |
-| `8656148` | feat | pass NMS IoU threshold 0.5 to locate-anything（把 NMS 阈值透传给扩展） | 3 扩展侧 |
-| `636a8ae` | feat | make ROI overlap threshold configurable（`processingRoiOverlap` 字段化） | 7 ROI 叠加 |
-| `2109c45` | feat | overlap-based ROI detection instead of center point（IoU 判定取代中心点） | 7 ROI 叠加 |
-| `b746c02` | feat | render OCR detection boxes as polygons with rect fallback（OCR 多边形框） | 5 前端消费 |
-| `d7836b8` | fix | ResizeObserver never set up when image loads async（异步加载的 Canvas 坑） | 6 组件构建 |
-| `b060a25` | fix | React error #310 — use defaultValue instead of hooks in ImageInput（hooks 陷阱） | 6 组件构建 |
-| `0601cd4` | fix | move conditional useState hook to fix React error #310（hooks 顺序陷阱） | 6 组件构建 |
-| `e3a70be` | fix | parse JSON string detections from backend virtual metrics（JSON string 解析） | 4 数据契约 |
-| `c4fe7bf` | fix | guard rawImageSrc against non-string metric values（类型守卫） | 5 前端消费 |
+| `c276c23` | feat | per-class detection colors via golden-angle HSV rotation（按类别上色，黄金角 HSV 轮转） | [5 前端消费](./5-frontend-consume.md) |
+| `8656148` | feat | pass NMS IoU threshold 0.5 to locate-anything（把 NMS 阈值透传给扩展） | [3 扩展侧](./3-extension-side.md) |
+| `636a8ae` | feat | make ROI overlap threshold configurable（`processingRoiOverlap` 字段化） | [7 集成测试](./7-integration-test.md) / [8 深度复盘](./8-deep-dive.md) |
+| `2109c45` | feat | overlap-based ROI detection instead of center point（IoU 判定取代中心点） | [7 集成测试](./7-integration-test.md) / [8 深度复盘](./8-deep-dive.md) |
+| `b746c02` | feat | render OCR detection boxes as polygons with rect fallback（OCR 多边形框） | [5 前端消费](./5-frontend-consume.md) |
+| `d7836b8` | fix | ResizeObserver never set up when image loads async（异步加载的 Canvas 坑） | [6 组件构建](./6-component-build.md) |
+| `b060a25` | fix | React error #310 — use defaultValue instead of hooks in ImageInput（hooks 陷阱） | [6 组件构建](./6-component-build.md) |
+| `0601cd4` | fix | move conditional useState hook to fix React error #310（hooks 顺序陷阱） | [6 组件构建](./6-component-build.md) |
+| `e3a70be` | fix | parse JSON string detections from backend virtual metrics（JSON string 解析） | [4 数据契约](./4-data-contract.md) |
+| `c4fe7bf` | fix | guard rawImageSrc against non-string metric values（类型守卫） | [5 前端消费](./5-frontend-consume.md) |
 
 ---
 
-*最后更新: 2026-06-23*
+*最后更新：2026-12-12*

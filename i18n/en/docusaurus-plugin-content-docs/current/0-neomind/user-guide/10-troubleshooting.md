@@ -32,11 +32,14 @@ systemctl status neomind.service
 **Diagnose**:
 
 ```bash
-# 1. Is the env var set? (a WRONG value also causes 401 — auto-auth is completely skipped)
+# 1. Check active key source and connectivity
+neomind whoami
+
+# 2. Is the env var set? (a WRONG value also causes 401 — it overrides login and auto-auth)
 echo $NEOMIND_API_KEY
 
-# 2. Can the CLI locate the data directory?
-#    auto-auth tries, in order: NEOMIND_DATA_DIR → platform user data dir
+# 3. Can the CLI locate the data directory?
+#    auto-auth tries, in order: NEOMIND_DATA_DIR → desktop / platform user data dir
 #    (when it contains api_keys.redb or users.redb) → server deployment dirs
 #    (systemd unit WorkingDirectory, /var/lib/neomind, /opt) → ./data under the current directory (project-root fallback)
 ls data/api_keys.redb
@@ -46,17 +49,28 @@ ls data/api_keys.redb
 
 | Scenario | Fix |
 |----------|-----|
-| Set a wrong `NEOMIND_API_KEY` (e.g. doc placeholder) | `unset NEOMIND_API_KEY`, then run from project root |
-| Not in project root | `cd /path/to/neomind && neomind device list`, or set `NEOMIND_DATA_DIR` to the data dir, or run `neomind login` first to save a credential |
+| Set a wrong `NEOMIND_API_KEY` (e.g. doc placeholder) | `unset NEOMIND_API_KEY`, then run from project root (or `neomind login`) |
+| Not in project root | `cd /path/to/neomind && neomind device list`, or set `NEOMIND_DATA_DIR` to the data dir, or run `neomind login` on that host first |
 | Need cross-directory access | Get real key from server startup output, `export NEOMIND_API_KEY=nmk_REAL_KEY` |
-| Connecting to remote server | Get the key from that server's startup output |
+| Connecting to remote server | Set both `NEOMIND_API_BASE=http://<ServerIP>:9375/api` and `NEOMIND_API_KEY=nmk_REAL_KEY` |
 | Auto-auth worked before, suddenly 401 | **Restart the server**: CLI operations on `api_keys.redb` can cause redb lock conflicts |
 
-> ⚠ **Key points**:
-> - Once `NEOMIND_API_KEY` is set (even to a placeholder), auto-auth is completely skipped. Always `unset` first.
-> - Do NOT run `neomind api-key create` while the server is running — it conflicts with the server's redb lock. To regenerate a key: stop the server, create the key, then restart.
+:::warning Key points
+- Once `NEOMIND_API_KEY` is set (even to a placeholder), auto-auth is completely skipped. Always `unset` it first.
+- Do NOT run `neomind api-key create` while the server is running — it conflicts with the server's redb lock. Stop the server, create the key, then restart.
+:::
 
 > Full API key setup walkthrough: [CLI & API Keys](./11-cli-api-keys.md).
+
+### Mutations return `403` or `viewer` cannot use AI Chat
+
+**Cause**: The user holds the read-only `viewer` role. Mutating/actuation requests (`PUT`/`PATCH`/`DELETE` and state-changing `POST`) return `403 Forbidden`, and AI Chat WebSocket / agent execution is blocked for `viewer` accounts.
+
+**Fix**: Have an administrator upgrade the role via `PUT /api/users/:id/role` or run the CLI on the server:
+
+```bash
+neomind user set-role <username> user
+```
 
 ## Service Startup
 
@@ -102,6 +116,8 @@ sudo chmod -R u+rwX /var/lib/neomind
 
 ## LLM / Ollama
 
+> Related: [Configure LLM Backend](./2-configure-llm.md) (backend types, built-in models, thinking effort).
+
 ### AI Chat doesn't respond / spinner forever
 
 **Cause**: the LLM backend is misconfigured or unreachable.
@@ -114,7 +130,7 @@ ollama list               # should list pulled models
 curl http://localhost:11434/api/tags   # should return JSON
 
 # 2. Model name match
-# Settings → LLM Backends must match `ollama list` exactly (including tag)
+# Settings → AI & Capabilities → LLM Backends must match `ollama list` exactly (including tag)
 
 # 3. Backend capability in NeoMind
 # The backend list shows whether the probe succeeded (Tools / Multimodal / Context)
@@ -144,18 +160,35 @@ curl http://localhost:11434/api/chat -d '{
 **Cause**: the current LLM backend **doesn't support multimodal**, or NeoMind misdetects capability.
 
 **Fix**:
-1. Confirm the model itself supports vision (e.g. `llava` / `llava`, not the text-only `qwen3.5:4b`)
-2. `ollama pull` the vision model
-3. Settings → LLM Backends → that backend's detail page → manually toggle **Multimodal** on (override auto-detect)
+1. Confirm the model itself supports vision (built-in `Qwen3.5-4B` / `MiniCPM-V-4.7-1B` / `LFM3-VL-2B`, or Ollama `minicpm-v` / `llava`, not text-only `qwen3.5:4b`)
+2. If using Ollama, `ollama pull` the vision model
+3. Go to **Settings → AI & Capabilities → LLM Backends** → that backend's edit dialog → manually toggle **Multimodal** on (override auto-detect)
 4. Retry the conversation
 
 ### Cloud backend returns `unknown variant image_url, expected text`
 
 **Cause**: sending an image to a text-only cloud model (DeepSeek-V3, Qwen text tiers). NeoMind gates image sending on the capability toggle, but auto-detect mistakes can still cause this.
 
-**Fix**: turn **off** the Multimodal toggle on that backend, or switch to a vision-capable cloud model (`gpt-4o` / `claude-sonnet-4-6` / `qwen-vl` / `glm-4v`).
+**Fix**: turn **off** the Multimodal toggle in that backend's edit dialog, or switch to a vision-capable cloud model (`gpt-4o` / `claude-sonnet-4-5` / `gemini-2.5-flash` / `qwen-vl` / `glm-4v`).
+
+### Built-in LLM fails to start or shrinks context / RKNN3 NPU errors
+
+| Symptom | Cause | Fix |
+|---------|-------|-----|
+| **Context shrunk or startup fails (OOM)** | The built-in runtime caps context before launch using free RAM and KV cost (`Spark-X2.6-1.7B` needs 3 GB RAM; `Qwen3.5-4B` needs 4.8 GB) | Switch to a lighter model, lower `NEOMIND_BUILTIN_LLM_CTX` (keeping default `q8_0` KV cache), or check runtime health under **Settings → AI & Capabilities → LLM Backends** |
+| **Rockchip RKNN3 NPU errors (`neomind-rkllm-server` `v0.5.4`)** | `/dev/rknpu3` (or RK1828 PCIe device) / `librknn3_api.so` is inaccessible, or CMA / NPU memory is low | Verify device node and library permissions and free CMA / NPU memory; set `NEOMIND_BUILTIN_RUNTIME_VARIANT=cpu` temporarily to isolate driver issues |
+
+### Web Search test fails or SearXNG URL is rejected
+
+- **Probe**: Click **Test Search** under **Settings → AI & Capabilities → Web Search** to verify draft API keys or SearXNG connectivity before saving.
+- **Cause**: A rejected SearXNG URL usually fails built-in SSRF validation.
+- **Fix**: Use a clean `http` / `https` URL (such as `http://127.0.0.1:8080` or `http://192.168.1.50:8888/searx`) and strip:
+  - Embedded credentials, query strings (`?`), or `#` fragments
+  - Cloud metadata or link-local addresses (`169.254.169.254`, `fe80::`, `100.100.100.200`, `0.0.0.0`)
 
 ## Devices / MQTT
+
+> Related: [Device Onboarding](./3-onboard-device.md) (connection modes, pending approval, external brokers).
 
 ### Device sent data but NeoMind shows nothing
 
@@ -183,9 +216,11 @@ neomind device drafts list
 
 ### `Connection refused` on MQTT
 
-- Service not running → `systemctl status neomind`
-- Firewall blocks 1883 → `sudo ufw allow 1883` (or cloud provider security group)
-- Another process holds the port → `lsof -i :1883`
+| Possible cause | Fix |
+|----------------|-----|
+| Service not running | Run `systemctl status neomind` and start the service |
+| Firewall blocks port 1883 | Run `sudo ufw allow 1883` (or open the port in your cloud security group) |
+| Port held by another process | Run `lsof -i :1883` to identify the conflicting process |
 
 ### `Auth failed / Not authorized`
 
@@ -205,10 +240,12 @@ Pass the credentials into device code: `client.connect(client_id, username, pass
 **Cause**: MQTT TLS is on (`mqtts://`) but the device connected in plaintext.
 
 **Fix**:
-- Switch device to `mqtts://` + trust the CA cert (download from Settings → Device Connections → embedded broker configuration dialog)
+- Switch device to `mqtts://` + trust the CA cert (download from **Settings → Devices & Channels → Device Connections** → embedded broker configuration dialog)
 - Or turn TLS off in NeoMind (recommended only for isolated/test networks)
 
 ## Extensions
+
+> Related: [Extension Management](./9-extensions.md) (install methods, lifecycle states, extension-level troubleshooting table).
 
 ### Extension shows `Crashed` / boot-loops after install
 
@@ -226,28 +263,44 @@ neomind extension info <ID>   # recent error for a specific extension
 **Fix**:
 - Arch mismatch (e.g. x86_64 binary on arm64) → reinstall the right platform build
 - Required model not pulled → pull per the extension's docs
-- Bad config → edit in the Extensions page, then restart the extension
+- Bad config → edit in **Settings → AI & Capabilities → Extensions**, then restart the extension
 
 ### Extension loaded but no data
 
-- DataSourceId typo → format must be `extension:<id>:<metric>`
-- Command / metric not declared → check the extension manifest
-- Process running but not publishing → check extension logs
+| Possible cause | Fix |
+|----------------|-----|
+| DataSourceId typo | Verify format is `extension:<id>:<metric>` |
+| Command or metric not declared | Check the extension's manifest declarations |
+| Process running without publishing | Inspect the extension logs for collection errors |
 
 For the extension-level troubleshooting table (install failures, Crash Loop, timeouts, etc.), see [Extension Management — Troubleshooting](./9-extensions.md#troubleshooting).
 
 ## Dashboard / Frontend
 
+> Related: [Use Dashboard](./4-use-dashboard.md) (widget library, sharing, mobile).
+
 ### Dashboard widget spins forever, no data
 
-- Wrong data source → edit the widget, confirm Device + Metric
-- Device has no data → `neomind device get <ID>` and check `latest`
-- WebSocket dropped → refresh the page; verify the reverse proxy forwards `Upgrade` / `Connection` headers
+| Possible cause | Fix |
+|----------------|-----|
+| Wrong data source | Edit the widget and confirm Device + Metric |
+| Device has no data | Run `neomind device get <ID>` and inspect `latest` |
+| WebSocket dropped | Refresh the page; check that your reverse proxy forwards `Upgrade` / `Connection` headers |
 
 ### Share link returns 404
 
-- Link expired → regenerate
-- Reverse proxy doesn't forward `/share/` → check the nginx `location /` block (`try_files $uri $uri/ /index.html;`)
+| Possible cause | Fix |
+|----------------|-----|
+| Link expired | Generate a new share link |
+| Reverse proxy drops `/share/` | Verify your nginx `location /` rule (`try_files $uri $uri/ /index.html;`) |
+
+### Headless dashboard snapshot (`/api/dashboards/:id/snapshot`) returns `503`
+
+**Cause**: NeoMind renders live snapshots and EK410 e-ink frames via CDP using a Chrome / Chromium / Edge / Brave browser installed on the host (no browser binary is bundled and there is no fallback renderer).
+
+**Fix**:
+- `503 HEADLESS_BROWSER_UNAVAILABLE`: install Chromium or Google Chrome on the host, or set `NEOMIND_CHROME_PATH` to the browser binary path.
+- `503 SNAPSHOT_BUSY`: all render slots are temporarily occupied (`Retry-After: 2`) — retry shortly.
 
 ## Data & Storage
 
@@ -259,10 +312,17 @@ Key files:
 
 | File | Purpose |
 |------|---------|
-| `telemetry.redb` | Time-series telemetry |
+| `telemetry_shards/YYYY-Www.redb` | `v1.5.0+` weekly time-series telemetry shards (O(1) file deletion on expiry) |
+| `telemetry.redb` | Legacy single-file time-series telemetry (retained across `v1.5.0` upgrades) |
 | `devices.redb` / `dashboards.redb` / `rules.redb` | Business data |
 | `sessions.redb` | Sessions |
+| `backups/` | Scheduled & manual backups |
+| `skills/` | Installed & custom Agent Skills |
 | `logs/` | Runtime logs |
+
+:::note Rollback caveat (`v1.5.0` → `v1.4.9`)
+Starting in `v1.5.0`, new telemetry points write to `telemetry_shards/YYYY-Www.redb` while keeping existing `telemetry.redb` intact. If you roll back from `v1.5.0` to `v1.4.9`, `telemetry_shards/` remains on disk without overwriting old files, and `v1.4.9` can only read pre-upgrade history in `telemetry.redb`.
+:::
 
 ### Can I migrate data?
 
@@ -270,11 +330,13 @@ Yes. Stop the service, copy the entire data dir to the new host at the same path
 
 ### Backup
 
-**Built-in backup (included in 1.2.x, recommended) — schedule and retention are configured in [Settings → Preferences](./12-settings.md#backup-schedule);** — the platform automatically backs up all redb databases and secret files into `data/backups/backup-<timestamp>/`, and every copy is verified to be openable:
+**Built-in backup (recommended)** — schedule and retention are configured in **[Settings → System & Data → Data & Maintenance](./12-settings.md#backup-schedule)**; the platform backs up state/business redb databases and secret files into `data/backups/backup-<timestamp>/`, verifying every copy before committing:
 
-- Configure the backup schedule under **Settings → Preferences** (on/off, 6h–7d interval, retention count); you can also click "Back up now"
-- API: `POST /api/settings/backup` (back up now), `GET /api/settings/backups` (list)
-- Restore is a manual operation: stop the server → copy the backup files over the data files → start
+- **Telemetry excluded by default** (`v1.4.8+`, `include_telemetry: false`) to keep backups fast and compact.
+  - Enable **Include telemetry** in the UI to back up closed weekly shards under `telemetry_shards/` and legacy `telemetry.redb` (the active week's shard is skipped).
+- **Schedule & manual run**: Configure automatic backups under **Data & Maintenance → Backup Schedule** (on/off, 6h–7d interval, retention count), or click **Back up now**.
+- **API**: `POST /api/settings/backup` (back up now), `GET /api/settings/backups` (list).
+- **Restore**: Stop the server → copy backup files over the data directory → start the server.
 
 ```bash
 # Older versions without built-in backup: stop + copy the directory
@@ -284,6 +346,8 @@ sudo systemctl start neomind
 ```
 
 ## Log Locations
+
+> You can also download a diagnostic log `.zip` bundle (Today / Last 3 days / Last 7 days) directly from **Settings → System & Data → Data & Maintenance → Diagnostic Data**.
 
 | Deployment | Location |
 |------------|----------|
@@ -309,7 +373,7 @@ journalctl -u neomind.service | grep -i "vision\|multimodal\|image"
 The Linux server tarball omits DWARF debug info to keep the download small, but retains the function symbol table — so routine triage (panic backtraces in logs, hot functions in `perf report`) needs **no extra files**. When you need **source-line** information — line-accurate perf flame graphs, gdb on a core dump, `addr2line` — download the matching optional symbols package and extract it next to the binaries:
 
 ```bash
-VERSION=1.2.2     # keep this identical to the running version (check with neomind --version)
+VERSION=1.5.0     # keep this identical to the running version (check with neomind --version)
 ARCH=amd64       # adjust for your platform; use arm64 on ARM devices
 
 wget https://github.com/camthink-ai/NeoMind/releases/download/v${VERSION}/neomind-server-linux-${ARCH}-debug-symbols.tar.gz
@@ -325,7 +389,7 @@ perf report
 
 :::info
 - The symbols package only affects **offline analysis**: DWARF is never loaded into memory — install it, delete it, whenever; the service behaves identically either way.
-- Symbols for both `neomind` and `neomind-extension-runner` live in the same package.
+- Debug symbols for both `neomind` and the isolated extension worker process live in the same package.
 - There is no macOS symbols package — darwin binaries never embed DWARF in the first place, so nothing extra is needed.
 - If the Release assets list has no such file, your version predates the package (introduced 2026-09); upgrade to get it.
 :::
@@ -338,4 +402,4 @@ perf report
 
 ---
 
-*Last updated: 2026-10-21*
+*Last updated: 2026-12-12*
