@@ -408,7 +408,7 @@ graph TB
     HOST -->|"render in dialog"| ADV
 ```
 
-`ConfigPanel` 是「Display tab」的内容，负责用户可见的显示配置（标题、位置等）。ne101_camera 当前把标题字段让给了平台的 `ComponentConfigDialog`（见 [`bundle.js` L1354-L1356](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1353-L1357) 的注释），所以 `ConfigPanel` 本身返回 `null`，但保留导出是为了不破坏「主组件 + Display + Advanced」的三件套契约。
+`ConfigPanel` 是「Display tab」的内容，负责用户可见的显示配置（标题、位置等）。ne101_camera 当前把标题字段让给了平台的 `ComponentConfigDialog`（见 [`bundle.js` L1354-L1356](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1353-L1357) 的注释），所以 `ConfigPanel` 本身只渲染一个空的 `<div>` 容器（`children: null`），保留导出是为了不破坏「主组件 + Display + Advanced」的三件套契约。
 
 `AdvancedPanel`（[L1448](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1448-L1970)）是真正承载复杂度的配置面板，包含：
 
@@ -497,7 +497,7 @@ sequenceDiagram
     Note over UI,REST: 首次挂载 / WS 重连中<br/>deviceImageSrc 为空时
 
     UI->>REST: neomind.fetchDeviceValues(deviceId)<br/>(L1613-L1628)
-    REST->>NM: GET /devices/id/values
+    REST->>NM: GET /api/devices/:id/current
     NM-->>REST: 全量 currentValues
     REST-->>UI: 解析 imageUrl + detections
     UI->>UI: JSON.parse detections 字符串<br/>(L857, commit e3a70be)
@@ -587,7 +587,7 @@ Source: [`bundle.js` L1613-L1628](https://github.com/camthink-ai/NeoMind-Dashboa
 
 ---
 
-## 关键设计决策（≥4，含权衡与替代方案）
+## 关键设计决策
 
 本节列出 5 个塑造 ne101_camera 当前形态的架构决策。每个决策给出「我们选 X / 替代方案 Y / 理由 Z」三段式，以及付出的代价。
 
@@ -768,12 +768,12 @@ Source: [manifest.json L18-L37](https://github.com/camthink-ai/NeoMind-Dashboard
 
 ### 后续章节桥接
 
-- [3 扩展侧](./3-extension-side.md)（v1.1）—— 深入 `processingExtensionId` 契约，讲解扩展如何消费图像、如何回写检测结果，以及 `generateTransformJsCode` 生成的代码在主控沙箱里的执行细节。
-- [4 数据契约](./4-data-contract.md)（MVP）—— MQTT 主题命名、WebSocket 增量消息格式、`detections` 字段 schema、ROI 多边形 vs 单矩形的 JSON 结构。本节提到的 JSON string 解析坑（commit `e3a70be`）会在那里展开成完整的 schema 讨论。
-- [5 前端消费](./5-frontend-consume.md)（MVP）—— 组件如何拉取 detections、解析 JSON string、按类别上色（`classColor` 的黄金角 HSV）、画检测框和 ROI 多边形。
-- [6 组件构建](./6-component-build.md)（MVP）—— `NE101CameraPanel` 命名导出的写法、React hooks 在 IIFE 中的陷阱（commit `0601cd4`）、`AdvancedPanel` 的分层设计。
+- [3 扩展侧](./3-extension-side.md) —— 深入 `processingExtensionId` 契约，讲解扩展如何消费图像、如何回写检测结果，以及 `generateTransformJsCode` 生成的代码在主控沙箱里的执行细节。
+- [4 数据契约](./4-data-contract.md) —— MQTT 主题命名、WebSocket 增量消息格式、`detections` 字段 schema、ROI 多边形 vs 单矩形的 JSON 结构。本节提到的 JSON string 解析坑（commit `e3a70be`）会在那里展开成完整的 schema 讨论。
+- [5 前端消费](./5-frontend-consume.md) —— 组件如何拉取 detections、解析 JSON string、按类别上色（`classColor` 的黄金角 HSV）、画检测框和 ROI 多边形。
+- [6 组件构建](./6-component-build.md) —— `NE101CameraPanel` 命名导出的写法、React hooks 在 IIFE 中的陷阱（commit `0601cd4`）、`AdvancedPanel` 的分层设计。
 - 回到 [1 业务背景](./1-background.md) —— 如果你还没读过，先读 1 再回来读本节，叙事会更连贯。
 
 ---
 
-*最后更新: 2026-06-23*
+*最后更新：2026-12-12*

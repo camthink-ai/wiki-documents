@@ -268,7 +268,7 @@ Wi‑Fi 卡片常用控件：
 2. 点开 **MQTT topics**，核对类似  
    `device/ek410_Eink/{deviceId}/uplink` 与 `.../downlink`。
 3. 点 **Test connection**；或点 **Save**，回 Overview 看 MQTT 徽章。
-4. 打开 NeoMind → 设备列表 → 找到该设备 → **审批**。
+4. 打开 NeoMind → 设备列表 → 找到该设备 → **审批**（完整接入流程见 [NeoMind 接入设备](../0-neomind/user-guide/3-onboard-device.md)）。
 
 :::note
 - 改了服务器或用户名必须重新填密码。  
@@ -435,7 +435,7 @@ Wi‑Fi 卡片常用控件：
 - [ ] SoftAP 能开，浏览器能打开 `192.168.4.1`
 - [ ] 家里 2.4 GHz Wi‑Fi 显示 Connected，并有 IP
 - [ ] 已成功 Push 至少一张图，屏上画面正确
-- [ ] （若接云）MQTT 测试通过，NeoMind 已审批设备
+- [ ] （若接入 NeoMind）MQTT 测试通过，NeoMind 已审批设备
 - [ ] （可选）在 Display 试过 Editor 或 Markdown 其中一个 Tab
 
 ## 8. 建议接着做的设置（System 页）

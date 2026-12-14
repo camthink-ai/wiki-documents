@@ -74,12 +74,13 @@ Claude Code 会：探索现有扩展代码 → 参考类似实现 → 生成代�
 
 | 部分 | 内容 | AI 用它来做什么 |
 |------|------|----------------|
-| **Tech Stack** | Rust / React 18 / Tauri 2.x | 选择正确的语言和框架 |
-| **Development Commands** | `cargo build`、`npm run dev`、`npm run tauri:dev` | 知道怎么编译、测试、运行 |
-| **Project Structure** | crates/ 下各模块职责 | 定位目标代码位置 |
-| **Key Rules** | Ollama 用 `/api/chat`、DataSourceId 格式、Tauri API base | 避免常见陷阱 |
-| **Code Conventions** | Rust fmt/clippy、Zustand slices 模式、DESIGN_SPEC.md | 遵循项目编码规范 |
-| **Frontend Design Standards** | 33 节设计规范索引 | 生成符合设计系统的前端代码 |
+| **Development Commands** | `cargo build`、`cargo test --workspace --locked --features neomind-agent/test-utils`、`scripts/verify-all.sh`、`npm run dev`、`npm run tauri:dev` | 知道怎么编译、跑完整 CI 测试门禁、运行 |
+| **Ecosystem & Format Contracts** | 四仓库职责、`.nep` 包、设备类型 JSON、社区组件契约 | 不破坏跨仓库 ABI/Schema 兼容性 |
+| **Critical Gotchas（14 条）** | DTO 转换、Tauri 独立 workspace、多模态优先级、4 态离线超时、`/api` 契约、Tool 结果瘦身等 | 避免静默 Bug |
+| **Canonical Source-of-Truth** | 各域修改前必读文件表（Event/Router/Agent/Capability/DTO/`web/DESIGN_SPEC.md`） | 先读权威定义再改动 |
+| **Domain Essentials** | 4 态设备连接模型、V2 自主 Agent（`neomind-ai-agent` `HostedAiAgentRuntime`）、JSON 规则、`DataSourceId`、CLI 进程内分发 | 准确理解核心行为约束 |
+| **Storage Layout** | `data/*.redb` 各域分库与按周 `telemetry_shards/YYYY-Www.redb` 分片 | 定位持久化表与分片目录 |
+| **Frontend Hard Rules** | Design tokens、`lucide-react`、骨架屏、`@fontsource-variable/plus-jakarta-sans` 离线字体、按需懒加载 i18n、ESLint `--max-warnings 0` + `max-lines: 500` 棘轮门禁 | 生成合规且可通过门禁的前端代码 |
 
 > **组件仓库和设备类型仓库**目前没有 `CLAUDE.md`（扩展仓库已有）。没有 `CLAUDE.md` 的仓库，建议开发前让 AI 先读根目录的 `README.md` / `EXTENSION_GUIDE.md` 等技术文档来建立上下文：
 > ```
@@ -130,27 +131,27 @@ NeoMind-Extensions 仓库有 **27 个官方扩展**可直接参考：
 
 | 扩展 | 适合参考的场景 |
 |------|---------------|
-| `weather-forecast` | HTTP API 调用 + metric 发布 |
+| `weather-forecast-v2` | HTTP API 调用 + metric 发布 |
 | `yolo-device-inference` | ML 模型加载 + 推理命令 |
 | `modbus-bridge` | 工业协议桥接 |
 | `opcua-bridge` | OPC UA 协议接入 |
-| `image-analyzer` | 图片处理 + 分析命令 |
-| `yolo-video` | 视频流处理 + 流式推理 |
+| `image-analyzer-v2` | 图片处理 + 分析命令 |
+| `yolo-video-v2` | 视频流处理 + 流式推理 |
 | `homeassistant-bridge` | 第三方平台集成 |
 | `face-recognition` | 计算机视觉 + 组件 |
 
 > **Prompt 技巧**：让 AI 参考**最接近你需求**的现有扩展。例如做 BACnet 桥接，参考 `modbus-bridge`；做车牌识别，参考 `yolo-device-inference`。
 
-### 扩展开发 Skill
+### 扩展与组件内置 Skills（16 个）
 
-NeoMind 内置了扩展开发技能文件（`crates/neomind-agent/src/skills/builtins/extension-development.md`），包含：
-- 完整的 Rust 代码模板（所有 trait 方法）
+NeoMind 内置了 **16 个**开发与运维技能文件（位于 `crates/neomind-agent/src/skills/builtins/`），其中包括扩展开发技能 `extension-development.md` 与组件开发技能 `widget-development.md`，涵盖：
+- 完整的 Rust 代码模板（所有 trait 方法）与前端组件 IIFE 规范
 - 状态管理模式（Atomic / RwLock / Mutex）
 - HTTP 请求模式（`ureq` 同步库）
 - 扩展类型分类（tool / connector / processor / analyzer / bridge）
 - 常见错误与解决方案
 
-让 AI 读这个文件可以快速进入状态：
+让 AI 读对应文件可以快速进入状态：
 
 ```
 > 读 crates/neomind-agent/src/skills/builtins/extension-development.md，
@@ -174,7 +175,7 @@ neomind widget create "温度热力图" --widget-type custom
 > 帮我实现这个仪表板组件。
 > 功能：接收 dataSource 的温度数据，渲染为热力图。
 > 必须遵守 web/DESIGN_SPEC.md 的颜色系统（只用 design token）。
-> 用 ECharts 的 heatmap 图表类型。
+> 用 Recharts（或自绘 SVG）实现可视化。
 ```
 
 Claude Code 会：
@@ -209,11 +210,11 @@ neomind widget install ./dist
 
 Claude Code 会搜索 `web/src/components/` 找到 DeviceList 组件，分析渲染逻辑，定位 CSS/逻辑问题，修复并验证。
 
-### 场景 B：加 API 端点
+### 场景 B：复用或扩展 API 端点
 
 ```
-> 加一个 API 端点 GET /api/devices/:id/history，
-> 返回指定设备最近 24 小时的遥测数据。
+> 查看已有端点 GET /api/devices/:id/telemetry?hours=24 的实现，
+> 在此基础上新增一个按小时聚合平均值的响应字段。
 > 参考 neomind-api/src/handlers/ 下现有的 handler 模式。
 ```
 
@@ -221,7 +222,7 @@ Claude Code 会搜索 `web/src/components/` 找到 DeviceList 组件，分析渲
 
 ```
 > 我想接入一个新的 LLM 后端（xx 面板的 API）。
-> 参考 crates/neomind-agent/src/llm_backends/ 下现有的 backend 实现。
+> 参考 crates/neomind-agent/src/llm_backends/backends/ 下现有的 backend 实现。
 ```
 
 AI 会参考 `openai.rs` 或 `ollama.rs` 的模式，实现 trait、注册到 instance manager、加 API handler。
@@ -279,7 +280,7 @@ neomind extension install ./target/release/my-extension.nep
 ## Conventions
 - metric 名用 snake_case
 - 命令参数用 JSON
-- 参考 NeoMind-Extensions/weather-forecast 的代码风格
+- 参考 NeoMind-Extensions/weather-forecast-v2 的代码风格
 ```
 
 这样 Claude Code 打开你的项目就知道怎么构建、测试、以及参考哪个现有实现。
@@ -303,4 +304,4 @@ neomind extension install ./target/release/my-extension.nep
 
 ---
 
-*最后更新: 2026-09-08*
+*最后更新：2026-12-12*

@@ -17,7 +17,7 @@ The source repo [`camthink-ai/NeoMind-Dashboard-Components`](https://github.com/
 
 This commit count is **the absolute highest** among the 6 NeoMind marketplace components — the runner-up, metric_card, has only ~30 commits, and the other 4 average 10-20.
 
-**The number 133** reflects ne101_camera's complexity: it is the only component that simultaneously involves real-time video streaming, AI inference, multi-extension contracts, geometric coordinate transforms, React hooks lifecycle, and dual-channel data merging — each dimension contributing 10-30 commits of iteration.
+**The number 133** reflects ne101_camera's complexity: it is the only component that simultaneously involves a still-image snapshot stream (periodic/event-driven captures), AI inference, multi-extension contracts, geometric coordinate transforms, React hooks lifecycle, and dual-channel data merging — each dimension contributing 10-30 commits of iteration.
 
 Grouping the 133 commits by topic reveals **7 clear development phases**:
 
@@ -165,7 +165,7 @@ React.useEffect(function () {
 
 Commit [`c16d803`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/commit/c16d803) (`fix(ne101): remove console.log from Transform JS that crashes Boa engine`) is one of the most unusual fixes in ne101_camera's history — it doesn't fix business logic, it fixes a crash caused by a **runtime environment mismatch**.
 
-**The root cause** is that ne101_camera's Transform JS is a **generated JS string** (assembled by `generateTransformJsCode`, [`bundle.js` L239-L456`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L239-L456)).
+**The root cause** is that ne101_camera's Transform JS is a **generated JS string** (assembled by `generateTransformJsCode`, [`bundle.js` L239-L456](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L239-L456)).
 
 This string does not run in the browser or in Node.js — it runs in the platform's **Boa engine**, a Rust-based JS interpreter used to sandbox user-submitted Transform code (preventing malicious code from reaching the main process).
 
@@ -184,7 +184,7 @@ This string does not run in the browser or in Node.js — it runs in the platfor
   }
 ```
 
-Source: [`bundle.js` L239-L456`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L239-L456)
+Source: [`bundle.js` L239-L456](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L239-L456)
 
 The Boa engine at a certain version **did not fully implement the `console` shim** — `console.log` was `undefined` in Boa, calling it threw `TypeError: console.log is not a function`, and the entire Transform execution aborted.
 
@@ -239,7 +239,7 @@ graph TB
 
 ## The `_configHash` Performance Optimization
 
-`_configHash` ([`bundle.js` L655-L659`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L655-L659)) is the **Tier 1 fast-path predicate** for ne101_camera's Transform three-tier lifecycle.
+`_configHash` ([`bundle.js` L655-L659](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L655-L659)) is the **Tier 1 fast-path predicate** for ne101_camera's Transform three-tier lifecycle.
 
 It is a string concatenation of all processing-related config fields, serving as a digest of "has the config changed".
 
@@ -332,7 +332,7 @@ graph TB
 
 The ROI (Region of Interest) detection algorithm is the submodule in ne101_camera that has undergone the **most generational replacements** — it evolved from the initial "center-point judgment" to the current "configurable threshold area-overlap judgment", each generation fixing a real user complaint.
 
-The current judgment logic lives in [`bundle.js` L365-L372`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L365-L372) (the generated code for the `detOverlapsRoi` function):
+The current judgment logic lives in [`bundle.js` L365-L372](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L365-L372) (the generated code for the `detOverlapsRoi` function):
 
 ```js
 // bundle.js L365-L372
@@ -377,7 +377,7 @@ L.push('  return Math.abs(a) / 2;');
 L.push('};');
 ```
 
-Source: [`bundle.js` L342-L372`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L342-L372)
+Source: [`bundle.js` L342-L372](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L342-L372)
 
 This implementation fixed Generation 1's precision problem — a detection box with only its center point inside the ROI has intersection area 0 (zero area after clipping), so it doesn't pass. But the fixed 0.6 threshold soon triggered a new complaint: "I'm monitoring small objects (like mice); the detection box itself is small, and 60% overlap is too strict — it constantly misses".
 
@@ -389,7 +389,7 @@ This change lets the threshold adapt to different monitoring scenarios — small
       L.push('var OVERLAP_TH = ' + (pipe.overlapThreshold != null ? pipe.overlapThreshold : 0.6) + ';');
 ```
 
-Source: [`bundle.js` L341`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L341-L341)
+Source: [`bundle.js` L341](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L341-L341)
 
 ```mermaid
 graph LR
@@ -448,7 +448,7 @@ Internationalization bug reproduction requires internationalization environments
 
 The fix replaced the shared ref with per-input **local state** (`React.useState`). This resolved the freeze but introduced a new bug: `imeInput` is a **factory function** (returns JSX, not a React component), and calling `useState` inside a factory function violates the Rules of Hooks. When template switching causes some inputs to appear/disappear, the hook count changes, triggering React error #310.
 
-**Second diagnosis** (iteration 1 → 2, commit `b060a25`): the developer realized "using hooks in a factory function" was a dead end — no matter how state was organized, hook count varied with input count. The real solution was to **completely abandon hooks in `imeInput`**, switching to a fully uncontrolled input ([`bundle.js` L1459-L1468`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1459-L1468)):
+**Second diagnosis** (iteration 1 → 2, commit `b060a25`): the developer realized "using hooks in a factory function" was a dead end — no matter how state was organized, hook count varied with input count. The real solution was to **completely abandon hooks in `imeInput`**, switching to a fully uncontrolled input ([`bundle.js` L1459-L1468](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1459-L1468)):
 
 ```js
 // bundle.js L1459-L1468
@@ -547,7 +547,7 @@ graph TB
 - **Alternative A**: allow scratch files (like `bundle.dev.js`, `debug-utils.js`) but exclude them via `.gitignore`. Rejected: `.gitignore`-excluded files still exist in the local directory, and the platform loader may scan them under some configurations (e.g., "load all .js files in the directory" logic). And `.gitignore` cannot remove "already-committed .bak files".
 - **Alternative B**: check "no .bak files" during PR review. Rejected: relying on manual review is error-prone, especially during rapid iteration. The most reliable approach is to build a cultural discipline of "no non-standard files allowed".
 - **Rationale**: the 3-file discipline structurally prevents source code entropy growth — the directory has only 3 legitimate files, and any fourth file is immediately noticed and deleted. This "**zero tolerance**" policy is less effort than "allow but manage", because it requires maintaining no whitelist/blacklist.
-- **Cost: ** developers cannot place experiment files in the directory (like `scratch.js` for running a function's output) and must use `/tmp/` or a project-root `scratch/` folder. This is a minor inconvenience, but in exchange for permanent directory cleanliness.
+- **Cost:** developers cannot place experiment files in the directory (like `scratch.js` for running a function's output) and must use `/tmp/` or a project-root `scratch/` folder. This is a minor inconvenience, but in exchange for permanent directory cleanliness.
 
 ---
 
@@ -596,4 +596,4 @@ We hope this retrospective provides reusable engineering experience for future c
 
 ---
 
-*Last updated: 2026-06-23*
+*Last updated: 2026-12-12*

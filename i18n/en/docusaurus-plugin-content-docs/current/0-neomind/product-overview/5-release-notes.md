@@ -10,31 +10,44 @@ description: "NeoMind release notes — auto-synced highlights from the official
 
 This page is generated from the [official NeoMind CHANGELOG](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) and refreshed on every wiki deploy. For upgrade steps see [Install & Upgrade](../user-guide/install-setup).
 
-## Current: NeoMind 1.2.3 (2026-10-21)
+## Current: NeoMind 1.5.0 (2026-12-14)
 
-**on-demand event triggers, self-healing agent breakers, and narration-guard hardening**
+**Self-evolving Skill workflow, weekly telemetry sharding, zero-warning offline frontend & core modularization**
 
-- **Added — Error agents self-heal: real breaker threshold + backoff recovery probes** — consecutive_failure_threshold is finally enforced. It existed in the editor and OperatorConfig for months while nothing compared it: ONE permanent-classified failure…
-- **Changed — event-trigger cooldown is per-agent (`event_cooldown_secs`), 0 =…** — The event-trigger path hard-coded a 60s cooldown between admitted runs of an agent, counted from admission — a fast agent (5–15s runs) idled most of every minute…
-- **Fixed — chat/agent narration guard** — A COMPLETE reply ending in a politeness closing ("随时告诉我，我来帮你一步步实现！") was misread by the narration-collapse guard as an unexecuted action promise — the pattern table…
-- **Fixed — same-class sweep (over-broad patterns, degenerate output, CJK byte…** — Tool-call cleanup destroyed DATA answers: the fenced-array pattern stripped any ``json block containing "name" (a quoted device list [&#123;id,name,online&#125;] was deleted from…
-- **Fixed — same-class sweep, round 2 (frontend mirror, question-shaped asks)** — The web UI's cleanToolCallJson carried a mirror of the backend's over-broad fenced-array pattern: it required only "name", so a device list quoted as a fenced JSON data…
-- **Fixed — self-review of the guard fixes (regressions the fix itself could…** — The post-nudge restore was NOT scoped to the nudge round: if the nudged round recovered real tool calls and a LATER round ended degenerate ([]), the round-1 narration…
-- **Fixed — model-facing guard prompts were bilingual in one instruction** — The narration nudge and the stated-intent mismatch directive each stated the whole instruction twice, once in Chinese and once in English. Small models drift into the…
-- **Changed — narration guard tuned (one retry, and never against the user's…** — Nudge budget 3 → 1. The old budget came from a session where extra rounds didn't help, and a 2026-10-21 run reproduced that: three nudges, the model repeated the same…
-- **Added — turn guard ledger (C1, behaviour-preserving)** — Every guard decision now flows through one pure decision table (streaming/guard.rs: should_nudge_narration, should_label_narration, should_inject_promise_directive) and…
-- **Fixed — eval harness (found while running the first guard-data batch)** — Pre-flight contradicted the runtime: it always probed &#123;endpoint&#125;/v1/models, while the OpenAI-compatible runtime uses the instance endpoint AS-IS (the adapter appends…
-- **Changed — interactive chat keeps labels, not behavioural guards** — StreamSafeguards.behavioral_guards (default false): the text chat path no longer runs the narration nudge, the list-only coercion, or explore recovery. A promise-shaped…
-- **Fixed — completeness note false-positive on a successful device control** — device control ＜id＞ stop (exit 0) still produced "the requested action was NEVER executed": the ask classifies as disable/stop (no domain keyword — "pump-A" is not…
-- **Added — eval model-identity guard** — run / regression now ask the server what it is actually serving (llama.cpp /props → model_path, else /models ids) and refuse to start when it does not match…
-- **Added — guard ablation switch (eval A/B)** — NEOMIND_GUARD_MODE=off disables the five post-hoc action guards (narration nudge, narration label, promise directive, list-only coercion, incomplete-action note) so an…
-- **First guard-data batch (5 real zh cases, minicpm5-2b)** — 3 hard-pass, 2 wedged at the 300s cap (both rule-creation cases; the model stayed in a tool loop).
-- **Known sharp edge (not changed this pass)** — detect_json_tool_calls accepts any array with a string "name" field as a tool call, so a model reply that IS a JSON data array with name-bearing rows can be executed as…
+- **Upgrade notes** — Telemetry sharding (data/telemetry.redb + data/telemetry_shards/YYYY-Www.redb): Historical data in data/telemetry.redb remains readable in place and is never deleted…
+- **Added** — Self-evolving Skill workflow (neomind-agent/src/skills/&#123;distill,matcher,validate,registry&#125;.rs, handlers/skills.rs, SkillsPanel.tsx, SkillMatchTesterDialog.tsx):
+- **Changed** — Curated offline LLM catalog & RKNN3 fallback runtime (manifest.rs, handlers.rs, Dockerfile, scripts/install.sh, RKNN3 runtime):
+- **Fixed** — Storage sharding, webhook SSRF/DNS & secret-masking hardening (neomind-storage, neomind-messages, neomind-data-push, neomind-api):
+- **Verification** — Rust / Tauri / Audit / Drift / Eval Schema Gate (run under isolated NEOMIND_STRICT_DATA_DIR=1 + temporary NEOMIND_DATA_DIR):
 
 ## Version History
 
 | Version | Date | Theme |
 |---------|------|-------|
+| [1.4.9](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-12-11 | Settings & sidebar IA overhaul, live LLM health &… |
+| [1.4.8](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-12-11 | Web search hardening & admin config, telemetry compaction… |
+| [1.4.7](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-12-10 | Tool Graph execution & safety gates, post-session skill… |
+| [1.4.6](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-12-08 | Static-prefix KV-cache architecture, device `__online`… |
+| [1.4.5](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-12-04 | Agent KV-prefix & reasoning-budget performance,… |
+| [1.4.4](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-12-02 | Telemetry skip-scan performance fix & Host & System… |
+| [1.4.3](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-12-01 | Dashboard overhaul, host system telemetry, AI agent device… |
+| [1.4.2](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-11-30 | Chat cancellation recovery, Agent V2 observability & UX… |
+| [1.4.1](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-11-29 | Conversational device onboarding, bulk-delete confirmation… |
+| [1.4.0](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-11-27 | Clean-slate AI Agent V2, chat attachments & inspector,… |
+| [1.3.4](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-11-25 | Agent runtime/Partial, creation gating, chat context,… |
+| [1.3.3](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-11-24 | Judgment notify gate, event-image honesty, chat… |
+| [1.3.2](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-11-22 | Agent/CLI reliability, vision false-success, upgrade gate |
+| [1.3.1](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-11-20 | Full-stack Agent/CLI/API harness optimization, BLE… |
+| [1.3.0](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-11-18 | CamThink CT-Prov BLE provision, MQTT attach honesty, chat… |
+| [1.2.11](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-11-14 | bill-first compact, honest device command forms, meter UI… |
+| [1.2.10](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-11-13 | context-safe tool history, truthful telemetry pages,… |
+| [1.2.9](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-11-10 | honest tool-call status, aligned extension cards, cleaner… |
+| [1.2.8](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-11-08 | retuned session snapshots, live messages, refreshed model… |
+| [1.2.7](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-11-07 | the mobile experience redesign |
+| [1.2.6](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-11-05 | honest turn endings, retained conversation memory, a… |
+| [1.2.5](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-11-01 | chat context continuity, fresh tool results, and… |
+| [1.2.4](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-10-29 | chat-turn wedge hardening, GPU offload auto-sizing,… |
+| [1.2.3](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-10-21 | on-demand event triggers, self-healing agent breakers, and… |
 | [1.2.2](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-10-20 | round-based chat timeline, local vision companion, memory… |
 | [1.2.1](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-10-15 | live-Jetson hardening: rebuilt runtime, layered self-heal,… |
 | [1.2.0](https://github.com/camthink-ai/NeoMind/blob/main/CHANGELOG.md) | 2026-10-10 | review-hardening wave, small-model guardrails, and the… |

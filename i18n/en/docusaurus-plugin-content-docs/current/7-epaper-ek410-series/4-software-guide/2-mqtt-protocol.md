@@ -98,11 +98,19 @@ JSON with `cmd` and optional `params` (or flat on the root). Every command gets 
 
 ### Example
 
+Push a generic PNG image when content changes:
+
 ```json
 {"cmd": "display_url", "params": {"url": "https://example.com/frames/1600x1200.png"}}
 ```
 
-For scheduled frames: set `cycle` with `sleepMin` and `wakeUrl` (optionally tune `wakeSec`).
+Or use a NeoMind v1.5.0 headless dashboard native-frame snapshot (`ek410-frame`, `Content-Length: 960000`, `Content-Type: image/x-ek410-raw`) for zero-decode direct rendering:
+
+```json
+{"cmd": "display_url", "params": {"url": "http://<neomind-host>:9375/api/share/<token>/snapshot?format=ek410-frame"}}
+```
+
+For scheduled frames: set `cycle` with `sleepMin` and `wakeUrl` (which can likewise point to the `ek410-frame` snapshot URL; optionally tune `wakeSec`).
 
 ## Refresh and Queue Limits
 
@@ -116,3 +124,5 @@ For scheduled frames: set `cycle` with `sleepMin` and `wakeUrl` (optionally tune
 - [HTTP API Reference](./1-http-api.md)
 - [Provisioning and Connectivity](../2-user-guide/0-softap-provisioning.md)
 - [Power Management](../2-user-guide/2-power-management.md)
+- [NeoMind Device Onboarding](../../0-neomind/user-guide/3-onboard-device.md)
+- [NeoMind Use Dashboards](../../0-neomind/user-guide/4-use-dashboard.md)

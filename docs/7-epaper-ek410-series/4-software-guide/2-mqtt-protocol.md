@@ -98,13 +98,19 @@ EK410 通过 MQTT 接入 NeoMind 平台。设备类型为 `ek410_Eink`，配置�
 
 ### 典型交互示例
 
-平台在内容变化时推送新画面：
+平台在内容变化时推送通用 PNG 画面：
 
 ```json
 {"cmd": "display_url", "params": {"url": "https://example.com/frames/1600x1200.png"}}
 ```
 
-定时换帧：电源模式设为 `cycle`，配置 `sleepMin` 与 `wakeUrl`（可选调整 `wakeSec`），设备每次唤醒自动拉取刷新。
+使用 NeoMind v1.5.0 无头仪表板原生帧快照（`ek410-frame`，`Content-Length: 960000`、`Content-Type: image/x-ek410-raw`，端侧免解码直刷）：
+
+```json
+{"cmd": "display_url", "params": {"url": "http://<neomind-host>:9375/api/share/<token>/snapshot?format=ek410-frame"}}
+```
+
+定时换帧：电源模式设为 `cycle`，配置 `sleepMin` 与 `wakeUrl`（可同样指向上述 `ek410-frame` 快照 URL，可选调整 `wakeSec`），设备每次唤醒自动拉取刷新。
 
 ## 刷新与队列约束
 
@@ -118,3 +124,5 @@ EK410 通过 MQTT 接入 NeoMind 平台。设备类型为 `ek410_Eink`，配置�
 - [HTTP API 参考](./1-http-api.md)：`renderCanvas` 请求体与 URL 拉图格式。
 - [配网与连接](../2-user-guide/0-softap-provisioning.md)：MQTT 参数配置。
 - [电源管理](../2-user-guide/2-power-management.md)：`set_power` 字段语义。
+- [NeoMind 接入设备](../../0-neomind/user-guide/3-onboard-device.md)：`ek410_Eink` 设备接入与审批流程。
+- [NeoMind 使用仪表板](../../0-neomind/user-guide/4-use-dashboard.md)：无头仪表板快照（`ek410-frame`）生成与分享链接配置。

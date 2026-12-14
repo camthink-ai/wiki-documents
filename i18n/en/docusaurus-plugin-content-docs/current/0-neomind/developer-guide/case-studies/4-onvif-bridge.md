@@ -8,7 +8,7 @@ sidebar_label: "onvif-bridge"
 # onvif-bridge: Standard Protocol Bridge
 
 :::note
-This source-code audit was completed at market version **v2.7.6**. Code line numbers in the body reflect the audit-time snapshot — if they have drifted in the current version, defer to the [actual code in the repository](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/onvif-bridge).
+This walkthrough is anchored to the market **v2.7.6** audit snapshot; code line numbers in the body reflect that snapshot. The source repo has since advanced to **v2.12.0** (`Cargo.toml` pins `neomind-extension-sdk = "0.7.1"`, platform SDK is `0.8.1`), so defer to the [actual code in the repository](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/onvif-bridge).
 :::
 
 > **Reading tip**: This article is about 940 lines, covering Case Background → Architecture Overview → Core Implementation → Key Design Decisions → Integration with NeoMind Core → Testing & Verification → Deployment / Ops / Troubleshooting; if you are short on time, read Case Background and Key Design Decisions first.
@@ -25,7 +25,7 @@ The audit version is 2.7.6, with approximately 2700 lines of core code distribut
 
 onvif-bridge wraps the ONVIF standard protocol into NeoMind's commands and metrics, so the frontend only needs to call unified commands like `discover` / `get_stream_uri` / `ptz_move` to operate any ONVIF-compliant camera. This is an **open-standard-driven integration strategy** — adapting to the protocol, not to the vendor.
 
-**Preview of comparison with 5 uink-rms-bridge**: [5 uink-rms-bridge](./5-uink-rms-bridge.md) is a **vendor-proprietary protocol** bridge (closed SDK + private binary protocol), while onvif-bridge is a **standard protocol** bridge (open specification + SOAP/WS-Discovery). These two represent fundamentally different integration strategies in the NeoMind ecosystem — "standard protocol bridging" vs. "proprietary protocol bridging" — each with vastly different applicable scenarios, engineering complexity, and maintenance costs. Case 5 in this series will specifically compare these two strategies.
+**Preview of comparison with 5 uink-rms-bridge**: [5 uink-rms-bridge](./5-uink-rms-bridge.md) is a **vendor-proprietary protocol** bridge (vendor cloud **REST/JSON + multipart HTTP API**), while onvif-bridge is a **standard protocol** bridge (open specification + SOAP/WS-Discovery). These two represent fundamentally different integration strategies in the NeoMind ecosystem — "standard protocol bridging" vs. "proprietary protocol bridging" — each with vastly different applicable scenarios, engineering complexity, and maintenance costs. Case 5 in this series will specifically compare these two strategies.
 
 **Relationship with NeoEyes camera product line**: NeoEyes NE101 / NE301 hardware devices partially support the ONVIF protocol stack, and onvif-bridge can serve as a universal integration path for these self-developed devices. When customers deploy a mix of NeoEyes cameras and third-party ONVIF cameras, onvif-bridge provides a unified management interface.
 
@@ -102,7 +102,7 @@ graph TB
 
 | Module | File | Lines | Responsibility |
 |--------|------|-------|----------------|
-| Entry + Dispatch | `src/lib.rs` | 1646 | Extension trait implementation (metadata / metrics / commands / execute_command), device registry (RwLock HashMap), 14 command handler functions, FFI export |
+| Entry + Dispatch | `src/lib.rs` | 1646 | Extension trait implementation (metadata / metrics / commands / execute_command), device registry (RwLock HashMap), 15 command dispatch arms (14 ONVIF commands + `configure`), FFI export |
 | WS-Discovery | `src/discovery.rs` | 211 | UDP multicast socket construction, Probe message template, ProbeMatch parsing (multi-namespace tolerant), `find_local_ipv4` local IP detection |
 | SOAP Client | `src/soap_client.rs` | 516 | SOAP envelope construction, WS-Security UsernameToken (PasswordDigest), ureq sync HTTP send, SOAP Fault parsing, device capability negotiation functions |
 | PTZ Control | `src/ptz.rs` | 214 | PTZ RelativeMove / AbsoluteMove / Stop / GotoHomePosition / GetPresets / GotoPreset — six command wrappers |
@@ -114,12 +114,12 @@ graph TB
 |------------------------|--------------------------|-------------------|----------------------|
 | Core responsibility | Single-frame YOLO inference | Real-time video stream inference + detection | Standard protocol bridge (discovery + stream URL + PTZ) |
 | ONNX model | Yes | Yes | **No** |
-| Frontend component | None | YoloVideoDisplay | **None** (pure backend) |
+| Frontend component | DeviceInferenceCard | YoloVideoDisplay | **None** (pure backend) |
 | Video decoding | None (consumes image directly) | ffmpeg-next / nokhwa | **None** (returns RTSP URL only, no stream decoding) |
 | HTTP client | None | None | **ureq (synchronous)** |
 | Network protocol | None | None | **UDP multicast + SOAP/HTTP** |
 | Threading model | runtime main thread | Dedicated OS thread | **Synchronous blocking, no extra threads** |
-| Code size | ~1200 lines | ~4000 lines | **~2700 lines** |
+| Code size | ~1950 lines | ~4000 lines | **~2700 lines** |
 
 This comparison table reveals a key fact: onvif-bridge is architecturally nearly orthogonal to AI inference extensions. It touches no models, no video decoding, no frontend rendering. It does one thing — talk to devices using standard protocols and return results to NeoMind. Subsequent inference and rendering are handled by other extensions or frontend components. This **separation of concerns** is the core design philosophy of standard protocol bridging.
 
@@ -414,7 +414,7 @@ async fn execute_command(&self, command: &str, args: &serde_json::Value) -> Resu
 }
 ```
 
-The 14 commands cover the complete ONVIF device management lifecycle: discovery (`discover`), manual addition (`add_device`), listing (`list_devices`), details (`get_device`), stream retrieval (`get_stream_uri`), snapshot (`get_snapshot`), PTZ control (6 commands), status query (`get_status`), removal (`remove_device`), and configuration (`configure`).
+The 15 commands (14 ONVIF commands + `configure`) cover the complete ONVIF device management lifecycle: discovery (`discover`), manual addition (`add_device`), listing (`list_devices`), details (`get_device`), stream retrieval (`get_stream_uri`), snapshot (`get_snapshot`), PTZ control (6 commands), status query (`get_status`), removal (`remove_device`), and configuration (`configure`).
 
 ### Discovery-to-Stream Complete Sequence
 
@@ -460,7 +460,7 @@ sequenceDiagram
     Note over FE,EXT: Phase 4 (optional): PTZ Control
     FE->>NM: ptz_move device_id, profile_token, pan, tilt, zoom
     NM->>EXT: cmd_ptz_move()
-    EXT->>+CAM: SOAP ContinuousMove
+    EXT->>+CAM: SOAP RelativeMove
     CAM-->>-EXT: OK
     EXT-->>NM: success true
     NM-->>FE: PTZ command executed
@@ -481,7 +481,7 @@ This sequence diagram reveals an important fact: onvif-bridge **never touches an
 **Rationale**:
 
 1. `onvif-rs` maintenance is lagging — the last substantive update was over a year old at the time of our investigation, and it does not cover critical operations like PTZ ContinuousMove / GotoPreset / GetPresets
-2. `onvif-rs` depends on the `hyper` + `tokio` async stack, and when onvif-bridge is loaded as a `.dylib`/`.so` dynamic library into the NeoMind host process, nested tokio runtimes cause panics — a hand-written client using synchronous `ureq` eliminates this problem entirely
+2. `onvif-bridge` runs inside an isolated `neomind-extension-runner` child process (which already runs a tokio runtime; historically loaded directly into the host process), where creating a nested tokio runtime inside the cdylib risked panics — a hand-written client using synchronous `ureq` eliminates this problem entirely
 3. The ~500 lines of hand-written code are fully controllable — when encountering vendor non-standard implementations, parsing logic can be modified immediately, whereas modifying a third-party crate requires submitting a PR and waiting for a merge
 
 The tradeoff is losing the type-safe WSDL bindings provided by `onvif-rs`, but this is mitigated through rigorous unit testing (see 6).
@@ -509,10 +509,10 @@ The tradeoff is that each SOAP request must compute a SHA-1 hash, but this overh
 **Rationale**:
 
 1. ONVIF device responses typically take 50ms-500ms, and concurrency is extremely low (a single deployment site usually has no more than 20 cameras), so the overhead of synchronous blocking is far less than the complexity of an async runtime
-2. onvif-bridge is loaded as a `.dylib`/`.so` dynamic library into the NeoMind host process, which already has its own tokio runtime — if the extension internally creates another nested tokio runtime (which `reqwest` requires), it triggers `panicked at 'Cannot start a runtime from within a runtime'`; the hand-written SOAP client using synchronous `ureq` completely avoids this issue (see the architecture note at `lib.rs` L18-L23)
+2. `onvif-bridge` is loaded as a `.dylib`/`.so` dynamic library inside an isolated `neomind-extension-runner` child process, which already runs its own tokio runtime — if the extension internally creates another nested tokio runtime (which `reqwest` requires), it triggers `panicked at 'Cannot start a runtime from within a runtime'`; the hand-written SOAP client using synchronous `ureq` completely avoids this issue (see the architecture note at `lib.rs` L18-L23)
 3. `ureq`'s dependency tree is minimal (no `hyper`, `mio`, or `tokio`), producing a compiled artifact approximately 2MB smaller than `reqwest`, which matters for `.nep` distribution packages
 
-The tradeoff is the inability to make parallel requests to multiple devices, but `execute_command` itself is async, so the NeoMind host process can call different commands in parallel across multiple devices.
+The tradeoff is the inability to make parallel requests to multiple devices, but `execute_command` itself is async, so the NeoMind runtime can invoke different commands in parallel across multiple devices via the runner.
 
 ### Decision 4: `find_local_ipv4` instead of bind 0.0.0.0
 
@@ -544,7 +544,7 @@ onvif-bridge integrates with the NeoMind host through the standard Extension SDK
 
 ### Command System
 
-The extension declares 14 available commands via the `commands()` method ([`src/lib.rs` L145-L694](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/onvif-bridge/src/lib.rs#L145-L694)), each with metadata including `name`, `display_name`, `description`, `parameters`, and `samples`. These commands appear as **tools** at the NeoMind Agent layer — the Agent can automatically select whether to call `discover` or `add_device` based on user intent. For example, when a user says "discover cameras on the network," the Agent routes to the `onvif-bridge.discover` command.
+The extension declares 15 available commands via the `commands()` method ([`src/lib.rs` L145-L694](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/onvif-bridge/src/lib.rs#L145-L694)), each with metadata including `name`, `display_name`, `description`, `parameters`, and `samples`. These commands appear as **tools** at the NeoMind Agent layer — the Agent can automatically select whether to call `discover` or `add_device` based on user intent. For example, when a user says "discover cameras on the network," the Agent routes to the `onvif-bridge.discover` command.
 
 Each command's `samples` field provides usage examples that the Agent's LLM can reference when constructing parameters. For instance, the `discover` command's sample is `{"timeout_ms": 5000}`, and `add_device`'s sample includes fields like `device_url`, `username`, and `password`.
 
@@ -650,7 +650,9 @@ The [`metadata.json`](https://github.com/camthink-ai/NeoMind-Extensions/blob/mai
 }
 ```
 
-[Source: metadata.json L1-L12](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/onvif-bridge/metadata.json#L1-L12) The frontend renders device lists and PTZ control panels through the generic device-display component, without depending on any frontend code bundled with onvif-bridge. This contrasts sharply with [Case 3 yolo-video](./3-yolo-video-v2.md) (which ships its own `YoloVideoDisplay` React component). The pure backend design reduces extension complexity, but at the cost of limited frontend UI customization.
+[Source: metadata.json L1-L12](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/onvif-bridge/metadata.json#L1-L12)
+
+The frontend renders device lists and PTZ control panels through the generic device-display component, without depending on any frontend code bundled with onvif-bridge. This contrasts sharply with [Case 3 yolo-video](./3-yolo-video-v2.md) (which ships its own `YoloVideoDisplay` React component). The pure backend design reduces extension complexity, but at the cost of limited frontend UI customization.
 
 ---
 
@@ -776,7 +778,7 @@ The `builds` field in [`metadata.json`](https://github.com/camthink-ai/NeoMind-E
 | Linux ARM64 | `onvif-bridge-2.7.6-linux_arm64.nep` | aarch64 |
 | Windows 64-bit | `onvif-bridge-2.7.6-windows_amd64.nep` | x86_64 |
 
-All `.nep` packages are downloaded from GitHub Releases, with version numbers matching the `version` field in `metadata.json` (currently `2.7.6`).
+The filename examples above correspond to the **v2.7.6** audit snapshot; the source repo has since advanced to **v2.12.0** (matching `metadata.json`'s `version` field), and all `.nep` packages are downloaded from GitHub Releases.
 
 ### WS-Discovery Cross-Network Deployment Notes
 
@@ -903,7 +905,7 @@ onvif-bridge only returns an RTSP URL string and never touches video frames — 
 | [`8e81400`](https://github.com/camthink-ai/NeoMind-Extensions/commit/8e81400) | chore | v2.7.4 release (OCR batch recognition optimization); onvif-bridge updated with repo-wide version bump |
 | [`cd075d5`](https://github.com/camthink-ai/NeoMind-Extensions/commit/cd075d5) | chore | v2.7.2 release (added locate-anything to marketplace); onvif-bridge `.nep` build targets updated accordingly |
 | [`d2db401`](https://github.com/camthink-ai/NeoMind-Extensions/commit/d2db401) | release | v2.7.5 official release |
-| [`1e9a1f1`](https://github.com/camthink-ai/NeoMind-Extensions/commit/1e9a1f1) | chore | v2.7.6 release — current latest version; 5-platform `.nep` distribution packages uploaded to GitHub Releases |
+| [`1e9a1f1`](https://github.com/camthink-ai/NeoMind-Extensions/commit/1e9a1f1) | chore | v2.7.6 release — audit snapshot for this walkthrough; 5-platform `.nep` distribution packages uploaded to GitHub Releases (source repo now at v2.12.0) |
 
 ### Preview: Comparison with uink-rms-bridge
 
@@ -911,11 +913,11 @@ The **standard protocol bridge** strategy represented by onvif-bridge and the **
 
 | Dimension | 4 onvif-bridge (Standard) | 5 uink-rms-bridge (Proprietary) |
 |-----------|----------------------------|----------------------------------|
-| Protocol source | ONVIF open specification | Vendor private SDK |
+| Protocol source | ONVIF open specification (SOAP/WS-Discovery) | Vendor cloud REST/JSON + multipart HTTP API |
 | Compatibility | Any Profile S device | Specific vendor models only |
-| Security model | WS-Security PasswordDigest | Vendor-specific authentication |
-| Maintenance cost | Stable protocol spec, low cost | SDK version lock-in, high cost |
-| Feature coverage | Discovery + streaming + PTZ (standard scope) | Vendor-extended features (potentially more) |
+| Security model | WS-Security PasswordDigest | JWT login + refresh token |
+| Maintenance cost | Stable protocol spec, low cost | Vendor API version lock-in, higher cost |
+| Feature coverage | Discovery + streaming + PTZ (standard scope) | Vendor cloud features (device sync + Markdown→image push) |
 
 A detailed comparison will be presented in [Case #5](./5-uink-rms-bridge.md). Recommended reading order: **read 4 (standard protocol) first, then 5 (proprietary protocol)** to form a complete understanding from "open" to "closed."
 
@@ -956,4 +958,4 @@ Recommended reading order: [Overview](./0-overview.md) → [Case 2 yolo-device-i
 
 ---
 
-*Source repo version: v2.7.6 | SDK: 0.6 | Last audit: 2026-06-23*
+*Source repo version: v2.12.0 | SDK: 0.7.1 (platform 0.8.1) | Last audit: 2026-06-23 | Last updated: 2026-12-12*

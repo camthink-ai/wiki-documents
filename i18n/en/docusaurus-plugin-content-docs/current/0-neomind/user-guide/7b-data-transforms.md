@@ -1,6 +1,6 @@
 ---
-description: "NeoMind data transforms guide: use JavaScript code to transform device telemetry in real time, generate derived metrics, invoke extension commands, with transform builder UI, scopes, testing, CLI/API management, and import/export."
-keywords: [NeoMind, data transform, JavaScript, derived metrics, real-time processing]
+description: "NeoMind data transforms guide: transform device telemetry in real time with JavaScript, generate derived metrics, invoke extension commands, with Linear search table, 5-state honest Test verdicts & Dry-run Pure policy, CLI ID/name resolution, and import/export."
+keywords: [NeoMind, data transform, JavaScript, derived metrics, test verdict, unverified, dry-run]
 tags: [NeoMind, User Guide]
 sidebar_label: "Data Transforms"
 sidebar_position: 7.5
@@ -8,7 +8,7 @@ sidebar_position: 7.5
 
 # Data Transforms
 
-Data Transforms let NeoMind automatically process telemetry data **after device data is written to Telemetry** (triggered by the write event, millisecond-scale) — using a JavaScript function to convert raw metrics into derived metrics. For example:
+Data Transforms let NeoMind automatically process telemetry **after device data is written to Telemetry** (triggered by the write event, millisecond-scale) — using a JavaScript function to turn raw metrics into derived metrics. For example:
 
 - Celsius → Fahrenheit
 - Raw voltage + current → computed power
@@ -28,30 +28,28 @@ Derived metrics from transforms can be used just like regular device metrics in 
 
 ## Interface Overview
 
-Switch to the **Transforms** tab in the Automation page:
+Switch to the **Transforms Data** tab on the Automation page:
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/automation-transforms.png" alt="Data transforms page — transform list, scope, code summary, enabled status" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/automation-transforms.png" alt="Data transforms page — status filter, search bar, More menu, scope, output prefix, and code summary pills" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-The page displays all transforms in a table, each row containing:
+The page lists transforms in a clean Linear-style card container with a **Status filter dropdown (`All Status` / `Enabled` / `Disabled`)**, an instant **Search transforms...** box, and a **More** menu (**Import / Export**) at the top:
 
-| Column | Description |
-|--------|-------------|
-| **Name** | Transform display name |
-| **Scope** | Global / Device Type / Device |
-| **Created** | When the transform was created |
-| **Last Executed** | When it last ran |
+| Element | Description |
+|---------|-------------|
+| **Name & Status Dot** | Green/muted status indicator, transform display name, and description summary |
+| **Scope, Prefix & Code** | Global / Device Type / Device badge, derived `→ output_prefix.*` pill, and JavaScript / extension summary |
+| **Last Executed / Created** | Latest execution timestamp & execution count (or creation time when never executed) |
+| **Hover Quick Actions** | Inline **Edit** and **Export** icon buttons revealed on row hover |
 | **Status Toggle** | Enable / disable switch |
 | **Actions Menu** | Edit, export, delete |
-
-The **Import / Export** button in the top right lets you bulk import/export transform JSON.
 
 ## Creating a Transform via Web UI
 
 ### Step 1: Open the Transform Builder
 
-In the Transforms tab, click the **Create** button to open the full-screen builder:
+In the Transforms tab, click **Create** to open the full-screen builder:
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/transform-builder.png" alt="Transform builder — left config rail (name, scope, output prefix), right code workspace" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/transform-builder.png" alt="Transform builder — left config rail (name, scope, output prefix), right code workspace and test strip" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
 The builder uses a **split-pane** layout:
 
@@ -69,12 +67,10 @@ The builder uses a **split-pane** layout:
 | **Output Prefix** | Naming prefix for derived metrics. If set to `converted`, output metrics are named `converted.temp_f` |
 
 :::note Complexity needs no manual input
-Complexity (1–5, used for execution ordering) is no longer a form field — it is derived automatically from the code length on save: over 10 lines scores 3, otherwise 2. Lower complexity executes first.
+Complexity (1–5, used for execution ordering) is no longer a form field — it is derived automatically from code length on save: over 10 lines scores 3, otherwise 2. Lower complexity executes first.
 :::
 
 ### Step 3: Select Scope
-
-Scope determines which devices' data the transform processes:
 
 | Scope | Description | Use Case |
 |-------|-------------|----------|
@@ -84,9 +80,7 @@ Scope determines which devices' data the transform processes:
 
 ### Step 4: Write the Transform Code
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/transform-builder-code.png" alt="Transform builder — JavaScript code editor with variables panel" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
-
-Write the transform function in JavaScript in the code editor. The **`input`** variable holds the input value — single-key metric objects (e.g. `{"temperature": 25}`) are auto-unwrapped to the scalar so it can be used directly; access the full input object via `input_raw`. `return` an object as output:
+Write the transform function in JavaScript. The **`input`** variable holds the input value — single-key metric objects (e.g. `{"temperature": 25}`) are auto-unwrapped to the scalar so arithmetic works directly; access the raw object via `input_raw`:
 
 ```javascript
 // Celsius to Fahrenheit
@@ -99,33 +93,54 @@ return {
 
 | Variable | Description |
 |----------|-------------|
-| `input` | The input data — single-key metric objects (e.g. `{"temperature": 25}`) are auto-unwrapped to the scalar so it can participate in arithmetic directly |
-| `input_raw` | The full input data object (no auto-unwrap) |
+| `input` | Input data — single-key metric objects (e.g. `{"temperature": 25}`) are auto-unwrapped to the scalar |
+| `input_raw` | Full input data object (no auto-unwrap) |
 | `extensions.invoke(ext_id, command, params)` | Invoke an extension command; returns the extension's result |
 
-**`input` auto-unwrap rules** — know exactly what your code receives before writing it; this is the single biggest factor in whether a transform "just works" or errors out:
+**`input` auto-unwrap rules**:
 
 | Device data shape | Value of `input` | Value of `input_raw` | How to write code |
 |-------------------|------------------|----------------------|-------------------|
 | Scalar (e.g. `25`) | `25` | `25` | `input * 9/5 + 32` |
-| Single-key object `{"temperature": 25}` | `25` (auto-unwrapped) | `{"temperature": 25}` | Use `input * 9/5 + 32` directly; use `input_raw.temperature` when you need the key name |
-| Multi-key object `{"temperature": 25, "humidity": 60}` | The object as-is | Same as `input` | `input.temperature * 9/5 + 32` |
+| Single-key object `{"temperature": 25}` | `25` (auto-unwrapped) | `{"temperature": 25}` | `input * 9/5 + 32` (or `input_raw.temperature` if you need the key) |
+| Multi-key object `{"temperature": 25, "humidity": 60}` | Object as-is | Same as `input` | `input.temperature * 9/5 + 32` |
 
 :::warning Single-key vs multi-key — code is not interchangeable
-The same `input * 9/5 + 32` works with `{"temperature": 25}` (single key, auto-unwrapped) but yields `NaN` with `{"temperature": 25, "humidity": 60}` (multi-key). If a transform must be reused across device types with uncertain input shapes, write defensively: `return { temp_f: (input_raw.temperature ?? input) * 9/5 + 32 }`. Always verify both shapes with the [test strip](#step-5-test-the-transform) before saving.
+`input * 9/5 + 32` behaves differently by payload shape:
+- Works for `{"temperature": 25}` (single key, auto-unwrapped)
+- Returns `NaN` for `{"temperature": 25, "humidity": 60}` (multi-key)
+
+For reusable transforms across uncertain payload shapes, write defensively: `return { temp_f: (input_raw.temperature ?? input) * 9/5 + 32 }`.
 :::
 
-**Variables panel**: The panel to the right of the code editor lets you insert device metrics and extension data sources. After selecting a device type, all its metrics are listed — click to insert into code. You can also select extension commands from the extension panel to generate invocation code.
+**Variables panel**: The right-side panel inserts device metrics (by device type) and extension invocation snippets with one click.
 
-### Step 5: Test the Transform
+### Step 5: Test the Transform (5-State Honest Verdicts & Dry-Run Pure Policy)
 
-The test strip at the bottom of the builder lets you validate the transform with mock data:
+Use the test strip at the bottom of the builder:
 
-1. Enter a mock value in the test input (e.g. `25`)
+1. Enter mock input JSON (e.g. `{"temperature": 25}`)
 2. Click **Test**
-3. Check the output result
+3. Inspect the verdict badge and produced metrics
 
-After testing, click **Save** to save the transform.
+To ensure test runs never paint a misleading green success over blocked or partial runs, the UI and test endpoints (`POST /api/automations/transforms/test-code` and `POST /api/automations/transforms/:id/test`) surface **5 honest test verdicts** under the **Dry-run Pure policy**:
+
+| Verdict | When It Triggers | UI Treatment |
+|---------|------------------|--------------|
+| **`verified_success`** | `>= 1` metric produced with zero `warnings` and zero `unverified` items | Green success badge |
+| **`partial_success`** | `>= 1` metric produced, but `warnings` is non-empty (no `unverified` items) | Amber warning with expandable warnings list |
+| **`unverified`** | Unverified dependencies exist — e.g. under the **Dry-run Pure policy**, unsaved code dry-runs (`test-code`) block `extensions.invoke(...)` calls and return them in `unverified[]` | Explicit **Unverified** badge — **never shows green success even if pure-JS metrics were produced** |
+| **`no_output`** | Zero metrics produced and no failure warnings | Neutral "no output" notice |
+| **`failed`** | Code execution failed (`codeSuccess === false`) or warnings contain hard error/failure messages | Red failure badge with diagnostics |
+
+:::info What is the Dry-run Pure Policy?
+During unsaved code dry-runs (`POST /api/automations/transforms/test-code` or `neomind transform test-code`), `extensions.invoke(...)` calls are blocked to prevent side effects:
+
+- The server records `"extension invocation blocked in dry-run; extension-dependent behavior unverified"` in `unverified[]` instead of mocking fake success
+- Save the transform and test via `POST /api/automations/transforms/:id/test` to verify real extension calls
+:::
+
+Click **Save** once tested.
 
 ## How Transforms Work
 
@@ -139,10 +154,10 @@ flowchart LR
     E --> F[Available for dashboards/rules/agents]
 ```
 
-Derived metrics are registered with the DataSourceId format `transform:<transform_id>:<prefix>.<field>`, e.g. `transform:9a1b2c3d…:converted.temp_f`, and appear grouped under the Transform type in data source pickers. These metrics can be:
+Derived metrics are registered as `transform:<transform_id>:<prefix>.<field>` (e.g. `transform:9a1b2c3d…:converted.temp_f`) and can be:
 - Bound as data sources in dashboards
 - Referenced in rule conditions
-- Bound in Agent Focused mode
+- Bound as [AI Agent](./6-ai-agent.md) data inputs (via device metrics, whole-device snapshots, or transform-derived metrics)
 
 ## Transform Examples
 
@@ -159,7 +174,6 @@ Output metric: `converted.temp_f`
 ### 2. Compute Power (Voltage × Current)
 
 ```javascript
-// Assume input contains voltage and current
 return {
   power: input.voltage * input.current,
   power_kw: (input.voltage * input.current) / 1000
@@ -178,7 +192,6 @@ return {
 ### 4. Invoke Extension to Process Image
 
 ```javascript
-// Call YOLO extension for object detection
 const result = extensions.invoke('yolo-video', 'detect', {
   data: input
 })
@@ -190,12 +203,10 @@ return {
 }
 ```
 
-### 5. Call an Extension for External Data (extensions.invoke)
-
-`extensions.invoke(extension_id, command, params)` is not limited to images — any command of any installed extension can be called. For example, use a weather extension to add outdoor context to a temperature reading:
+### 5. Call an Extension for External Data (`extensions.invoke`)
 
 ```javascript
-// Fetch current weather (extension ID and command name per the Extensions page)
+// Fetch current weather in Beijing (use extension ID & command from Extensions settings)
 const weather = extensions.invoke('weather.ext', 'get_current', { location: 'Beijing' })
 
 return {
@@ -205,7 +216,7 @@ return {
 ```
 
 :::note Execution mechanism
-Before running your code, the transform engine scans it for `extensions.invoke(...)` calls, executes those extension commands asynchronously **first**, then injects the results into the code context — so the syntax above reads values synchronously, no `await` needed. Missing extensions or failed invocations are recorded in the execution record's `warnings` (see `output.warning_count` in step 3 of the [complete lifecycle example](#complete-lifecycle-example-from-creation-to-dashboard)).
+Before running your code, the transform engine scans it for `extensions.invoke(...)` calls, executes those extension commands asynchronously **first**, and injects the results into the code context — so reads are synchronous with no `await` needed. Missing extensions or failed invocations appear in execution `warnings`.
 :::
 
 ### 6. Numeric Range Classification
@@ -224,12 +235,10 @@ return {
 
 ## Complete Lifecycle Example: From Creation to Dashboard
 
-Here is the full journey in one real scenario: a device reports Celsius; we derive a Fahrenheit metric and put it on a dashboard.
-
 **Step 1 · Create the transform via CLI**
 
 ```bash
-# (Optional) validate the logic first — nothing is persisted
+# (Optional) validate code logic first — pure dry-run, nothing persisted
 neomind transform test-code \
   --code 'return { temp_f: input * 9/5 + 32 }' \
   --input '{"temperature": 25}'
@@ -243,70 +252,27 @@ neomind transform create \
   --enabled true
 ```
 
-Once created, `neomind transform list` shows it (with ID, scope, output prefix). `--scope` accepts `global` (all devices), `device_type:TH Sensor` (a type), or `device:sensor-01` (a single device).
+**Step 2 · Device data arrives; transform runs automatically**
 
-**Step 2 · Device data arrives; the transform runs automatically**
-
-Nothing to trigger manually — when sensor-01 publishes `{"temperature": 25}`, the transform engine matches the scope, executes the code within milliseconds, and writes the derived metric `converted.temp_f = 77` into the time-series store. The derived metric's full identity is `transform:<transform_id>:converted.temp_f`.
+When `sensor-01` publishes `{"temperature": 25}`, the transform engine runs within milliseconds and stores `converted.temp_f = 77` (`transform:<transform_id>:converted.temp_f`).
 
 **Step 3 · Confirm the execution**
 
 ```bash
-neomind transform executions <transform_id> --limit 20
+# <ID|NAME> works across transform subcommands — pass either UUID or unique name
+neomind transform executions "Fahrenheit Converter" --limit 20
 ```
 
-A real execution record looks like this (`status: "completed"` means success):
+**Step 4 · Bind it on a dashboard or rule**
 
-```json
-{
-  "id": "7c44cb8f-…",
-  "automation_id": "f010c73c-…",
-  "automation_type": "transform",
-  "started_at": 1788930297329,
-  "ended_at": 1788930297338,
-  "status": "completed",
-  "error": null,
-  "output": { "metric_count": 1, "warning_count": 0 }
-}
-```
+Pick `converted.temp_f` under the **Transform** group in [Dashboards](./4-use-dashboard.md) or [Automation Rules](./7-automation-rules.md).
 
-To see the metric values themselves, feed a test data point through the transform and inspect the output:
+## CLI Management (With `<ID|NAME>` Resolution)
+
+`get`, `update`, `enable`, `disable`, `delete`, `executions`, and `test-code` accept either a transform ID or its unique name (`<ID|NAME>`):
 
 ```bash
-curl -X POST http://localhost:9375/api/automations/transforms/<transform_id>/test \
-  -H "Authorization: Bearer <JWT>" -H "Content-Type: application/json" \
-  -d '{ "device_id": "sensor-01", "data": {"temperature": 25} }'
-```
-
-The `metrics` array in the response is exactly what the transform produces (identical to what gets written to the time-series store when real data arrives):
-
-```json
-{
-  "success": true,
-  "data": {
-    "transform_id": "f010c73c-…",
-    "metrics": [{
-      "device_id": "sensor-01",
-      "transform_id": "f010c73c-…",
-      "metric": "converted.temp_f",
-      "value": 77.0,
-      "timestamp": 1788930297,
-      "quality": 1.0
-    }],
-    "count": 1,
-    "warnings": []
-  }
-}
-```
-
-**Step 4 · Bind it on a dashboard**
-
-Open the [dashboard](./4-use-dashboard.md) editor, add a widget (Chart / Value) → find the **Transform** group in the data source picker → select `converted.temp_f` (full ID like `transform:f010c73c-…:converted.temp_f`) → save. From then on, every incoming device data point updates the derived metric on the dashboard in real time. Rule conditions can reference the same metric too (e.g. `converted.temp_f > 170` triggers an alert).
-
-## CLI Management
-
-```bash
-# Create a transform (Celsius → Fahrenheit; access the input value via `input` in JS)
+# Create a transform
 neomind transform create \
   --name "Fahrenheit Converter" \
   --scope global \
@@ -314,19 +280,21 @@ neomind transform create \
   --output-prefix converted \
   --enabled true
 
-# List all transforms / view details
+# List / get details (by ID or name)
 neomind transform list
-neomind transform get <id>
+neomind transform get "Fahrenheit Converter"
 
-# View recent executions (first stop when "the code ran but produced no output")
-neomind transform executions <id> --limit 20
+# Test saved transform code by ID or name
+neomind transform test-code "Fahrenheit Converter" --input '{"temperature": 25}'
 
-# Enable / disable
-neomind transform enable <id>
-neomind transform disable <id>
+# View recent executions
+neomind transform executions "Fahrenheit Converter" --limit 20
 
-# Delete
-neomind transform delete <id>
+# Enable / disable / update / delete
+neomind transform enable "Fahrenheit Converter"
+neomind transform disable "Fahrenheit Converter"
+neomind transform update "Fahrenheit Converter" --code 'return { temp_f: input * 1.8 + 32 }'
+neomind transform delete "Fahrenheit Converter"
 ```
 
 ## REST API
@@ -348,24 +316,20 @@ curl -X POST http://localhost:9375/api/automations \
     }
   }'
 
-# List all transforms
-curl http://localhost:9375/api/automations
-
-# Update transform
-curl -X PUT http://localhost:9375/api/automations/<id> \
+# Dry-run unsaved code (Dry-run Pure policy)
+curl -X POST http://localhost:9375/api/automations/transforms/test-code \
   -H "Content-Type: application/json" \
-  -d '{"name": "Updated Name", "definition": {"scope": "global", "js_code": "...", "output_prefix": "converted", "complexity": 2}}'
-```
+  -d '{"code": "return { temp_f: input * 9/5 + 32 }", "input": {"temperature": 25}}'
 
-:::note
-`definition.complexity` can be omitted — the server defaults it to 2; the ">10 lines → 3" derivation only runs when the web builder saves, not for pure API creation. An explicitly passed value is kept for compatibility.
-:::
+# Test a saved transform
+curl -X POST http://localhost:9375/api/automations/transforms/<transform_id>/test \
+  -H "Content-Type: application/json" \
+  -d '{"device_id": "sensor-01", "data": {"temperature": 25}}'
+```
 
 ## Import / Export
 
-The **Import / Export** button in the Transforms tab supports bulk management. You can also select **Export** from an individual transform's actions menu to export a single transform.
-
-Export file format: `neomind-transforms-YYYY-MM-DD.json`.
+The **Import / Export** button in the Transforms tab supports bulk import/export (`neomind-transforms-YYYY-MM-DD.json`), and individual transforms can be exported from their row menu.
 
 ## Integration with Other Modules
 
@@ -373,23 +337,17 @@ Export file format: `neomind-transforms-YYYY-MM-DD.json`.
 |--------|-------------|
 | [Dashboards](./4-use-dashboard.md) | Transform output metrics can be bound as dashboard widget data sources |
 | [Automation Rules](./7-automation-rules.md) | Rule conditions can reference transform output `transform:<prefix>:<field>` metrics |
-| [AI Agent](./6-ai-agent.md) | Agent Focused mode can bind transform output metrics |
+| [AI Agent](./6-ai-agent.md) | Agent data inputs can consume device and transform-derived metrics |
 | [Devices](./3-onboard-device.md) | Transforms process raw telemetry published by devices |
 | [Extensions](./9-extensions.md) | Transform code can call `extensions.invoke()` to execute extension commands |
 
 ## Best Practices
 
-- **Use Output Prefixes wisely**: Set different prefixes for different transforms (e.g. `converted`, `status`, `aggregated`) to avoid metric name collisions
-- **Test before saving**: The builder's Test feature quickly validates code logic without waiting for real data
-- **Execution ordering**: Complexity is derived automatically from code length (>10 lines → 3, otherwise 2) — transforms that depend on other transforms' output are usually longer and naturally run later; if ordering is critical, keep the upstream transforms short
-- **Minimize scope**: Use Device Type instead of Global when possible to reduce unnecessary transform overhead
-- **Keep code lightweight**: Transforms execute on every data point — keep code simple (avoid complex loops/recursion)
-
-## Mobile
-
-<img src="https://resources.camthink.ai/NeoMind/v1021b/automation-transforms-mobile.png" alt="Data transforms on mobile — single-column table layout" style={{width: '50%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
-
-On mobile, the interface switches to a single-column layout supporting list viewing and status toggling. Edit transforms on desktop (the code editor needs screen space).
+- **Use Output Prefixes wisely**: Set distinct prefixes (`converted`, `status`, `aggregated`) to avoid collisions
+- **Read Test verdicts carefully**: When `unverified` appears during `test-code`, save the transform and verify extension calls via `/transforms/:id/test`
+- **Execution ordering**: Complexity is auto-derived from line count (`>10` lines → `3`, else `2`)
+- **Minimize scope**: Prefer `device_type` or `device` over `global` when possible
+- **Keep code lightweight**: Transforms run on every matching data point — avoid heavy loops or recursion
 
 ## Next Steps
 
@@ -399,4 +357,4 @@ On mobile, the interface switches to a single-column layout supporting list view
 
 ---
 
-*Last updated: 2026-10-21*
+*Last updated: 2026-12-14*

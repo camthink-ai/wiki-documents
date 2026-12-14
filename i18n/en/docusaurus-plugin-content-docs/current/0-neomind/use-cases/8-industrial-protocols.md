@@ -53,7 +53,7 @@ All three bridges are published on the official extension marketplace; the curre
 
 ### 3.1 Install from the Marketplace (Recommended)
 
-1. Open the **Extensions** tab in the left navigation.
+1. Open **Settings → AI & Capabilities → Extensions**.
 2. Click the **Extension Marketplace** button (globe icon) in the toolbar.
 3. Search for the extension name — `modbus-bridge`, `opcua-bridge`, or `bacnet-bridge`.
 4. Click **Install** on the matching entry; NeoMind automatically picks the `.nep` package matching your platform / ABI, downloads, and installs it.
@@ -640,4 +640,4 @@ Start with three tools: the extension detail page's **Logs** tab for process out
 
 ---
 
-*Last updated: 2026-09-09*
+*Last updated: 2026-12-12*

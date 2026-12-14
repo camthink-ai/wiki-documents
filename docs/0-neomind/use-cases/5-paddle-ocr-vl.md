@@ -44,7 +44,7 @@ flowchart LR
 | **NeoMind 平台** | v0.9.0+ | 扩展宿主 | ✅ |
 | **paddle-ocr-vl 扩展** | v2.7.7+ | HTTP 桥接 | ✅ |
 | **GPU 推理服务器** | Linux + NVIDIA GPU（CUDA 12.6） | 运行 PaddleOCR-VL Python 服务 | ✅ |
-| **本地 LLM** | Ollama 等 | AI Chat 后端 | 可选 |
+| **本地 LLM** | NeoMind v1.5.0 内置本地 LLM（如 `Spark-X2.6-1.7B`）或 Ollama 等 | AI Chat 后端 | 可选 |
 
 > 推理服务后端支持：Linux x86_64（CUDA，生产推荐）、Linux ARM64（Jetson + JetPack）、Windows（CUDA）；macOS 仅 CPU——Apple Silicon 较慢、Intel 不实用。扩展本体为纯 Rust + HTTP 客户端，全部平台均可安装。
 
@@ -105,7 +105,7 @@ mock 只用于打通「扩展 → 服务 → 卡片渲染」链路，不能评�
 
 ## 4. 安装与配置扩展
 
-进入 **Extensions** 页面，从扩展市场安装 **paddle-ocr-vl**（安装方式见[扩展管理](../user-guide/9-extensions.md)）；在 **Configuration** 里把 `endpoint` 指向推理服务地址（如 `http://<GPU服务器IP>:8000`）。
+进入 **设置 → AI 与能力 → 扩展** 页面，从扩展市场安装 **paddle-ocr-vl**（安装方式见[扩展管理](../user-guide/9-extensions.md)）；在 **Configuration** 里把 `endpoint` 指向推理服务地址（如 `http://<GPU服务器IP>:8000`）。
 
 | 配置项 | 类型 | 默认值 | 范围 / 选项 | 说明 |
 |--------|------|--------|-------------|------|
@@ -343,4 +343,4 @@ curl -X POST http://<GPU服务器IP>:8000/ocr \
 
 ---
 
-*最后更新: 2026-09-08*
+*最后更新：2026-12-12*

@@ -1,7 +1,8 @@
 ---
-description: Complete install flow for NeoMind on desktop (macOS/Windows/Linux) or server, covering one-line script, Docker, manual install, nginx reverse proxy, and development setup.
+description: "Complete install flow for NeoMind on desktop (macOS/Windows/Linux) or server, covering one-line script, Docker, manual install, nginx reverse proxy, and development setup."
 keywords: [NeoMind, install, deploy, Docker, one-line script, first-run setup]
 tags: [NeoMind, User Guide]
+sidebar_label: "Install & Setup"
 ---
 
 # Install & Setup
@@ -48,8 +49,13 @@ On first launch, NeoMind runs a **setup wizard** with four steps (skippable at a
 3. **Devices** — connect/approve devices
 4. **Done** — enter the main UI
 
+<img src="https://resources.camthink.ai/NeoMind/v150/onboarding-wizard.png" alt="First-Launch Wizard — four-step initialization for LLM backend and devices" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+
 :::note Self-registration is off by default
-`POST /api/auth/register` is closed by default for security (the server binds `0.0.0.0`, and open registration would let any device on the LAN mint an account). To add users, have an admin create them in **Settings → Users** (or via `POST /api/users`); if you truly need open self-registration, an admin can enable it with `PUT /api/settings/registration`.
+`POST /api/auth/register` is closed by default for security (the server binds `0.0.0.0`, so open registration would let any device on the LAN create an account).
+
+- There is no Users UI tab: an admin creates accounts via `POST /api/users` or `neomind user create`.
+- If you truly need open self-registration, an admin can enable it with `PUT /api/settings/registration`.
 :::
 
 > Skipping LLM configuration is fine — the first time you use AI Chat or create an Agent, the system guides you through it again. For details on built-in local models, see [Configure LLM Backend](./2-configure-llm.md).
@@ -64,7 +70,7 @@ curl -fsSL https://raw.githubusercontent.com/camthink-ai/NeoMind/main/scripts/in
 
 The install script:
 
-- Downloads statically compiled `neomind` and `neomind-extension-runner` binaries to `/usr/local/bin`
+- Downloads the statically compiled `neomind` binary and isolated extension worker process binary to `/usr/local/bin`
 - Deploys frontend static assets to `/var/www/neomind`
 - Registers a systemd service (`neomind.service`) for auto-start on boot
 - Listens on `http://your-server:9375` by default
@@ -75,9 +81,9 @@ After install, open `http://your-server:9375` in a browser and complete the firs
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `VERSION` | latest | Specific version, e.g. `1.2.3` |
+| `VERSION` | latest | Specific version, e.g. `1.5.0` |
 | `INSTALL_DIR` | `/usr/local/bin` | Binary install directory |
-| `DATA_DIR` | `/var/lib/neomind` | Data directory (redb files, logs) |
+| `DATA_DIR` | `/var/lib/neomind` | Data directory (database files, logs) |
 | `WEB_DIR` | `/var/www/neomind` | Frontend static files |
 | `PORT` | `9375` | Backend API port |
 | `NO_WEB` | `false` | `true` = backend only, skip frontend |
@@ -88,7 +94,7 @@ Examples:
 
 ```bash
 # Pin a version
-curl -fsSL https://raw.githubusercontent.com/camthink-ai/NeoMind/main/scripts/install.sh | VERSION=1.2.3 sh
+curl -fsSL https://raw.githubusercontent.com/camthink-ai/NeoMind/main/scripts/install.sh | VERSION=1.5.0 sh
 
 # Custom directories
 curl -fsSL https://raw.githubusercontent.com/camthink-ai/NeoMind/main/scripts/install.sh \
@@ -101,8 +107,12 @@ curl -fsSL https://raw.githubusercontent.com/camthink-ai/NeoMind/main/scripts/in
 
 ### Upgrade
 
-- **In-browser upgrade (recommended)**: `Settings → About` automatically checks for new versions (every 24 hours; an update icon appears in the top-right corner when an update is available). Click to upgrade online — the system automatically downloads, verifies, backs up, and restarts, with no SSH needed at any point (this relies on helper systemd units deployed by install.sh; older installs can get them by rerunning the install script once).
-- **Rerun the install script**: `VERSION=1.2.3 sh install.sh` reinstalls a pinned version.
+- **In-browser upgrade (recommended)**: Open **Settings → System & Data → About** (checks every 24h; an update icon appears top-right) and click to upgrade with no SSH needed:
+  - **Verify & restart**: Downloads the release, verifies SHA-256 against `checksums.txt`, backs up the old binary, and restarts automatically.
+  - **systemd Linux hosts**: Uses the helper systemd units (`neomind-upgrade-apply.service` / `.path`) deployed by `install.sh` (rerun `install.sh` once on older installs).
+  - **Non-systemd Linux hosts (`v1.4.9+`)**: On Buildroot, BusyBox, OpenRC, or SysVinit with a writable install dir, stages the release and restarts via a detached upgrade process.
+  - **Integrity policy**: Refuses unverified upgrades if `checksums.txt` is missing (`NEOMIND_ALLOW_UNVERIFIED_UPGRADE=1` is for local unsigned testing only).
+- **Rerun the install script**: `VERSION=1.5.0 sh install.sh` reinstalls a pinned version.
 - **Docker**: `docker compose pull && docker compose up -d`.
 
 For automatic data-directory backups, see [Troubleshooting](./10-troubleshooting.md).
@@ -126,12 +136,14 @@ curl -fsSLO https://raw.githubusercontent.com/camthink-ai/NeoMind/main/docker-co
 docker compose up -d
 ```
 
-Single-container deployment — backend API, MQTT broker, and Web UI all run in one image. Data persists via the `neomind-data` volume. The image ships the llama.cpp runtime and the default model **LFM2.5-2.6B** in place on first volume run (doc-recommended: MiniCPM5-2B, Apache-2.0 — switch in the setup wizard). Use a named volume for the data directory — bind-mounting a host directory onto `/app/data` skips the pre-bundled model.
+Single-container deployment — the backend API, MQTT broker, and Web UI all run in one image, with data persisted in the `neomind-data` volume. The image ships the `llama.cpp` runtime and a pre-bundled local model that initializes automatically on the first named-volume run (v1.5.0 recommends **Spark-X2.6-1.7B**, Apache-2.0, switchable in the setup wizard; custom image builds accept `NEOMIND_BUNDLE_MODEL` values such as `sparkx2.6-1.7b`, `qwen3.5-4b`, or `none`).
+
+> **Note**: Use a named volume for `/app/data`. Bind-mounting a host directory skips the pre-bundled model, so you will need to download a model from the UI or API.
 
 | Image | Purpose |
 |------|------|
 | `camthink/neomind:latest` | Follows the latest release |
-| `camthink/neomind:<version>` | Pin a version, e.g. `camthink/neomind:1.2.3` |
+| `camthink/neomind:<version>` | Pin a version, e.g. `camthink/neomind:1.5.0` |
 
 | Port | Purpose |
 |------|---------|
@@ -153,14 +165,16 @@ Visit `http://host:9375` after deploy.
 For environments where the one-line script can't run (air-gapped servers, custom directory layouts):
 
 ```bash
-VERSION=1.2.3  # Replace with your target version
+VERSION=1.5.0  # Replace with your target version
 
 # Pick your platform (amd64 or arm64)
 ARCH=amd64  # Linux x86_64; use arm64 for ARM devices
 
-# Download
+# Download (include checksums.txt for SHA-256 verification)
 wget https://github.com/camthink-ai/NeoMind/releases/download/v${VERSION}/neomind-server-linux-${ARCH}.tar.gz
 wget https://github.com/camthink-ai/NeoMind/releases/download/v${VERSION}/neomind-web.tar.gz
+wget https://github.com/camthink-ai/NeoMind/releases/download/v${VERSION}/checksums.txt
+sha256sum -c --ignore-missing checksums.txt
 
 # Install binaries
 tar xzf neomind-server-linux-${ARCH}.tar.gz
@@ -176,7 +190,7 @@ sudo tar xzf neomind-web.tar.gz -C /var/www/neomind
 ```
 
 :::note Debug symbols package (optional, Linux only)
-The main tarball ships binaries only — no DWARF debug info, to keep the download small — but function symbols are retained, so everyday operations and log triage need nothing extra. For **source-line-level** crash analysis (core dumps) or performance profiling (perf flame graphs), download the matching `neomind-server-linux-${ARCH}-debug-symbols.tar.gz` and extract it next to the binaries; tools pick it up automatically. See [Troubleshooting · Crash & Performance Analysis](troubleshooting).
+The main tarball ships binaries only — no DWARF debug info, to keep the download compact — while retaining function symbols for everyday log triage. For **source-line-level** crash analysis (core dumps) or performance profiling (perf flame graphs), download the matching `neomind-server-linux-${ARCH}-debug-symbols.tar.gz` and extract it next to the binaries. See [Troubleshooting · Crash & Performance Analysis](./10-troubleshooting.md#crash--performance-analysis).
 :::
 
 ### With nginx Reverse Proxy
@@ -233,11 +247,14 @@ Skipped items can be completed later: [Configure LLM Backend](./2-configure-llm.
 
 ## Users & Roles
 
-- The **first admin** comes from the first-start wizard and has full permissions
-- **Self-registration is closed by default** (by design): new accounts are created by an admin via the API (`POST /api/users`, admin-only); open self-registration by calling `PUT /api/settings/registration`
-- **Roles**: admin (full access) / user (daily operations) / viewer (read-only)
-- **Offline recovery**: if an admin account's role is wrong, run `neomind user set-role <name> admin` on the server (no API required)
-- Changing a password or deleting a user **immediately revokes** all of that user's sessions
+- **First admin**: Created during the first-launch wizard with full permissions.
+- **Creating accounts**: Self-registration is off by default. Admins create accounts via `POST /api/users` or `neomind user ...`, or enable it via `PUT /api/settings/registration`.
+- **Roles**:
+  - `admin`: Full administrative and read/write permissions
+  - `user`: Standard operational access (devices, rules, dashboards, AI Chat, etc.)
+  - `viewer`: Read-only — mutations and device controls return `403`, and AI Chat / Agent execution are blocked
+- **Offline recovery**: If an admin account's role is wrong, run `neomind user set-role <name> admin` on the server (no API required).
+- **Session revocation**: Changing a password or deleting a user **immediately revokes** all active sessions for that user.
 
 ## Verify the Install
 
@@ -256,17 +273,26 @@ For common issues (port conflicts, LLM connection failures, MQTT unreachable), s
 
 ## Data Backup & Restore
 
-NeoMind includes scheduled backups: **Settings → Preferences → Data Backup** lets you toggle scheduled backups, adjust the interval (6h–weekly) and retention count (default 3), and shows the last backup's time and size; admins can also trigger one immediately with **Back up now**.
+NeoMind includes scheduled backups under **Settings → System & Data → Data & Maintenance → Backup Schedule** ([details](./12-settings.md#backup-schedule)):
 
-- What's backed up: every database in the data directory (devices, agents, dashboards, telemetry, …) plus the key files
-- Where: `data/backups/backup-<timestamp>/` — every backup is verified as restorable; a failed verification discards the whole copy
-- Env vars seed the defaults: `NEOMIND_BACKUP_INTERVAL_SECS` (`0` disables), `NEOMIND_BACKUP_KEEP`
+- **Schedule & retention**: Toggle automatic backups, set the interval (6h–weekly) and retention count (default 3), or click **Back up now** to run one immediately.
+- **What's backed up**:
+  - Includes state and business databases (devices, agents, dashboards, settings, etc.) plus key files.
+  - Telemetry is **excluded by default** since `v1.4.8` (`include_telemetry: false`) to keep backups compact and fast.
+  - Enable **Include telemetry** to back up closed `telemetry_shards/` weekly shards and legacy `telemetry.redb` incrementally (`v1.5.0+`), skipping the active week.
+- **Location & verification**: Written to `data/backups/backup-<timestamp>/`. Every backup is verified as restorable; failed copies are discarded cleanly.
+- **Seed env vars**: `NEOMIND_BACKUP_INTERVAL_SECS` (`0` disables), `NEOMIND_BACKUP_KEEP`, `NEOMIND_BACKUP_INCLUDE_TELEMETRY`.
 
 **Restoring** (deliberately manual — an automated rollback could silently revert to stale data): stop the server → copy the files from a backup directory back into the data directory → start the server.
 
 ## Extension Marketplace Source
 
-The default extension marketplace is hosted on GitHub (`raw.githubusercontent.com`), which some networks cannot reach directly. Admins can switch to a mirror in **Settings → Preferences → Extension Marketplace** (e.g. `https://ghfast.top/https://raw.githubusercontent.com/camthink-ai/NeoMind-Extensions`); it takes effect on the next marketplace request with no restart. `NEOMIND_EXTENSION_MARKET_URL` seeds the default. **Note**: after switching, package integrity (SHA256) is verified against the mirror's artifacts.
+The default extension marketplace is hosted on GitHub (`raw.githubusercontent.com`), which some networks cannot reach directly.
+
+- Switch to a mirror under **Settings → System & Data → Data & Maintenance → Extension Marketplace Source** ([details](./12-settings.md#extension-marketplace-source)) to apply immediately:
+  - Example mirror: `https://ghfast.top/https://raw.githubusercontent.com/camthink-ai/NeoMind-Extensions`
+- `NEOMIND_EXTENSION_MARKET_URL` sets the initial default.
+- **Integrity check**: After switching, SHA-256 package verification runs against the mirror's artifacts.
 
 ## CLI API Key Setup
 
@@ -282,12 +308,15 @@ Commonly used runtime variables (grouped by purpose, all verified against source
 
 | Variable | Description |
 |------|------|
-| `NEOMIND_DATA_DIR` | Data directory (redb, extensions, backups; default `./data` or the platform data dir) |
-| `NEOMIND_STRICT_DATA_DIR` | Any non-empty value: disables the legacy cwd `data/` fallback probe — data location is decided solely by `NEOMIND_DATA_DIR` (recommended for containers, multi-instance, and test setups; see [Troubleshooting — DATA-DIR SPLIT](./10-troubleshooting.md#startup-log-shows-a-data-dir-split-banner)) |
+| `NEOMIND_DATA_DIR` | Data directory (database files, extensions, backups; default `./data` or platform data dir) |
+| `NEOMIND_STRICT_DATA_DIR` | Any non-empty value disables the legacy working-dir `data/` fallback probe so location is controlled solely by `NEOMIND_DATA_DIR` (recommended for containers/multi-instance; see [Troubleshooting](./10-troubleshooting.md#startup-log-shows-a-data-dir-split-banner)) |
 | `NEOMIND_PORT` / `--port` | HTTP API port (default 9375) |
 | `NEOMIND_HOST` | Bind address (default 0.0.0.0) |
 | `NEOMIND_WEB_DIR` | Frontend static directory (default `/var/www/neomind`) |
 | `NEOMIND_TELEMETRY_CACHE_MB` | Telemetry redb page-cache cap (default 256 MB; lower it on small-memory devices) |
+| `NEOMIND_COMPACT_TELEMETRY_ON_STARTUP` | Set to `1`/`true` to compact legacy `telemetry.redb` once on startup (off by default) |
+| `NEOMIND_SYSTEM_METRICS_RETENTION_DAYS` | Seed retention in days for host system metrics (default 14; `0` disables persistence) |
+| `NEOMIND_CHROME_PATH` | Path to Chrome/Chromium binary used for headless dashboard snapshots (`/api/dashboards/:id/snapshot`) |
 | `NEOMIND_LOG_JSON` / `RUST_LOG` | Log format and level |
 
 **Built-in HTTPS proxy (0.9.21+)**
@@ -307,22 +336,25 @@ The built-in proxy suits single-box HTTPS enablement; all clients share one rate
 
 | Variable | Description |
 |------|------|
-| `NEOMIND_BUILTIN_LLM` / `NEOMIND_BUILTIN_MODEL_PATH` / `NEOMIND_BUILTIN_MODEL_NGL` | Built-in llama.cpp runtime and model control |
-| `NEOMIND_BUILTIN_LLM_CTX` / `NEOMIND_BUILTIN_LLM_PORT` | Context length and listen port |
-| `NEOMIND_CATALOG_URL` | Built-in model catalog URL (default camthink-ai/NeoMind-Runtimes) |
+| `NEOMIND_BUILTIN_LLM` / `NEOMIND_BUILTIN_MODEL_PATH` / `NEOMIND_BUILTIN_MODEL_NGL` | Built-in inference runtime and model path / GPU layer offload control |
+| `NEOMIND_BUILTIN_RUNTIME_VARIANT` | Override runtime hardware variant: `auto` (hardware-detected) / `cpu` / `cuda` / `vulkan` / `jetson` / `rknn3` |
+| `NEOMIND_BUILTIN_LLM_CTX` / `NEOMIND_BUILTIN_LLM_PORT` | Context length and listen port (default `29375`) |
+| `NEOMIND_BUILTIN_LLM_KV` / `NEOMIND_BUILTIN_LLM_PARALLEL` | KV-cache quantization (default `q8_0`) and llama-server slot count (default `1`) |
+| `NEOMIND_CATALOG_URL` / `NEOMIND_RUNTIME_CHANNEL_URL` | Built-in model catalog and runtime update channel URLs (default camthink-ai/NeoMind-Runtimes) |
 | `NEOMIND_MAX_CONTEXT` | Override the default context length |
 | `NEOMIND_TOOL_CONCURRENCY` | Tool-call concurrency |
 
-**Extensions & security**
+**Extensions, backups, search & upgrade**
 
 | Variable | Description |
 |------|------|
 | `NEOMIND_EXTENSION_MARKET_URL` / `NEOMIND_MARKET_URL` | Marketplace source override |
 | `NEOMIND_STRICT_PACKAGE_SHA256` | Set to 1 to reject packages without a checksum |
 | `NEOMIND_RUNNER_WORKERS` / `NEOMIND_FFI_TIMEOUT_SECS` | Extension process workers and FFI timeout |
-| `NEOMIND_WASM_MEMORY_MB` / `NEOMIND_WASM_FUEL` / `NEOMIND_WASM_MAX_SIZE_MB` | Three-layer WASM sandbox limits: linear memory (default 256 MB) / CPU fuel (default 1,000,000) / module size (default 50 MB) |
 | `NEOMIND_JWT_SECRET` / `NEOMIND_ENCRYPTION_KEY` | Session signing and at-rest encryption keys (auto-generated under data/ by default) |
-| `NEOMIND_BACKUP_INTERVAL_SECS` / `NEOMIND_BACKUP_KEEP` | Backup schedule seeds (settings win once saved) |
+| `NEOMIND_BACKUP_INTERVAL_SECS` / `NEOMIND_BACKUP_KEEP` / `NEOMIND_BACKUP_INCLUDE_TELEMETRY` | Backup schedule seeds and telemetry-inclusion seed (UI settings win once saved) |
+| `NEOMIND_SEARXNG_URL` | Initial SearXNG endpoint URL (subject to SSRF validation) |
+| `NEOMIND_ALLOW_UNVERIFIED_UPGRADE` | Set to `1` to bypass `checksums.txt` SHA-256 verification (**local unsigned testing only**; never set in production) |
 
 > The full list is authoritative in the source (`grep -r 'env::var' crates/`); the main repo's [`docs/configuration.md`](https://github.com/camthink-ai/NeoMind/blob/main/docs/configuration.md) is the code-maintained mirror reference. The table above is the operations-relevant subset.
 
@@ -330,24 +362,24 @@ The built-in proxy suits single-box HTTPS enablement; all clients share one rate
 
 Before moving from trial to production, walk through:
 
-- **[Backups](./10-troubleshooting.md#data--storage)** — enable the automatic schedule (Settings → Preferences) and confirm retention count
-- **[Data retention](./12-settings.md#device-defaults--data-retention)** — auto-cleanup is on by default (metrics 30 days / images 3 days / sessions forever); tune the durations to your business needs
-- **[Users & roles](#users--roles)** — keep self-registration closed; create user / viewer accounts for operators and business users
+- **[Backups](./12-settings.md#backup-schedule)** — Enable the automatic schedule in Settings → System & Data → Data & Maintenance and verify retention count
+- **[Data retention](./12-settings.md#data-retention)** — Defaults to metrics 30d / system metrics 14d / images 3d / sessions forever; adjust durations as needed
+- **[Users & roles](#users--roles)** — keep self-registration closed; create `user` / `viewer` accounts for operators and business users via `POST /api/users` or CLI
 - **HTTPS** — front with an nginx reverse proxy and expose only 80/443 (keep 9375 / 1883 internal)
-- **[Marketplace source](./9-extensions.md)** — switch to a mirror if your network needs it
-- **[Online upgrade](#upgrade)** — make sure install.sh's helper systemd units are installed (older installs: rerun the script once)
-- **Timezone** — verify the system timezone; rule cron schedules and data timestamps depend on it (Settings → Preferences)
+- **[Marketplace source](./12-settings.md#extension-marketplace-source)** — switch to a mirror if your network needs it
+- **[Online upgrade](#upgrade)** — verify `install.sh`'s helper systemd units are present, or that the binary directory is writable on standalone Linux hosts
+- **[Timezone](./12-settings.md#general--network)** — verify the system timezone (Settings → General & Network); rule cron schedules and data timestamps depend on it
 - **Monitoring** — point Prometheus at `http://your-server:9375/metrics` (HTTP request counters, uptime, event-bus drop counters) instead of waiting for incidents
 
 ## Next Steps
 
 NeoMind is running? Here's the recommended order:
 
-1. **[Configure LLM Backend](./2-configure-llm.md)** — Connect Ollama or a cloud model to enable AI features
+1. **[Configure LLM Backend](./2-configure-llm.md)** — Download a built-in local model, or connect Ollama or a cloud provider
 2. **[Onboard a Device](./3-onboard-device.md)** — Use the onboarding wizard to connect your first device
 3. **[Use Dashboard](./4-use-dashboard.md)** — Visualize telemetry data
 4. **[AI Chat](./5-ai-chat.md)** — Control the system with natural language
 
 ---
 
-*Last updated: 2026-10-21*
+*Last updated: 2026-12-12*

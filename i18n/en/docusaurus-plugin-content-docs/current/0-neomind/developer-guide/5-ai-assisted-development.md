@@ -74,12 +74,13 @@ It contains the key information AI needs:
 
 | Section | Content | What AI uses it for |
 |---------|---------|---------------------|
-| **Tech Stack** | Rust / React 18 / Tauri 2.x | Choose the correct language and framework |
-| **Development Commands** | `cargo build`, `npm run dev`, `npm run tauri:dev` | Know how to compile, test, and run |
-| **Project Structure** | Module responsibilities under crates/ | Locate target code positions |
-| **Key Rules** | Ollama uses `/api/chat`, DataSourceId format, Tauri API base | Avoid common pitfalls |
-| **Code Conventions** | Rust fmt/clippy, Zustand slices pattern, DESIGN_SPEC.md | Follow project coding standards |
-| **Frontend Design Standards** | 33-section design spec index | Generate frontend code that matches the design system |
+| **Development Commands** | `cargo build`, `cargo test --workspace --locked --features neomind-agent/test-utils`, `scripts/verify-all.sh`, `npm run dev`, `npm run tauri:dev` | Know how to compile, run the full CI test gate, and run locally |
+| **Ecosystem & Format Contracts** | 4-repo responsibilities, `.nep` package, device type JSON, community widget contract | Avoid breaking cross-repo ABI/Schema compatibility |
+| **Critical Gotchas (14 rules)** | DTO conversion, standalone Tauri workspace, multimodal priority, 4-state offline timeout, `/api` contract, tool-result slimming, etc. | Prevent silent bugs |
+| **Canonical Source-of-Truth** | Must-read file table per domain (Event/Router/Agent/Capability/DTO/`web/DESIGN_SPEC.md`) | Read authoritative definitions before editing |
+| **Domain Essentials** | 4-state device connection model, V2 autonomous agents (`neomind-ai-agent` `HostedAiAgentRuntime`), JSON rules, `DataSourceId`, CLI in-process dispatch | Understand core behavioral invariants |
+| **Storage Layout** | Domain-separated `data/*.redb` stores and weekly `telemetry_shards/YYYY-Www.redb` shards | Locate persistence tables and shard dirs |
+| **Frontend Hard Rules** | Design tokens, `lucide-react`, skeletons, `@fontsource-variable/plus-jakarta-sans` offline fonts, lazy i18n, ESLint `--max-warnings 0` + `max-lines: 500` ratchet | Generate compliant frontend code that passes CI |
 
 > **The component and device-type repos** currently don't have a `CLAUDE.md` (the extensions repo does). For repos without one, ask AI to read the root-level `README.md` / `EXTENSION_GUIDE.md` technical docs first to establish context:
 > ```
@@ -130,27 +131,27 @@ The NeoMind-Extensions repo has **27 official extensions** to reference directly
 
 | Extension | Good reference for |
 |-----------|-------------------|
-| `weather-forecast` | HTTP API calls + metric publishing |
+| `weather-forecast-v2` | HTTP API calls + metric publishing |
 | `yolo-device-inference` | ML model loading + inference commands |
 | `modbus-bridge` | Industrial protocol bridging |
 | `opcua-bridge` | OPC UA protocol integration |
-| `image-analyzer` | Image processing + analysis commands |
-| `yolo-video` | Video stream processing + streaming inference |
+| `image-analyzer-v2` | Image processing + analysis commands |
+| `yolo-video-v2` | Video stream processing + streaming inference |
 | `homeassistant-bridge` | Third-party platform integration |
 | `face-recognition` | Computer vision + components |
 
 > **Prompt tip**: Ask AI to reference the existing extension **closest to your needs**. For example, for a BACnet bridge, reference `modbus-bridge`; for license plate recognition, reference `yolo-device-inference`.
 
-### Extension development skill
+### Built-in Extension & Widget Skills (16 Skills)
 
-NeoMind includes a built-in extension development skill file (`crates/neomind-agent/src/skills/builtins/extension-development.md`) containing:
-- Complete Rust code template (all trait methods)
+NeoMind ships **16 built-in** development and ops skill files under `crates/neomind-agent/src/skills/builtins/`, including `extension-development.md` and `widget-development.md`, containing:
+- Complete Rust code templates (all trait methods) and frontend widget IIFE conventions
 - State management patterns (Atomic / RwLock / Mutex)
 - HTTP request patterns (`ureq` sync library)
 - Extension type classification (tool / connector / processor / analyzer / bridge)
 - Common errors and solutions
 
-Ask AI to read this file to get up to speed quickly:
+Ask AI to read the relevant skill file to get up to speed quickly:
 
 ```
 > Read crates/neomind-agent/src/skills/builtins/extension-development.md,
@@ -174,7 +175,7 @@ neomind widget create "Temperature Heatmap" --widget-type custom
 > Help me implement this dashboard component.
 > Function: receive temperature data from dataSource and render it as a heatmap.
 > Must follow web/DESIGN_SPEC.md's color system (use design tokens only).
-> Use ECharts' heatmap chart type.
+> Use Recharts (or custom SVG) for the visualization.
 ```
 
 Claude Code will:
@@ -209,11 +210,11 @@ neomind widget install ./dist
 
 Claude Code will search `web/src/components/` for the DeviceList component, analyze the rendering logic, pinpoint the CSS/logic issue, fix it, and verify.
 
-### Scenario B: Add an API endpoint
+### Scenario B: Reuse or extend an API endpoint
 
 ```
-> Add an API endpoint GET /api/devices/:id/history
-> that returns the last 24 hours of telemetry for the specified device.
+> Inspect the existing GET /api/devices/:id/telemetry?hours=24 endpoint,
+> and add an hourly-aggregated average field to its response.
 > Reference the existing handler patterns in neomind-api/src/handlers/.
 ```
 
@@ -221,7 +222,7 @@ Claude Code will search `web/src/components/` for the DeviceList component, anal
 
 ```
 > I want to integrate a new LLM backend (the xx panel API).
-> Reference the existing backend implementations in crates/neomind-agent/src/llm_backends/.
+> Reference the existing backend implementations in crates/neomind-agent/src/llm_backends/backends/.
 ```
 
 AI will reference the `openai.rs` or `ollama.rs` pattern, implement the trait, register with the instance manager, and add the API handler.
@@ -279,7 +280,7 @@ neomind extension install ./target/release/my-extension.nep
 ## Conventions
 - Use snake_case for metric names
 - Use JSON for command parameters
-- Follow the NeoMind-Extensions/weather-forecast code style
+- Follow the NeoMind-Extensions/weather-forecast-v2 code style
 ```
 
 This way, Claude Code knows how to build, test, and which existing implementation to reference when opening your project.
@@ -303,4 +304,4 @@ This way, Claude Code knows how to build, test, and which existing implementatio
 
 ---
 
-*Last updated: 2026-09-08*
+*Last updated: 2026-12-12*

@@ -2,6 +2,7 @@
 description: "NeoMind technical architecture deep dive: crate layout and dependencies, main process + extension process isolation, event bus, extension FFI ABI, redb storage layer, Tokio concurrency and semaphores."
 keywords: [NeoMind, architecture, crate, process isolation, event bus, storage, Tokio]
 tags: [NeoMind, Developer Guide]
+sidebar_label: "Product Architecture"
 ---
 
 # Product Architecture
@@ -12,53 +13,57 @@ This is the technical architecture reference for the NeoMind main project (`camt
 
 ## Layered View
 
-```
+```text
 ┌──────────────────────────────────────────────────────────────┐
-│                  Desktop App / Web UI                         │
-│                   React 18 + TypeScript                       │
+│                  Desktop App / Web UI                        │
+│                   React 18 + TypeScript                      │
 ├──────────────────────────────────────────────────────────────┤
-│                   Tauri 2.x / Browser                         │
+│                   Tauri 2.x / Browser                        │
 └────────────────────────┬─────────────────────────────────────┘
                          │ REST / WebSocket / SSE
                          ▼
 ┌──────────────────────────────────────────────────────────────┐
-│                        API Gateway                            │
-│                     Axum Web Server                           │
-│  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐    │
-│  │ Auth   │ │Devices │ │Automate│ │Messages│ │Extension│   │
-│  └────────┘ └────────┘ └────────┘ └────────┘ └────────┘    │
+│                        API Gateway                           │
+│                     Axum Web Server                          │
+│  ┌────────┐ ┌────────┐ ┌────────┐ ┌────────┐ ┌────────────┐ │
+│  │ Auth   │ │Devices │ │Automate│ │Messages│ │ Extensions │ │
+│  └────────┘ └────────┘ └────────┘ └────────┘ └────────────┘ │
 └────────────────────────┬─────────────────────────────────────┘
-                         │ Event Bus
-          ┌──────────────┼──────────────┬────────────────┐
-          ▼              ▼              ▼                ▼
-   ┌──────────┐   ┌──────────┐   ┌──────────┐    ┌────────────┐
-   │  Agent   │   │ Devices  │   │  Rules   │    │ Extensions │
-   │ (LLM)   │   │  (MQTT)  │   │ (JSON)   │    │ (Process)  │
-   └────┬─────┘   └────┬─────┘   └────┬─────┘    └─────┬──────┘
-        │              │              │                │
-        └──────────────┴──────┬───────┴────────────────┘
-                              ▼
-                    ┌──────────────────┐
-                    │   redb Storage   │
-                    │  (time-series)   │
-                    └──────────────────┘
+                         │ EventBus (neomind_core::eventbus)
+       ┌─────────────────┼─────────────────┬──────────────────┐
+       ▼                 ▼                 ▼                  ▼
+┌──────────────┐  ┌──────────┐      ┌──────────┐      ┌────────────┐
+│ Agent / Chat │  │ Devices  │      │  Rules   │      │ Extensions │
+│ (ai-agent +  │  │ (MQTT /  │      │ (JSON)   │      │ (Isolated  │
+│  llm-loop)   │  │ Webhook) │      └────┬─────┘      │  Process)  │
+└──────┬───────┘  └────┬─────┘           │            └─────┬──────┘
+       │               │                 │                  │
+       └───────────────┴────────┬────────┴──────────────────┘
+                                ▼
+                     ┌──────────────────────┐
+                     │     redb Storage     │
+                     │ (telemetry.redb +    │
+                     │  telemetry_shards/)  │
+                     └──────────────────────┘
 ```
 
 ## Crate Layout
 
-NeoMind is a Rust workspace. Each crate has a single, clear responsibility:
+NeoMind is a Rust workspace (**14 release crates total**, plus a test fixture). Each crate has a single, clear responsibility:
 
 | Crate | Responsibility |
 |-------|----------------|
 | **neomind-core** | Core traits and types: `EventBus`, `DataSourceId`, `LLM` trait, capability detection |
-| **neomind-api** | Axum web server, HTTP / WebSocket / SSE handlers, route definitions centralized in `src/server/router.rs` |
-| **neomind-agent** | AI agent: LLM backends, tool calling, memory system, skill system, scheduler |
-| **neomind-devices** | Device management: MQTT / webhook adapters, registration, command queue, draft approval |
-| **neomind-storage** | redb embedded storage: schema and access layer for all `*.redb` tables |
+| **neomind-api** | Axum web server, HTTP / WebSocket / SSE handlers, route definitions centralized in `src/server/router.rs`, hosts `HostedAiAgentRuntime` |
+| **neomind-ai-agent** | V2 autonomous agent runtime: scheduled and event-driven autonomous agent execution (hosted by `HostedAiAgentRuntime` in `neomind-api`), input collection, persistence, and memory |
+| **neomind-llm-loop** | Shared LLM decision and tool-calling loop primitives (tokenizer, narration guard, text-protocol parser) |
+| **neomind-agent** | Interactive AI chat and tool layer: chat session streaming loop (`process_message`), LLM backends, tool calling, memory system, skill system |
+| **neomind-devices** | Device management: MQTT / webhook / BLE adapters, registration, command queue, draft approval |
+| **neomind-storage** | redb embedded storage: schema and access layer for all `*.redb` tables and weekly telemetry shards |
 | **neomind-messages** | Message notification: 7 external channel types (webhook/email/telegram/wecom/dingtalk/slack/feishu) + the in-app message center |
 | **neomind-rules** | JSON rule engine: parse, execute, event trigger |
-| **neomind-extension-sdk** | Extension SDK: `neomind_export!` macro, capability, ML model lifecycle (public API surface) |
-| **neomind-extension-runner** | Extension process host: isolated sandbox, FFI bridge, crash-loop protection |
+| **neomind-extension-sdk** | Extension SDK: `neomind_export!` macro, capability, dynamic metrics, and `testkit` (public API surface) |
+| **neomind-extension-runner** | Extension process host: isolated child process, FFI bridge, crash-loop protection, and resource limits |
 | **neomind-data-push** | Data push: forward telemetry to external webhook / MQTT |
 | **neomind-cli** | CLI entry point (the `neomind` binary) |
 | **neomind-cli-ops** | CLI command implementations: one module per domain (device/rule/agent/...), dispatched in-process |
@@ -89,22 +94,22 @@ Spawned and supervised by `neomind-extension-runner`:
 - **A crash doesn't affect the main process**: the runner has crash-loop protection (auto-restart + max retry count + cooldown) and stops restarting once the retry limit is reached
 - Capability-gated: the extension declares required capabilities via the SDK's `ExtensionCapability` (including `Custom` names); calls to undeclared capabilities are rejected, and the runner additionally applies resource limits (memory / CPU) to the extension process
 
-```
-┌─────────────────────────┐
-│     Main (neomind)       │
-│  ┌───────────────────┐  │
-│  │ extension-runner  │──┼──→ Process A (weather)
-│  │  (supervisor)     │──┼──→ Process B (yolo-video)
-│  └───────────────────┘──┼──→ Process C (ocr)
-│         ↑ FFI           │
-│   ExtensionProxy        │
-│   inside main           │
-└─────────────────────────┘
+```text
+┌─────────────────────────────┐         ┌──────────────────────────────────────┐
+│      Main (neomind)         │         │   Child Process (neomind-extension-  │
+│  ┌───────────────────────┐  │ stdin/  │                  runner)             │
+│  │ IsolatedExtension     │  │ stdout  │  ┌────────────┐   FFI (C ABI)        │
+│  │ Manager / Proxy       │◄─┼────────►┼─►│ Runner     ├──────────────► .so / │
+│  └───────────────────────┘  │ JSON    │  │ Bridge     │                .dylib│
+│                             │ IPC     │  └────────────┘                / .dll│
+│                             │         │  • Process A (weather)               │
+│                             │         │  • Process B (yolo-video)            │
+└─────────────────────────────┘         └──────────────────────────────────────┘
 ```
 
 ## Event Bus
 
-`neomind-core::event_bus` is the nervous system that decouples components. All cross-module communication flows through events — modules never import each other directly. The `NeoMindEvent` enum (`crates/neomind-core/src/event.rs`) has **42 variants**, grouped by domain:
+`neomind_core::eventbus` is the nervous system that decouples components. All cross-module communication flows through events — modules never import each other directly. The `NeoMindEvent` enum (`crates/neomind-core/src/event.rs`) has **43 variants**, grouped by domain:
 
 | Domain | Events (`NeoMindEvent` variants) | Typical subscribers |
 |----|------|--------|
@@ -116,7 +121,7 @@ Spawned and supervised by `neomind-extension-runner`:
 | LLM decision loop | `PeriodicReviewTriggered` / `LlmDecisionProposed` / `LlmDecisionExecuted` | Agent decision execution |
 | Tools | `ToolExecutionStart` / `ToolExecutionSuccess` / `ToolExecutionFailure` | Agent process display |
 | Extensions | `ExtensionOutput` / `ExtensionLifecycle` / `ExtensionCommandStarted` / `ExtensionCommandCompleted` / `ExtensionCommandFailed` | Storage, dashboards |
-| System | `ModelDownloadProgress` / `SystemUpgradeProgress` / `DashboardUpdated` / `DataChanged` / `UserMessage` / `LlmResponse` / `Custom` | Frontend event stream (SSE/WS) |
+| System | `ModelDownloadProgress` / `SystemUpgradeProgress` / `RuntimeUpgradeProgress` / `DashboardUpdated` / `DataChanged` / `UserMessage` / `LlmResponse` / `Custom` | Frontend event stream (SSE/WS) |
 
 **Subscription semantics**: pub/sub — multiple subscribers fire in parallel; within a single subscriber, events are processed sequentially. A slow subscriber causes events to be dropped (observable via `neomind_eventbus_dropped_total` on `/api/metrics`) — never do slow work inside a subscriber; `spawn` first.
 
@@ -127,7 +132,7 @@ Spawned and supervised by `neomind-extension-runner`:
 
 ```rust
 // crates/neomind-core/src/event.rs
-pub enum NeoMindEvent { /* 42 variants, serialized by variant name */ }
+pub enum NeoMindEvent { /* 43 variants, serialized by variant name */ }
 ```
 
 The variant names are authoritative: update this table when adding events.
@@ -140,7 +145,7 @@ Take "a LoRaWAN temperature sensor reports 23.5°C" through the whole architectu
 ```text
 MQTT message arrives (rmqtt, :1883)
   → neomind-devices adapter parses + matches device (unknown → draft/auto-onboard)
-  → written to neomind-storage (telemetry.redb, second-precision timestamps)
+  → written to neomind-storage (telemetry_shards/YYYY-Www.redb + legacy telemetry.redb, second-precision timestamps)
   → publishes NeoMindEvent::DeviceMetric on the event bus
       ├→ neomind-rules: evaluates all matching rules immediately (>30°C → notify action)
       ├→ transforms (neomind-api automation): input unwrap → JS pipeline → derived metrics re-stored
@@ -169,10 +174,10 @@ Crash: process exit / hang (liveness Ping timeout) → auto-restart (up to 3×, 
 Extensions are written in Rust but **compile to a separate binary** from the main process, bridged by FFI:
 
 - The `neomind_export!` macro (in the SDK) auto-generates C ABI entry points (`extern "C"` functions such as `neomind_extension_abi_version` / `neomind_extension_metadata` / `neomind_extension_execute_command_json`) from your `Extension` trait impl
-- The main process's isolated loader spawns the runner process → the runner loads the extension dynamic library and invokes the agreed entry points → the main process wraps all communication with the extension process in an `ExtensionProxy` (`neomind-core::extension::proxy`)
+- The main process's isolated loader spawns the `neomind-extension-runner` child process → the runner loads the extension dynamic library via FFI and invokes the agreed entry points → the main process wraps all IPC communication with the extension process in `IsolatedExtensionProxy` (`neomind_core::extension::proxy`) over stdin/stdout JSON IPC
 - Data crosses the FFI / IPC boundary as serde JSON (metrics, commands, config)
 
-**Capability system**: the extension declares required capabilities via the SDK's `ExtensionCapability` enum (20 built-ins + `Custom(String)` names such as `network` / `filesystem:read` / `ml-model`); the platform validates every capability call at runtime and rejects undeclared ones. The runner additionally applies resource limits to the extension process (memory cap / CPU affinity / nice level, see the runner's `resource_limits.rs`).
+**Capability system**: the extension declares required capabilities via the SDK's `ExtensionCapability` enum (**21 built-ins**, including `llm_complete`, plus `Custom(String)` convention names such as `network` / `filesystem:read` / `ml-model`); the platform validates every capability call at runtime and rejects undeclared ones. The runner additionally applies resource limits to the extension process (memory cap / CPU affinity / nice level, see the runner's `resource_limits.rs`).
 
 See [Extension SDK](./3-extension-sdk.md) for macro usage and lifecycle.
 
@@ -182,18 +187,22 @@ NeoMind uses **redb** (a pure-Rust embedded KV store, lmdb-like). All data lives
 
 | Table | Contents |
 |-------|----------|
-| `telemetry.redb` | **Time-series telemetry** (every device's metric history). Largest table, indexed by (device_id, metric, timestamp) |
+| `telemetry.redb` + `telemetry_shards/` | **Time-series telemetry**: reads/writes compatibly across legacy single DB and weekly `telemetry_shards/YYYY-Www.redb` shards (compact binary v1 encoding, series catalog, `O(1)` expired-shard unlink & opt-in backup) |
 | `devices.redb` | Device registry (id, name, type, adapter, config) |
 | `dashboards.redb` | Dashboard definitions (layout, widget config) |
-| `rules.redb` | Rule definitions (JSON config, enabled state) |
-| `agents.redb` | Agent definitions (prompt, schedule, resources) |
-| `messages.redb` | Message delivery records |
+| `rules.redb` / `rule_history.redb` | Rule definitions (JSON config, enabled state) and trigger history |
+| `automations.redb` | Automation definitions, data transforms, and data-push bindings |
+| `agents.redb` | Agent definitions, executions, and memory |
+| `messages.redb` / `channels.redb` | Message delivery records, alerts, and notification channels |
 | `sessions.redb` | AI Chat session history |
-| `llm_backends.redb` | LLM backend config |
+| `llm_backends.redb` | LLM backend config and active backend |
 | `settings.redb` | System settings |
 | `users.redb` / `api_keys.redb` | Users and API keys |
 | `extensions.redb` | Installed extension manifest |
 | `instances.redb` | Multi-backend registrations |
+| `data-push.redb` | Outbound data-push target configs and delivery logs |
+
+**Runtime subdirs** (under `data/`): `extensions/` (installed `.nep` extension packages), `frontend-components/` (community dashboard widgets), `memory/` (system memory markdown files), `skills/` (user-defined skills), and `logs/` (diagnostic logs).
 
 **No external database**. Backup = stop the service + copy the `data/` directory. Migrate by copying to the same path on a new host.
 
@@ -211,17 +220,17 @@ All storage access goes through `neomind-storage`'s repository pattern — no ot
 | Per-LLM-backend | 2 | Concurrent requests to the same backend (avoids 429) |
 | Tool concurrency | 6 | Concurrent tool calls |
 
-**Agent execution safety**:
+**Agent execution safety (V2 `HostedAiAgentRuntime` / `neomind-ai-agent`)**:
 
-- Global 5-minute (300s) timeout wrapping all of `execute_internal`
-- RAII `StatusGuard`: on panic / timeout / drop, the agent's state resets from `Executing` back to `Active`, preventing stuck agents
-- Skipped executions (couldn't acquire the concurrency slot) don't advance `next_execution` — they retry on the next tick
+- Executions are guarded by run tracking / cancellation tokens (`track_run` / `cancel_guard`) and the global execution semaphore so a single run cannot hang indefinitely
+- RAII guards: on panic / timeout / drop, execution tracking and agent state reset cleanly, preventing stuck agents in `Executing`
+- Skipped executions (couldn't acquire the concurrency slot or previous run still active) don't advance `next_execution` — they retry on the next tick
 
 **WebSocket / SSE**: one task per frontend connection, subscribed to the event bus; auto-reconnect and backfill on disconnect.
 
 ## Key Invariants (Memorize Before Coding)
 
-- **Backend snake_case / frontend camelCase**: every API response goes through `fromDashboardDTO()` (`web/src/store/persistence/types.ts`). Any new code loading dashboards from the API must use this function.
+- **Backend snake_case / frontend camelCase**: every **dashboard** API response goes through `fromDashboardDTO()` (`web/src/store/persistence/types.ts`). Any new code loading dashboards from the API must use this function.
 - **Ollama uses `/api/chat`**, NOT `/v1/chat/completions`.
 - **DataSourceId format**: `{type}:{id}:{field}` — parsing and generation live in `neomind-core`.
 - **Multimodal capability hierarchy**: user override > runtime probe > LiteLLM registry > heuristic > false (see `crates/neomind-core/src/llm/registry.rs`).
@@ -231,8 +240,8 @@ All storage access goes through `neomind-storage`'s repository pattern — no ot
 
 - Building an extension → [Extension SDK](./3-extension-sdk.md) + [Extension Development](./7-extension-development.md)
 - Adding an HTTP API → [REST API Reference](./4-rest-api.md)
-- Reading the code → each crate's `lib.rs` header comment and the matching `docs/guides/` module doc
+- Reading the code → `CLAUDE.md` at the repo root (global invariants and canonical sources) and `web/DESIGN_SPEC.md` for the frontend
 
 ---
 
-*Last updated: 2026-09-08*
+*Last updated: 2026-12-12*

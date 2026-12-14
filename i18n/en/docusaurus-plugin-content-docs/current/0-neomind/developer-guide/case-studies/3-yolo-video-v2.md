@@ -9,7 +9,7 @@ sidebar_label: "yolo-video"
 
 :::note
 
-This audit reflects market **v2.7.6** (the extension was named `yolo-video-v2` then, now `yolo-video`; upstream main has not adopted the new folder name, so deep links 404 until merged). Line numbers reflect the audit snapshot — defer to the [actual code in the repository](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/yolo-video). Since 2026-09 the version advanced to 2.7.8 (`src/lib.rs` ~3,700 lines, backup files cleaned); line numbers have shifted accordingly.
+This walkthrough is anchored to the market **v2.7.6** audit snapshot (the extension was named `yolo-video-v2` then, and has since been renamed and merged into upstream `main` under `extensions/yolo-video`). Line numbers reflect the audit snapshot — defer to the [actual code in the repository](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/yolo-video). The source repo has since advanced to **v2.12.0** (`Cargo.toml` pins `neomind-extension-sdk = "0.7.1"`, platform SDK is `0.8.1`; `src/lib.rs` ~3,700 lines, backup files cleaned), and line numbers have shifted accordingly.
 
 :::
 
@@ -816,7 +816,7 @@ All deep links in this case study point **only to canonical files** (`src/lib.rs
 |---------|--------------|----------------------|
 | No frames pushed after `init_session` | FFmpeg failed to connect to RTSP | Check logs for "FFmpeg failed to connect"; validate the source with stream-player first |
 | Frame rate far below target_fps | ONNX inference too slow or FFmpeg decode bottleneck | Lower `target_fps`; inspect the `fps` field; confirm GPU path (CoreML/CUDA) is active |
-| Memory keeps growing | ONNX Runtime memory leak | Invoke `gc_memory`; lower frame rate; consider enabling `process-isolated` |
+| Memory keeps growing | ONNX Runtime memory leak | Invoke `gc_memory`; lower frame rate; restart this extension's isolated `neomind-extension-runner` child process to reclaim memory (all native extensions already run in isolated child processes by default) |
 | Detection boxes misaligned | Coordinate-scaling error | Check `scale_x` / `scale_y` computation ([`src/lib.rs` L1497-L1505](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/yolo-video/src/lib.rs#L1497-L1505)) |
 | Linux `dlopen` fails | `libonnxruntime.so.N` symlink missing | Confirm commit `3919c6a` fix is applied; create the symlink manually |
 | Front end stuck on "Connecting" | Front-end state machine missed the first frame | Confirm commit `261d8e6` fix is applied |
@@ -845,7 +845,7 @@ All deep links in this case study point **only to canonical files** (`src/lib.rs
 - **3 yolo-video (this case)**: AI inference + Push streaming mode (high-frequency proactive push); the "streaming upgrade" of #2.
 - **4 onvif-bridge / 5 uink-rms-bridge**: Protocol-bridge extensions focused on device onboarding rather than AI inference.
 - **6 metric_card**: A pure front-end component extension with no back-end logic.
-- **7 ne101_camera (flagship case)**: An end-to-end camera product case that combines 2 (device-bound inference) and 3 (RTSP streaming analysis).
+- **7 ne101_camera (flagship case)**: An end-to-end camera product case built primarily on #2 (device-bound inference), which pairs cleanly for comparison with #3 (RTSP streaming analysis for IP cameras).
 
 ### Recommended reading order
 
@@ -860,10 +860,10 @@ If you only care about the SDK's StreamCapability interface design, jump straigh
 
 ### Bridge to NE101 Camera
 
-Case 7 ne101_camera (the flagship case, now released) shows how a real camera product simultaneously uses 2 (device-bound inference) and 3 (RTSP streaming analysis).
+Case 7 ne101_camera (the flagship case, now released) shows how a real snapshot camera product uses #2 (device-bound inference), whereas RTSP-capable IP cameras / ONVIF cameras use #3 (RTSP streaming analysis).
 
 :::tip Reading prerequisite
-The ne101 device's image metrics flow through #2's event-driven path, while the ne101 RTSP live stream flows through #3's Push path. Understanding this case's `init_session` -> `start_push` -> frame loop -> `send_push_output` chain is a prerequisite for reading #7.
+NE101 is a snapshot camera whose image metrics flow through #2's event-driven path, while an RTSP IP camera / ONVIF camera live stream flows through #3's Push path. Understanding this case's `init_session` -> `start_push` -> frame loop -> `send_push_output` chain complements #7 for streaming camera deployments.
 :::
 
 ### Summary
@@ -887,4 +887,4 @@ yolo-video is the most engineering-complex extension in the NeoMind ecosystem. I
 
 ---
 
-*Source repo version: v2.7.6 | SDK: 0.6 | Last audit: 2026-09-08*
+*Source repo version: v2.12.0 | SDK: 0.7.1 (platform 0.8.1) | Last audit: 2026-09-08 | Last updated: 2026-12-12*

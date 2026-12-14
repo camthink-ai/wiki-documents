@@ -22,7 +22,7 @@ description: "基于 NeoEyes 相机与 NeoMind AI Agent 的视觉大模型场景
 
 本方案的思路是:**用提示词定义视觉任务,让多模态大模型在本地把画面"读"成结构化数据。**
 
-在点位部署 CamThink **NeoEyes** 系列相机——低功耗电池型的 **NE101**(4 节 AA 电池续航以年计)、模块化边缘 AI 型的 **NE301**(0.6 TOPS,可端侧运行检测模型先过滤再上报)或迷你集成型的 **NE302**(磁吸即装)——按定时或事件触发抓拍现场画面,通过 Wi-Fi / Cat.1 / PoE 网络回传至本地机房或机柜中的 **NG4500 AI Box**;盒内运行的 **NeoMind 平台**以 AI Agent 承接每一帧图像,调用多模态大模型(视觉 LLM,如本地 Ollama 的 MiniCPM-V 或云端视觉 API)按提示词完成理解,把结果落成**经过 Schema 校验的结构化 JSON 字段**——人数、违规类型、满溢等级、读数……作为虚拟指标写入时序库,并在仪表板上实时呈现。
+在点位部署 CamThink **NeoEyes** 系列相机——低功耗电池型的 **NE101**(4 节 AA 电池续航以年计)、模块化边缘 AI 型的 **NE301**(0.6 TOPS,可端侧运行检测模型先过滤再上报)或迷你集成型的 **NE302**(磁吸即装)——按定时或事件触发抓拍现场画面,通过 Wi-Fi / Cat.1 / PoE 网络回传至本地机房或机柜中的 **NG4500 AI Box**;盒内运行的 **NeoMind 平台**以 AI Agent 承接每一帧图像,调用多模态大模型(视觉 LLM,如 NeoMind 内置视觉模型 `MiniCPM-V-4.7-1B` / `LFM3-VL-2B` / `Qwen3.5-4B`、本地 Ollama 或云端视觉 API)按提示词完成理解,把结果落成**经过 Schema 校验的结构化 JSON 字段**——人数、违规类型、满溢等级、读数……作为虚拟指标写入时序库,并在仪表板上实时呈现。
 
 整个过程只有三步闭环:**相机抓拍 → 大模型按提示词理解 → 结构化字段入库上板**。与大模型的所有交互都在 NG4500 上完成:选择本地视觉模型时,**图像与识别结果全程不出场**;需要更强推理质量时,也可为单个 Agent 绑定云端视觉模型,按需混搭。
 
@@ -51,7 +51,7 @@ flowchart LR
 |---|---|---|---|---|
 | 1 | 边缘 AI 相机 | NeoEyes **NE101**(电池长续航)/ **NE301**(边缘 AI + 模块化)/ **NE302**(迷你集成) | 每点位 1 台 | 定时或事件触发抓拍,图像经 MQTT 回传 |
 | 2 | 边缘计算主机 | **NG4500 AI Box** | 每站点 1 台 | 运行 NeoMind 平台:设备接入、图像落盘、Agent 编排、时序存储、仪表板 |
-| 3 | 视觉大模型 | 本地 Ollama(**MiniCPM-V** 等)或云端 VLM API(GPT-5 / Claude / Gemini / Qwen3-VL 等) | 1 套 | 按提示词完成图像理解;本地数据不出场,云端推理更强,可按 Agent 混搭 |
+| 3 | 视觉大模型 | NeoMind 内置视觉模型(**MiniCPM-V-4.7-1B** / **LFM3-VL-2B** / **Qwen3.5-4B**)、本地 Ollama 或云端 VLM API(GPT-5 / Claude / Gemini / Qwen3-VL 等) | 1 套 | 按提示词完成图像理解;本地数据不出场,云端推理更强,可按 Agent 混搭 |
 | 4 | NeoMind 平台 | NG4500 内置 | — | 设备接入、AI Agent、虚拟指标、自动化规则、Data Push / OpenAPI |
 | 5 | 供电与网络附件 | 电池 / 支架 / PoE 交换机 / SIM 卡 | 按需 | 相机部署配套 |
 
@@ -69,7 +69,7 @@ flowchart LR
 
 - **提示词即任务**:不改代码、不训模型,改提示词和输出字段定义即可切换分析目标,新场景当天上线
 - **开放式理解**:不止认出目标,还能描述现场、判断异常、解释原因、给出建议——把"检测"升级为"看懂"
-- **数据不出场**:视觉模型可全本地运行(Ollama),图像、结果、记忆全部留在 NG4500,内网部署无外发
+- **数据不出场**:视觉模型可全本地运行(NeoMind 内置 VLM 或 Ollama),图像、结果、记忆全部留在 NG4500,内网部署无外发
 - **结果即指标**:LLM 输出经 Schema 校验后直接成为时序虚拟指标,历史趋势、同环比、告警规则、仪表板全部现成可用
 - **全量留痕**:每次分析绑定抓拍原图与完整推理过程 JSON,结论可回溯、可审计
 - **一平台多相机**:NE101(电池长续航)、NE301(边缘 AI + 模块化)、NE302(迷你集成)统一接入,按点位条件选型
@@ -81,7 +81,7 @@ flowchart LR
 - 现场画面与识别结果留在本地网络,满足工厂、农业、仓储等场景的数据合规要求
 - 识别质量受提示词质量、画面清晰度与模型能力影响,部署时以现场实测为准;结论存在概率性判断,关键业务建议保留人工复核通道
 
-以下是本方案在 NeoMind 演示环境中的真实运行效果(工地安全巡检场景):结构化 Agent 对每帧抓拍输出人数、合规数与违规类型,字段直接成为时序指标,与抓拍画面同屏呈现。
+以下是本方案在 NeoMind 演示环境中的真实运行效果(工地安全巡检场景):配置了结构化输出契约的 AI Agent 对每帧抓拍输出人数、合规数与违规类型,字段直接成为时序指标,与抓拍画面同屏呈现。
 
 <img src="https://resources.camthink.ai/NeoMind/llm-image-solution/dash-site-v3.png" alt="Site Safety Patrol 仪表板:人数/合规状态卡片、人员趋势曲线、Agent 实时执行监控与抓拍历史画面流" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
@@ -96,4 +96,4 @@ flowchart LR
 - [工程指南:选型 / 组网 / 搭建 / 联调 / 运维](engineering-guide)
 - [NeoMind 用例:相机 AI 流水线与 Agent 视觉分析](../../neomind/use-cases/camera-ocr)
 - [NeoMind 平台文档](../../neomind/product-overview/what-is-neomind)
-- [NeoEyes NE101 产品概述](../../neoeyes-ne101-series/overview) · [NE301](../../neoeyes-ne301-series/overview) · [NE302](/docs/neoeyes-ne302-series/ne302-overview)
+- [NeoEyes NE101 产品概述](../../neoeyes-ne101-series/overview) · [NE301](../../neoeyes-ne301-series/overview) · [NE302](../../neoeyes-ne302-series/ne302-overview)

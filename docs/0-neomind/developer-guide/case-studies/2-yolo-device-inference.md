@@ -9,7 +9,7 @@ sidebar_label: "yolo-device-inference"
 
 :::note
 
-本案例剖析基于市场 **v2.7.6**，行号以 audit 时点为准，以[仓库实际代码](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/yolo-device-inference)为准。2026-09 起版本推进至 2.7.8（`builds` 新增 jetson / cuda 目标），行号相应偏移。
+本案例正文走读基于市场 **v2.7.6** 锁定快照，行号以 audit 时点为准，以[仓库实际代码](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/yolo-device-inference)为准。当前源仓库版本已推进至 **v2.12.0**（`Cargo.toml` 依赖 `neomind-extension-sdk = "0.7.1"`，平台主仓库 SDK 为 `0.8.1`；`builds` 包含 jetson / cuda 目标），行号相应偏移。
 
 :::
 
@@ -119,7 +119,7 @@ graph TB
 
 ### 平台条件编译与硬件探测
 
-扩展全部以 native cdylib 构建（WASM 支持已于 1.2.0 移除）；AI 相关代码直接面向 native target 编译，无占位实现分支。
+扩展全部以 native cdylib 构建（WASM 支持已于 NeoMind v1.2.0 移除，`native` 是唯一运行时类型）；AI 相关代码直接面向 native target 编译，无占位实现分支（`Cargo.toml` 中残留的 `cfg(not(target_arch = "wasm32"))` 条件依赖属于历史遗留）。
 
 查看 `auto_device()` 与 `with_device_fallback()` 实现：[`src/lib.rs`](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/yolo-device-inference/src/lib.rs#L37-L68) L37-68
 
@@ -378,7 +378,7 @@ sequenceDiagram
 | 预加载（在 `new()` 中加载） | 高（2-5 秒） | 始终占用 | 低 | 低 |
 | 每次推理后卸载 | 低 | 最低（推理间隙为 0） | 每次都很高 | 高（需处理卸载竞态） |
 
-**选择懒加载的理由**：边缘设备内存受限（NE101 通常 2-4GB），且用户可能加载了扩展但尚未绑定任何设备。预加载会让「加载即占 300MB」成为不可接受的开销。每次卸载虽然内存最优，但 ONNX Runtime 的 `dlopen` + 模型解析在树莓派上约需 3-8 秒，每帧推理都付这个成本完全不现实。懒加载是「启动快 + 首次推理后稳定」的平衡点。
+**选择懒加载的理由**：边缘主机内存受限（如 NG4500 / 树莓派等 2–4GB RAM Linux 边缘主机），且用户可能加载了扩展但尚未绑定任何设备。预加载会让「加载即占 300MB」成为不可接受的开销。每次卸载虽然内存最优，但 ONNX Runtime 的 `dlopen` + 模型解析在树莓派上约需 3-8 秒，每帧推理都付这个成本完全不现实。懒加载是「启动快 + 首次推理后稳定」的平衡点。
 
 ### 决策 2：捆绑 ONNX Runtime vs 依赖系统安装
 
@@ -454,7 +454,7 @@ sequenceDiagram
 ```
 
 关键点：
-- `"type": "native"`——扩展工件类型（WASM 支持已移除，native 是唯一类型）。
+- `"type": "native"`——扩展工件类型（WASM 支持已于 NeoMind v1.2.0 移除，`native` 是唯一运行时类型）。
 - `"version": "2.7.6"`——必须与 `Cargo.toml` 和 `lib.rs` 中 `ExtensionMetadata::new(..., "2.7.6")` 三处一致（版本三元组一致性）。注意：源码 L1267 硬编码的是 `"2.0.0"`，这是已知的不一致——发布时构建脚本会用 `metadata.json` 的版本覆盖。
 - `"builds"` 覆盖 5 个目标平台——这是 AI 推理扩展的标准矩阵（macOS aarch64/x86_64、Linux x86_64/aarch64、Windows x86_64）。每个 `.nep` 包内捆绑对应平台的 ONNX Runtime 二进制。
 
@@ -486,7 +486,7 @@ CI 流水线必须在每个目标平台上原生构建（不能用 cross-compile
 
 ### 工程演化 1：懒加载的引入（commit `e8a8f28`）
 
-**症状**：在 `e8a8f28` 之前，扩展在 `YoloDeviceInference::new()` 中直接加载 YOLO 模型。在内存受限的边缘设备上（NE101，2GB RAM），扩展加载阶段就会因为 ONNX Runtime 初始化 + 模型解析占用约 300MB 而触发 OOM，导致整个 NeoMind 主进程崩溃。
+**症状**：在 `e8a8f28` 之前，扩展在 `YoloDeviceInference::new()` 中直接加载 YOLO 模型。在内存受限的边缘主机上（如 NG4500 / 树莓派等 2GB RAM Linux 边缘主机），扩展加载阶段就会因为 ONNX Runtime 初始化 + 模型解析占用约 300MB 而触发 OOM，导致整个 NeoMind 主进程崩溃。
 
 **根因**：模型加载时机错误——把「扩展可用」和「模型已加载」绑定为同一时刻，但用户可能只是安装了扩展还没绑定设备。
 
@@ -545,4 +545,4 @@ CI 流水线必须在每个目标平台上原生构建（不能用 cross-compile
 - [扩展开发 API](../7-extension-development.md)——`Extension` trait、`ExtensionMetadata`、`CapabilityContext` 的完整参考
 - [源码仓库](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/yolo-device-inference)——`extensions/yolo-device-inference/src/lib.rs`（本文所有深链指向此文件）
 
-*源仓库版本: v2.7.6 | SDK: 0.6 | 最后 audit: 2026-06-24*
+*源仓库版本: v2.12.0 | SDK: 0.7.1 (platform 0.8.1) | 最后 audit: 2026-06-24 | 最后更新：2026-12-12*

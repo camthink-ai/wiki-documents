@@ -37,7 +37,7 @@ The two schemas overlap heavily, but **extensions uniquely have `builds` / `fron
 
 | Field | Type | Required | Description | Example |
 |-------|------|----------|-------------|---------|
-| `type` | string | ext required | Artifact type. Currently fixed at `"native"` (Rust cdylib); WASM type will be added in the future | `"native"` |
+| `type` | string | ext required | Artifact type, fixed at `"native"` (Rust cdylib; WASM support was removed in NeoMind v1.2.0) | `"native"` |
 | `categories` | string[] | ext optional | Marketplace category tags array | `["weather"]` |
 | `category` | string | component optional | Single category, used by components | `"device"` |
 
@@ -83,7 +83,8 @@ Extensions with React frontend must declare the `frontend` object:
 | `default_config` | object | yes | Default config object used when user has not customized | see code block below |
 | `global_name` | string | yes | Global variable name that `bundle.js` mounts onto `window` | `"NE101CameraPanel"` |
 | `export_name` | string | yes | IIFE export name (resolution order: `global[export_name]` → `global.default` → the global itself if it's a function); usually the component function name (e.g. `MetricCard`), not necessarily the same as `global_name` | `"NE101CameraPanel"` |
-| `max_data_sources` | integer | Optional | Limits the number of bindable data sources when has_data_source is true | 12 |
+| `max_data_sources` | integer | Optional | Limits the number of bindable data sources when has_data_source is true | `12` |
+| `config_schema` | object (JSON Schema) | no | JSON Schema for the component configuration form; the runtime auto-generates the config UI from it (e.g., `metric_card`'s `metrics` array) | see [metric_card](./6-metric-card-component.md) |
 
 `default_config` example (excerpted from `ne101_camera`):
 
@@ -103,11 +104,11 @@ Extensions with React frontend must declare the `frontend` object:
 
 ## Capability Categories
 
-NeoMind implements fine-grained access control for extensions to platform features through **explicit capability declaration**. Extensions call platform capabilities via `CapabilityContext::invoke_capability(name, params)` in code; the runtime validates whether the called capability is within the extension's declared whitelist — undeclared direct calls will panic (not degrade gracefully, forcing developers to explicitly request permissions).
+NeoMind implements fine-grained access control for extensions to platform features through **explicit capability declaration**. Extensions call platform capabilities via `CapabilityContext::invoke_capability(name, params)` in code; the runtime validates whether the called capability is within the extension's declared whitelist — undeclared calls are rejected and return `{ "success": false, "error": ... }` JSON (rather than panicking).
 
 ### Complete Capability Enumeration
 
-The table below lists all variants of SDK `ExtensionCapability` — **20 named variants + `Custom`** (source: the `define_capabilities!` macro in `neomind-extension-sdk`'s `host.rs`):
+The table below lists all variants of SDK `ExtensionCapability` — **21 built-in named variants + `Custom`** (source: the `define_capabilities!` macro in `neomind-extension-sdk`'s `host.rs`):
 
 | Capability Identifier | Meaning | Typical Extensions |
 |-----------------------|---------|---------------------|
@@ -127,6 +128,7 @@ The table below lists all variants of SDK `ExtensionCapability` — **20 named v
 | `chat_session_send` | Send a message to an open chat session | Multi-turn chat extensions |
 | `chat_session_close` | Close a chat session subscription | Multi-turn chat extensions |
 | `chat_stream_cancel_turn` | Cancel a single turn within a session | Multi-turn chat extensions |
+| `llm_complete` | One-shot headless LLM completion (no chat session, no tools, optional images; added in SDK 0.8.x / NeoMind v1.5.0) | Vision / summarization extensions |
 | `rule_trigger` | Trigger automation rules | Automation extensions |
 | `device_template_register` | Register device type templates | lorawan-bridge, modbus-bridge, onvif-bridge, bacnet-bridge, opcua-bridge, uink-rms-bridge |
 | `device_register` | Register device instances | All bridge extensions |
@@ -362,8 +364,8 @@ NeoMind enforces strict security constraints on extensions and components. Viola
 
 Extensions declare required capabilities in `metadata.json`; runtime enforces validation:
 
-- Calling `device_metrics_write` without declaring it → **panic** (not graceful degradation)
-- This is intentional: forces developers to explicitly request permissions, avoiding "silent failure"
+- Calling `device_metrics_write` without declaring it → rejected, returning `{ "success": false, "error": ... }` JSON
+- This is intentional: forces developers to explicitly request permissions and surfaces missing grants via an explicit error payload (rather than silent success or process crashes)
 - Bridge extensions need `device_template_register` + `device_register` + `device_metrics_write` at startup
 
 ### Process Isolation
@@ -384,7 +386,6 @@ All extensions run in **separate processes**:
 │  Extension Runner Process       │
 │  (one per extension, isolated)  │
 │  - Native: .dylib / .so / .dll  │
-│  - WASM: wasmtime runtime       │
 │  - Crashes do not affect main   │
 └─────────────────────────────────┘
 ```
@@ -432,4 +433,4 @@ lto = "thin"
 
 ---
 
-*Last updated: 2026-06-22*
+*Last updated: 2026-12-12*

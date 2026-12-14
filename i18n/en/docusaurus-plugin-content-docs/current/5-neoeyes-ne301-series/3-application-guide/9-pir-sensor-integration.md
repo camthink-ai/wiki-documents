@@ -145,7 +145,7 @@ The dashboard shows:
 
 ### 5.3 Further Configuration
 
-For detailed NeoMind platform configuration and usage, refer to the [NeoMind Quick Start](https://wiki.camthink.ai/docs/neomind/quick-start/five-minute-guide).
+For detailed NeoMind platform configuration and usage, refer to the [NeoMind Quick Start](../../0-neomind/quick-start/1-five-minute-guide.md).
 
 ---
 
@@ -175,7 +175,7 @@ After completing all configurations above, verify the pipeline as follows:
 
 ### References
 
-- [NeoMind Quick Start](https://wiki.camthink.ai/docs/neomind/quick-start/five-minute-guide)
+- [NeoMind Quick Start](../../0-neomind/quick-start/1-five-minute-guide.md)
 
 ### PIR Sensor Specifications (Example)
 
@@ -193,4 +193,4 @@ After completing all configurations above, verify the pipeline as follows:
 
 ---
 
-*Last updated: 2026-04-02*
+*Last updated: 2026-12-12*

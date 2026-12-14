@@ -53,7 +53,7 @@ ASR 与 TTS 既能被 voice-assistant 编排，也能单独调用（语音输入
 
 ## 3. 安装扩展
 
-按场景从 **Extensions（扩展）** 页的扩展市场安装对应扩展（market 2.12+ 均可）：
+按场景从 **设置 → AI 与能力 → 扩展** 页的扩展市场安装对应扩展（market 2.12+ 均可）：
 
 | 场景 | 需安装的扩展 | 额外准备 |
 |------|------------|----------|
@@ -63,7 +63,7 @@ ASR 与 TTS 既能被 voice-assistant 编排，也能单独调用（语音输入
 
 安装步骤：
 
-1. 进入 **Extensions** 页，打开扩展市场，搜索扩展名（如 `voice-assistant`）并安装；
+1. 进入 **设置 → AI 与能力 → 扩展** 页，打开扩展市场，搜索扩展名（如 `voice-assistant`）并安装；
 2. 安装完成后回到扩展列表，确认该扩展状态为 **Running**；
 3. 这些扩展的 Rust 部分装好即用，但**各自的 Python 推理 / 编排服务是独立进程**，需要按后文步骤单独启动——扩展通过 HTTP / WebSocket 访问它们（默认端口：编排服务 9384、sensevoice-asr 9383、moss-tts-nano 9382、cosyvoice-3 9385、voice-edge-tts 9386）。
 
@@ -535,7 +535,7 @@ voice-assistant 端到端对话（PoC，后续接 Agent 做设备控制 / 信息
 流程：
 
 1. `cd extensions/voice-assistant/service && ./start.sh` 启动编排服务（9384），`curl http://127.0.0.1:9384/config` 确认就绪；
-2. Extensions 页安装 **voice-assistant**，确认 Running；
+2. **设置 → AI 与能力 → 扩展** 页安装 **voice-assistant**，确认 Running；
 3. Dashboard 添加 **VoiceAssistantCard**，配置 `wsUrl` / `language` / `voice`，保存；
 4. 点麦克风授权 → 卡片经 `start`/`ready` 握手进入 LISTENING（可直接听到 greeting 欢迎语）；
 5. 说话 → VAD 断句 → `asr_start`/`transcript` → `llm_sentence` → `tts_start` + PCM 播报 → `tts_end`/`stop`（完整帧序见 4.4）；
@@ -548,7 +548,7 @@ sensevoice-asr 把语音转文字，喂给 [AI Agent](../user-guide/6-ai-agent.m
 
 流程：
 
-1. Extensions 装 **sensevoice-asr**，`./start.sh` 起推理服务（9383），`curl /health` 确认 `{"status":"ok"}`；
+1. 在 **设置 → AI 与能力 → 扩展** 装 **sensevoice-asr**，`./start.sh` 起推理服务（9383），`curl /health` 确认 `{"status":"ok"}`；
 2. 前端（或采集脚本）用浏览器 MediaRecorder 采集录音，封装为 16-bit WAV 并 base64 编码；
 3. 调扩展命令：`POST /api/extensions/sensevoice-asr/command`，body `{"command":"transcribe","args":{"audio_base64":"…","language":"auto"}}`；
 4. 从响应取 `text`（建议按业务最短长度过滤噪声转写）；
@@ -607,4 +607,4 @@ TTS 把告警、读数、Agent 回复合成语音播报，用于展厅、产线�
 
 ---
 
-*最后更新: 2026-09-09*
+*最后更新：2026-12-12*

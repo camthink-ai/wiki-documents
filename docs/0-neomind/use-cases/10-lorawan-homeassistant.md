@@ -46,7 +46,7 @@ flowchart LR
 
 两个桥接都从扩展 Marketplace 安装（市场版本 2.12+）：
 
-1. 进入 NeoMind 的 **Extensions（扩展）** 页面，点击工具栏的 **扩展市场**（地球图标）打开 Marketplace 对话框，搜索 `lorawan-bridge`，点 **Install**；
+1. 进入 NeoMind 的 **设置 → AI 与能力 → 扩展** 页面，点击工具栏的 **扩展市场**（地球图标）打开 Marketplace 对话框，搜索 `lorawan-bridge`，点 **Install**；
 2. 同样搜索并安装 `homeassistant-bridge`；
 3. 安装完成后进入扩展详情页，确认状态为 **Running**。
 
@@ -596,4 +596,4 @@ HA 人体传感器 `binary_sensor.garden_motion` 检测到人（`state` 变为 `
 
 ---
 
-*最后更新: 2026-10-21*
+*最后更新：2026-12-12*

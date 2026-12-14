@@ -45,7 +45,7 @@ flowchart LR
 | **NeoMind platform** | v0.9.0+ | Extension host | ✅ |
 | **locate-anything extension** | v2.7.7+ | HTTP bridge + post-processing | ✅ |
 | **GPU inference server** | NVIDIA GPU | Run the LocateAnything Python service | ✅ |
-| **Local LLM** | Ollama, etc. | AI Chat backend | Optional |
+| **Local LLM** | NeoMind v1.5.0 built-in local LLM (e.g., `Spark-X2.6-1.7B`) or Ollama, etc. | AI Chat backend | Optional |
 
 ---
 
@@ -146,7 +146,7 @@ Back on the NeoMind extension detail page, run **`check_status`** to confirm the
 
 ## 4. Install and Configure the Extension
 
-Go to the **Extensions** page, install **locate-anything** from the marketplace, and in **Configuration** point `service_url` at the inference service (e.g. `http://<gpu-server-ip>:9380`).
+Go to **Settings → AI & Capabilities → Extensions**, install **locate-anything** from the marketplace, and in **Configuration** point `service_url` at the inference service (e.g. `http://<gpu-server-ip>:9380`).
 
 | Parameter | Default | Description |
 |--------|------|------|
@@ -251,4 +251,4 @@ Describe the anomaly (e.g. `scratch`, `leftover tool`, `foreign object`); after 
 
 ---
 
-*Last updated: 2026-07-13*
+*Last updated: 2026-12-12*

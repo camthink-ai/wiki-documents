@@ -9,7 +9,7 @@ sidebar_label: "weather-forecast"
 
 :::note
 
-This audit reflects market **v2.7.6** (the extension was named `weather-forecast-v2` then, now `weather-forecast`; the upstream main branch has not adopted the new folder name yet, so deep links 404 until merged). Line numbers reflect the audit snapshot — defer to the [actual code in the repository](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/weather-forecast). Since 2026-09, `src/lib.rs` has been refactored (state moved into an `Arc`-wrapped `WeatherInner`, HTTP calls via `spawn_blocking`) and the version advanced to 2.7.7; section 4.1's trade-off analysis maps to the pre-refactor code.
+This walkthrough is anchored to the market **v2.7.6** audit snapshot (the extension was named `weather-forecast-v2` then, and has since been renamed and merged into upstream `main` under `extensions/weather-forecast`). Line numbers reflect the audit snapshot — defer to the [actual code in the repository](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/weather-forecast). The source repo has since advanced to **v2.12.0** (`Cargo.toml` pins `neomind-extension-sdk = "0.7.1"`, while the main platform repo SDK is `0.8.1`), and `src/lib.rs` has been refactored (state moved into an `Arc`-wrapped `WeatherInner`, HTTP calls via `spawn_blocking`); section 4.1's trade-off analysis maps to the pre-refactor code.
 
 :::
 
@@ -30,7 +30,7 @@ It also provides a React card component for dashboard display. The entire extens
 **What you'll learn**:
 
 1. How to build extension metadata with the `ExtensionMetadata::new()` builder chain
-2. How to produce periodic metrics with `ExtensionMetricValue`
+2. How to produce periodic metrics with `metric_float!` / `ExtensionMetricValue`
 3. Why a sync HTTP client (`ureq`) is chosen over `reqwest` in the dynamic library context
 4. How to expose a React component via a Vite UMD bundle for the NeoMind dashboard loader
 
@@ -401,7 +401,7 @@ The frontend calls backend commands via `fetch('/api/extensions/weather-forecast
 
 Quantifying the blocking impact: under typical load (1 request / 30s collection cycle), Open-Meteo's 200–500ms response occupies &lt;2% of the extension thread's duty cycle.
 
-Even if multi-city parallel fetches were supported in the future, only a handful of high-concurrency scenarios would benefit from async — and the SDK's current synchronous `execute_command` contract moots that advantage. Once the host invokes `produce_metrics()` synchronously, no HTTP client — however fast — can shorten the overall call chain.
+Even if multi-city parallel fetches were supported in the future, only a handful of high-concurrency scenarios would benefit from async — while the SDK's `execute_command` contract is `async fn`, the underlying HTTP client still executes via blocking calls (or `spawn_blocking`), and the host's periodic `produce_metrics()` hook is synchronous and reads only atomic caches without making network requests — so synchronous HTTP inside a command does not slow down high-frequency metric collection.
 
 ### RwLock Wrapping `default_city` vs Mutex vs AtomicPtr
 
@@ -463,14 +463,14 @@ weather-forecast's `src/lib.rs` does **not** explicitly call `CapabilityContext:
 **Reverse example**: If weather-forecast wanted to write virtual device metrics but forgot to declare `device_metrics_write` in metadata:
 
 ```rust
-// WRONG: calling capability without declaring it
-ctx.invoke_capability("device_metrics_write", &json!({
+// WRONG: calling capability without declaring it (invoke_capability is synchronous and returns serde_json::Value directly)
+let res = ctx.invoke_capability("device_metrics_write", &json!({
     "device_id": "weather-station-1",
     "metric": "temperature",
     "value": 25.5
-})).await?;
-// Consequence: runtime panics (not graceful degradation), extension process crashes
-// See Appendix 7.2 Capability Explicit Declaration
+}));
+// Consequence: returns { "success": false, "error": ... } JSON and the write fails
+// See Appendix: Explicit Capability Declaration
 ```
 
 The correct approach is to declare required capabilities in `metadata.json` (weather-forecast doesn't need any, so this field is absent).
@@ -485,7 +485,7 @@ Verify weather-forecast's version is consistent across all locations:
 | `metadata.json` → `version` | `"2.7.6"` | Yes (build script auto-syncs) |
 | `metadata.json` → `builds` URLs | `v2.7.6` | Yes |
 
-Note: `src/lib.rs` passes `"2.0.0"` to `ExtensionMetadata::new()` — this is the **runtime API version** (SDK ABI version), distinct from the release version `2.7.6`. This is by design, not a bug.
+Note: the `"2.0.0"` passed to `ExtensionMetadata::new()` in `src/lib.rs` is the extension's own version string (which historically drifted from `Cargo.toml` during refactors), **not** the SDK ABI version; the SDK ABI version is defined by `CURRENT_ABI_VERSION = 3` and exported via the `neomind_extension_abi_version()` C FFI symbol.
 
 ### Cross-Platform Builds
 
@@ -517,7 +517,7 @@ weather-forecast is pure Rust + HTTP with no C dependencies, so all 5 targets ca
 
 **Fix**: Switched to the crates.io-published SDK version (`neomind-extension-sdk = "0.6"`), pinning the version number. Changed `Version::parse("2.0.0").unwrap()` to directly passing `"2.0.0"` as a string. Added a `test_metadata_json_matches_runtime_metadata` test that uses `include_str!("../metadata.json")` and is **intended** to catch metadata drift between Cargo.toml and metadata.json at compile time; however, the test currently asserts a `repository` field that is not present in `metadata.json` — a known source-code drift that readers should be aware of when citing it.
 
-**Lesson**: Extension SDKs must be published via crates.io, not depend on git. Every breaking change must bump the major version. Extensions should pin specific versions (`"0.6"` not `"*"`) to avoid being broken by unexpected SDK updates.
+**Lesson**: Extension SDKs must be published via crates.io, not depend on git. Every breaking change must bump the major version. New or upgraded extensions should pin a specific compatible version (the main platform repo SDK is `neomind-extension-sdk = "0.8.1"`, while the `NeoMind-Extensions` repo pins `"0.7.1"`), avoiding `"*"` so unexpected SDK updates cannot break builds.
 
 ### Best Practices Checklist
 
@@ -545,4 +545,4 @@ weather-forecast is pure Rust + HTTP with no C dependencies, so all 5 targets ca
 
 ---
 
-*Source repo version: v2.7.6 | SDK: 0.6 | Last audit: 2026-06-22*
+*Source repo version: v2.12.0 | SDK: 0.7.1 (platform 0.8.1) | Last audit: 2026-06-22 | Last updated: 2026-12-12*

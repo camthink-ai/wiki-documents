@@ -39,11 +39,21 @@ npm run dev                         # 前端（端口 5173）
 项目使用默认 `rustfmt` 和 `clippy` 配置（无自定义 `.rustfmt.toml`）。
 
 ```bash
-# 提交前必跑
-cargo fmt --all              # 格式化
-cargo clippy --all-targets   # 代码检查（必须无 warning）
-cargo test                   # 单元测试
+# 提交前必跑（一键对齐全部 CI 门禁）
+./scripts/verify-all.sh
+
+# 或分项执行 Rust 门禁
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked --features neomind-agent/test-utils
 ```
+
+> **macOS Homebrew Clippy PATH 陷阱**：`rust-toolchain.toml` 固定工具链为 `1.92.0`。若 `/opt/homebrew/bin/cargo` 排在 `PATH` 最前，会误调用 Homebrew 较新版本的 `clippy-driver` 导致额外误报。需把 toolchain bin 置前（不要再加 `+1.92.0`）：
+> ```bash
+> PATH="$HOME/.rustup/toolchains/1.92.0-aarch64-apple-darwin/bin:$PATH" \
+>   cargo clippy --workspace --all-targets --locked -- -D warnings
+> ```
+> **为什么必须带 `--features neomind-agent/test-utils`**：`behavior_tests.rs` 与 mock-LLM 测试套件受该 feature 门控，不带参数跑 `cargo test --workspace` 会跳过它们并误报全绿。
 
 关键约定：
 - 公开类型必须有文档注释（`///`）
@@ -55,9 +65,10 @@ cargo test                   # 单元测试
 
 ```bash
 cd web
-npm run lint           # ESLint + TypeScript 检查
-npm run build:check    # 类型检查 + 循环依赖检测
-npm run test           # Vitest 单元测试
+npm run lint           # ESLint 检查（--max-warnings 0，零警告基线）
+npx tsc --noEmit       # TypeScript 类型检查
+npx vitest run         # Vitest 单元测试
+npm run build:check    # 生产构建 + 循环依赖 + bundle 体积门禁
 ```
 
 关键约定（详见 `web/DESIGN_SPEC.md`）：
@@ -65,7 +76,8 @@ npm run test           # Vitest 单元测试
 - **图标**：只用 `lucide-react`，通过 `@/design-system/icons` 统一导入
 - **加载状态**：页面级用骨架屏（`LoadingState variant="page"`），按钮级用 Spinner
 - **对话框**：用 `UnifiedFormDialog`（表单）或 `FullScreenDialog`（构建器），不要用原生 `Dialog`
-- **i18n**：所有用户可见文本必须通过 `t()` 函数，不要硬编码字符串
+- **i18n**：所有用户可见文本必须通过 `t()` 函数，功能命名空间按需懒加载，不要硬编码字符串
+- **离线字体与代码行数棘轮**：禁止任何外部 CDN 字体请求（使用自托管 `@fontsource-variable/plus-jakarta-sans`）；ESLint 强制 `max-lines: 500` 棘轮规则约束新增与重构文件
 
 ## 提交信息约定
 
@@ -83,7 +95,7 @@ npm run test           # Vitest 单元测试
 | `chore` | 杂项（依赖升级、重构） | `chore: bump neomind-extension-sdk to 0.8.1` |
 | `docs` | 文档 | `docs: enrich extension management user guide` |
 | `refactor` | 重构（不改行为） | `refactor(web): unify data source config factories` |
-| `chore(release)` | 发布 | `chore(release): v1.2.2` |
+| `chore(release)` | 发布 | `chore(release): v1.5.0` |
 
 常用 scope：`web`（前端）、`devices`、`agent`、`extension`、`rules`、`api`、`cli`、`messages`、`storage`。
 
@@ -99,8 +111,10 @@ git commit -m "feat(agent): add event trigger context section to tool system pro
 3. **本地验证**：
 
 ```bash
-cargo fmt --all && cargo clippy --all-targets && cargo test
-cd web && npm run lint && npm run build:check
+./scripts/verify-all.sh
+cd web && npm run build:check
+# 发布前校验 CHANGELOG 格式
+python3 scripts/extract_changelog.py --version 1.5.0 --check
 ```
 
 4. **推送 & 开 PR**：PR 标题用 Conventional Commits 格式，描述包含：
@@ -118,30 +132,32 @@ cd web && npm run lint && npm run build:check
 
 | Job | 内容 |
 |-----|------|
-| **Frontend checks** | `npm run lint:ci` → `tsc --noEmit` → `vitest run`（单元测试） |
+| **Frontend checks** | `npm run lint`（`--max-warnings 0`）→ `npx tsc --noEmit` → `npx vitest run` → `npm run build:check` → Playwright Chromium + `node scripts/smoke-chunks.mjs` 路由 chunk 冒烟 |
 | **Skill ↔ CLI drift** | 技能清单与 CLI 命令一致性检查 |
-| **Skill parser tests** | 技能解析器测试 |
-| **Rust lint** | `cargo fmt --check` + `cargo clippy --workspace --all-targets -- -D warnings` |
-| **Rust tests** | `cargo test --workspace --locked`（全量测试） |
-| **Desktop checks** | `web/src-tauri` 编译检查（Tauri 桌面壳可编译） |
+| **llama.cpp pin sync** | `python3 scripts/check_llama_pin_sync.py` 校验 llama.cpp 版本 pin 一致性 |
+| **Skill parser tests** | `cargo test -p neomind-agent --lib skills::` |
+| **Rust lint** | `cargo fmt --all -- --check` + `cargo clippy --workspace --all-targets --locked -- -D warnings` |
+| **Rust tests** | `cargo test --workspace --locked --features neomind-agent/test-utils`（完整工作区测试） |
+| **Desktop checks** | `web/src-tauri` `cargo check --locked`（独立 workspace 编译检查） |
 | **cargo audit** | 依赖安全公告扫描 |
 
 **2. Build（`.github/workflows/build.yml`）**——发布流水线，由 **tag push 或手动触发**：
 
-| Job | 内容 | 产物 |
-|-----|------|------|
-| **Frontend** | `npm run lint` → `npm run build` | Web 前端静态文件 |
-| **Desktop** | Tauri 构建（macOS arm64 / Windows x86_64 / Linux x86_64 / Linux arm64） | 4 平台桌面安装包 |
-| **Server** | `cargo build --release`（Linux amd64 / Linux arm64 / Darwin arm64） | 3 平台服务端二进制 |
-| **Release** | 等上面 3 个 Job 全部完成后，上传产物到 GitHub Release；随后 `cleanup-releases` 自动删除旧 release（保留最新 3 个） | GitHub Release 资产 |
+| Job | 依赖与内容 | 产物 |
+|-----|-----------|------|
+| **Quality gates** | 先复用执行 `ci.yml` 全部质量门禁；门禁失败则跳过后续全部构建 | — |
+| **Frontend** | `needs: quality-gates`；`npm run build:check` | `frontend-dist` 与 `neomind-web.tar.gz` |
+| **Desktop** | `needs: build-frontend`；Tauri 构建（macOS arm64 / Windows x86_64 / Linux x86_64 / Linux arm64） | 4 平台桌面安装包 |
+| **Server** | `needs: quality-gates`；`cargo build --release`（Linux amd64 / Linux arm64 / Darwin arm64），Linux amd64 执行 native capability IPC 冒烟测试（`capability_e2e_test`），Linux 剥离并打包独立 `*-debug-symbols.tar.gz` | 3 平台服务端二进制 + Linux 调试符号包 |
+| **Release** | `needs: [build-frontend, build-desktop, build-server]`；上传产物到 GitHub Release；随后 `cleanup-releases` 自动删除旧 release（保留最新 3 个） | GitHub Release 资产 |
 
-> 前三个构建 Job 并行执行，Release / cleanup 依次在它们之后运行。
+> `build-frontend` 与 `build-server` 在 `quality-gates` 通过后并行执行；`build-desktop` 依赖 `build-frontend`；`release` / `cleanup-releases` 在三个构建 Job 完成后依次执行。
 
 ## 测试要求
 
 | 测试类型 | 命令 | 何时跑 |
 |----------|------|--------|
-| Rust 单元测试 | `cargo test` | 每次改 Rust 代码后 |
+| Rust 单元测试 | `cargo test --workspace --locked --features neomind-agent/test-utils` | 每次改 Rust 代码后 |
 | Rust 集成测试 | `cargo test -- --ignored` | 涉及真实 LLM 调用时（需 `--ignored` 标志） |
 | 前端单元测试 | `cd web && npm run test` | 每次改前端代码后 |
 | 前端 E2E | `cd web && npm run test:e2e` | 改用户交互流程时 |
@@ -167,4 +183,4 @@ cd web && npm run lint && npm run build:check
 
 ---
 
-*最后更新: 2026-09-09*
+*最后更新：2026-12-12*

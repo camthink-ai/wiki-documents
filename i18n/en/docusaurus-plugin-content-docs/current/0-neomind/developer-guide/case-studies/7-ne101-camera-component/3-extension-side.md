@@ -24,7 +24,7 @@ The most easily misunderstood fact about ne101_camera is this: although it looks
 
 `processingEnabled` is the master switch (default false, so out of the box the component is a pure camera-view widget), and `processingExtensionId` is the extension-id slot (default empty string = no extension selected = no processing). When the user toggles the switch on in `AdvancedPanel` and picks an extension (say `locate-anything`) from the dropdown, the component's `generateTransformJsCode` writes that extension id into the generated Transform's `extensions.invoke()` call, and the platform — when the Transform runs in the controller sandbox — routes the call to the extension's HTTP/RPC endpoint.
 
-This "component + pluggable extension" contract is the **template** for AI reuse across the NeoMind ecosystem: one component, N inference backends. The same ne101_camera component, paired with `locate-anything`, becomes "open-vocabulary object detection"; paired with `ocr-device-inference`, it becomes "OCR text recognition"; paired with `yolo-device-inference`, it becomes "edge-device YOLOv8 inference". The component never needs to know how those extensions are implemented internally — only how to invoke them and how to normalize their responses (see [4.3](./4-data-contract.md)).
+This "component + pluggable extension" contract is the **template** for AI reuse across the NeoMind ecosystem: one component, N inference backends. The same ne101_camera component, paired with `locate-anything`, becomes "open-vocabulary object detection"; paired with `ocr-device-inference`, it becomes "OCR text recognition"; paired with `yolo-device-inference`, it becomes "device-image YOLOv8 inference". The component never needs to know how those extensions are implemented internally — only how to invoke them and how to normalize their responses (see [4.3](./4-data-contract.md)).
 
 **Why "pluggable extension" beats "baked-in AI"**: if the component shipped its own YOLO model (say, embedding onnxruntime-web + yolov8n.weights into the bundle), three serious consequences would follow.
 
@@ -46,7 +46,7 @@ graph LR
     SLOT["processingExtensionId<br/>user selects in AdvancedPanel"]
     E1["locate-anything<br/>open-vocabulary detection"]
     E2["image-analyzer<br/>server-side YOLOv8"]
-    E3["yolo-device-inference<br/>on-device YOLOv8"]
+    E3["yolo-device-inference<br/>NeoMind host YOLOv8 inference"]
     E4["ocr-device-inference<br/>PaddleOCR text recognition"]
 
     COMP --> SLOT
@@ -78,7 +78,7 @@ The responsibilities of these four extensions are:
 
 - **`locate-anything`** — a Grounding-DINO-style open-vocabulary detector that supports free-text descriptions like "find a cat" or "find a red car" (phrase). It is the most capable of the four, with the most modes (5).
 - **`image-analyzer`** — server-side YOLOv8 object detection with a fixed class set (COCO 80 classes). No phrase input required; suitable for "count heads" or "count vehicles" scenarios.
-- **`yolo-device-inference`** — on-device YOLOv8 inference. Functionally similar to `image-analyzer` but the inference runs on the NE101 device itself rather than on the server, yielding lower latency and zero server-GPU cost.
+- **`yolo-device-inference`** — YOLOv8 inference extension running on the NeoMind edge host/server to process images uploaded by NE101 (NOT on the NE101 camera MCU firmware itself). Functionally similar to `image-analyzer`, it exposes a dedicated command and response schema tailored for device-uploaded captures.
 - **`ocr-device-inference`** — PaddleOCR text recognition. Returns text blocks with polygon bounding boxes, for "license plate recognition" or "signage text extraction" use cases.
 
 This whitelist is consumed by the extension-loading logic in `AdvancedPanel`, at [`bundle.js` L1488-L1491](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1488-L1491). The component calls `window.neomind.listExtensions()` to fetch the list of all installed extensions on the platform, then filters with the whitelist:
@@ -429,4 +429,4 @@ The seven design decisions on this page are consolidated below, each with the ch
 
 ---
 
-*Last updated: 2026-06-23*
+*Last updated: 2026-12-12*

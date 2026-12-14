@@ -277,7 +277,7 @@ With the four services up, head back to NeoMind to configure the remote sidecar 
 
 ## 5. Configure the NeoMind extension (remote mode)
 
-After installing the **deepstream** extension in NeoMind, switch it to remote mode in **Configuration** and point it at the NG4500:
+After installing the **deepstream** extension under **Settings → AI & Capabilities → Extensions**, switch it to remote mode in **Configuration** and point it at the NG4500:
 
 | Parameter | Value | Description |
 |--------|------|------|
@@ -292,9 +292,9 @@ After installing the **deepstream** extension in NeoMind, switch it to remote mo
 
 On save, the extension connects to the sidecar over TCP.
 
-Install and configure (open the marketplace → install the extension → switch to remote mode):
+Install and configure (open **Settings → AI & Capabilities → Extensions** → open the marketplace → install the extension → switch to remote mode):
 
-![Opening the marketplace](https://resources.camthink.ai/wiki/img/neomind/use-cases/deepstream-ng4500/01-open-market.png)
+![Opening the marketplace](https://resources.camthink.ai/NeoMind/v150/extensions-marketplace.png)
 
 ![Installing the deepstream extension](https://resources.camthink.ai/wiki/img/neomind/use-cases/deepstream-ng4500/02-install.png)
 
@@ -336,6 +336,8 @@ Add the DeepStream panel and a video stream:
 
 ## 8. Typical Scenarios
 
+### Scenario 1: Campus Perimeter Intrusion Detection
+
 - **People / vehicle counting**: multi-entrance cameras with real-time counts and time-of-day distribution.
 - **Line-crossing counting**: draw a line at a gate / doorway for bidirectional (in/out) counting.
 - **Zone intrusion alerts**: define a forbidden ROI; a target entering raises an event → automation push.
@@ -343,7 +345,23 @@ Add the DeepStream panel and a video stream:
 
 ---
 
-## 9. Appendix
+## 9. Troubleshooting
+
+### Troubleshooting Quick Reference
+
+The most common pitfalls during deployment and operation (all from field experience):
+
+| Symptom | Cause | Solution |
+|---------|-------|----------|
+| `nvinfer` OOMs immediately at startup | Building an INT8 engine on Orin at runtime runs out of memory during tactic selection | Pre-build an FP16 engine with `trtexec` so runtime only deserializes |
+| sidecar configuration does not take effect | `models_dir` ends with `/`, breaking `os.path.dirname()` path resolution | Remove the trailing slash |
+| Garbled / missing RTSP stream over UDP | Network blocks UDP traffic | Force RTSP over TCP (`rtsp_transport: tcp`) |
+| sidecar fails to start | `iptable_raw` kernel module is missing | Load the module or enable it per your distro's instructions |
+| Extension cannot connect to sidecar | Wrong TCP bridge host/port (`9556`) | Verify `rtsp_port`/`snapshot_port` with the `hello` handshake message (JSONL over TCP) |
+
+---
+
+## 10. Appendix
 
 ### Related docs
 
@@ -356,4 +374,4 @@ Add the DeepStream panel and a video stream:
 
 ---
 
-*Last updated: 2026-07-24*
+*Last updated: 2026-12-12*

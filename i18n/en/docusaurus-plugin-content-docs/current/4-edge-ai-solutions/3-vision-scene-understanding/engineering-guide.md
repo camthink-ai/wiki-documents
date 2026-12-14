@@ -109,11 +109,11 @@ Vision capability comes from the LLM backend — **local or cloud, either or bot
 
 **Option 1: built-in model vision component (recommended to start; data stays local)**
 
-**MiniCPM-V-4.7-1B** in the built-in model catalog is a dedicated vision model (0.7 GB, official Q4_K_M quant + F16 projector, resident alongside the main model):
+**MiniCPM-V-4.7-1B** in the built-in model catalog is a lightweight vision companion (`0.67 GB (+901 MB mmproj)`, min 2.4 GB RAM) that runs on a separate port alongside the default **Spark-X2.6-1.7B** main model. Built-in alternatives also include **LFM3-VL-2B** (`1.10 GB + 203 MB mmproj`, min 3 GB RAM) and the all-in-one **Qwen3.5-4B** (`2.74 GB + 672 MB mmproj`, min 4.8 GB RAM):
 
-1. NeoMind Web → LLM Backends → pick MiniCPM-V-4.7-1B on the **Built-in Model** card for a one-click download (also selectable in the onboarding wizard)
-2. Once downloaded, the platform automatically spawns a llama.cpp vision instance (main model + mmproj projector) with **Multimodal enabled** — zero configuration
-3. [AI Chat](../../neomind/user-guide/ai-chat) can then take uploaded images, and vision Agents can bind it to analyze camera footage; `llm test` verifies connectivity
+1. Open **Settings → AI & Capabilities → LLM Backends** → **Built-in Model** card, pick **MiniCPM-V-4.7-1B** (or **LFM3-VL-2B** / **Qwen3.5-4B**) for a one-click download
+2. Once downloaded, the platform automatically spawns a `llama.cpp` vision instance (main model + `mmproj` projector) with **Multimodal enabled** — zero configuration
+3. [AI Chat](../../neomind/user-guide/ai-chat) can then take uploaded images, and vision Agents can bind it to analyze camera footage; `neomind llm test` verifies connectivity
 
 **Option 2: local Ollama (when Ollama is already deployed)**
 
@@ -123,9 +123,9 @@ Vision capability comes from the LLM backend — **local or cloud, either or bot
 ollama pull minicpm-v   # or llava, etc.
 ```
 
-2. NeoMind Web → LLM Backends → add an Ollama backend and select the model
+2. Open **Settings → AI & Capabilities → LLM Backends** → add an Ollama backend and select the model
 3. NeoMind auto-detects multimodal capability; if detection is wrong, flip the **Multimodal** switch on the backend detail page manually
-4. Run `llm test` to verify connectivity, then set the small vision model as default — bind a stronger cloud backend for complex-analysis Agents
+4. Run `neomind llm test` to verify connectivity, then set the small vision model as default — bind a stronger cloud backend for complex-analysis Agents
 
 **Option 3: cloud VLM (stronger reasoning; requires internet)**
 
@@ -133,15 +133,15 @@ ollama pull minicpm-v   # or llava, etc.
 
 > Each Agent binds its own LLM backend (decoupled from Chat) — a common mix: inspection Agents on a local small vision model for cost, anomaly-review Agents on a cloud large model for quality.
 
-Option 2 in action: an Ollama backend running local `minicpm-v`, with multimodal capability auto-detected by NeoMind (the "eye" badge on the card) — no API key, data never leaves the box.
+**Settings → AI & Capabilities → LLM Backends** groups Built-in Model, Ollama, llama.cpp and Cloud AI backends into cards — local models never send data off-box:
 
-<img src="https://resources.camthink.ai/NeoMind/llm-image-solution/llm-backend-ollama.png" alt="LLM Backends page: Local MiniCPM-V (Ollama) instance with multimodal auto-detected, endpoint pointing at local Ollama" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/settings-llm-list.png" alt="Settings → AI & Capabilities → LLM Backends: Built-in Model, Ollama, llama.cpp and Cloud AI instances" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
 ### 5.3 Onboard Cameras
 
 1. Confirm the built-in **ne101_camera** component is available on the platform (receives reported images)
 2. Add devices with the `ne101_camera` / `ne301_camera` device-type templates, bind them to a project, and note the **MQTT Server Address** and **Data Reporting Topic**
-3. Configure reporting on each camera: NE101 — long-press the capture button to open the AP, then fill the MQTT details in its Web UI; NE301 / NE302 — configure on the MQTT reporting page of their web consoles. See the [NE101](../../neoeyes-ne101-series/quick-start) / [NE301](../../neoeyes-ne301-series/quick-start) / [NE302](/docs/neoeyes-ne302-series/ne302-quick-start) quick starts for specifics
+3. Configure reporting on each camera: NE101 — long-press the capture button to open the AP, then fill the MQTT details in its Web UI; NE301 / NE302 — configure on the MQTT reporting page of their web consoles. See the [NE101](../../neoeyes-ne101-series/quick-start) / [NE301](../../neoeyes-ne301-series/quick-start) / [NE302](../../neoeyes-ne302-series/ne302-quick-start) quick starts for specifics
 4. Reported devices appear in the pending list; approve to complete onboarding
 
 Three cameras onboarded in the demo — one NE301 watching the site's east work area, two NE101s covering a store aisle and a waste collection point:
@@ -152,14 +152,20 @@ Every reported frame lands as the device's `image` metric (URL reference to the 
 
 <img src="https://resources.camthink.ai/NeoMind/llm-image-solution/device-detail-ne301.png" alt="NE301 device detail: image metric thumbnail and Command Control (Capture / Sleep)" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-### 5.4 Create the Image-Understanding Agent
+### 5.4 Create the Image-Understanding Agent (V2 BuilderShell)
 
-Go to **Agents** and create an Agent (full field reference in [AI Agent](../../neomind/user-guide/ai-agent)). Choose the execution form by business shape:
+Open **Agents** and click **Create AI Agent** to launch the 3-step **BuilderShell** editor (full contract reference in [AI Agent](../../neomind/user-guide/ai-agent)). Select the **`vision`** or **`metric_writeback`** template in the left rail and bind the vision LLM backend configured in 5.2, then complete the three steps:
 
-**Recommended: Structured mode — results land directly as metrics**
+**Step 1: Mission & Input Contract (`InputContract`)**
 
-1. Set **Execution Mode** to `Structured` and bind the camera device (image data source)
-2. Define the **output fields** schema — each field has a name, type (Number / Text / Boolean / Enum), unit and description:
+1. Bind the camera image metric in **`InputContract`** (`device_metric` pointing to the camera's `image` metric, or `whole_device` for the latest device snapshot) with explicit authorized reads and freshness policy
+2. Write the **`user_prompt`** with analysis requirements and judgment criteria (examples in Section 6)
+
+**Step 2: Actions & Output Contract (`ToolPolicy` / `ControlledAction[]` / `OutputContract`)**
+
+1. **`ToolPolicy`**: set to **`disabled`** for pure structured vision extraction (the host `InputPipeline` deterministically injects the image before inference — fastest, lowest token cost), or choose **`scoped`** / **`unrestricted`** (up to **12 tool rounds**) when the Agent needs to query history or investigate further
+2. **`ControlledAction[]` (optional)**: declare device commands gated on fresh, complete `depends_on` input evidence
+3. **`OutputContract`**: define structured fields in `fields[]` (name, type, unit, description and `depends_on`), and enable **`publish`** (emits **`ai:{agent_id}:{field}`** virtual metrics) and/or **`write_targets[]`** (writes metrics directly back to the camera device):
 
 | Field | Type | Unit | Description (injected into the prompt) |
 |---|---|---|---|
@@ -167,44 +173,40 @@ Go to **Agents** and create an Agent (full field reference in [AI Agent](../../n
 | `violation` | Enum: none, no_helmet, no_vest | — | Violation type: none / no helmet / no vest |
 | `scene_summary` | Text | — | One-sentence description of site activity |
 
-3. Write the **User Prompt** with analysis requirements and judgment criteria (examples in Section 6)
-4. Schedule as **Event** (analyze on every new frame) or **Cron** (sampled polling; 6-field expression, e.g. `0 */30 * * * *` every 30 minutes)
-5. Bind the vision backend from 5.2 as the LLM Backend, save — the Agent turns Active
+**Step 3: Schedule, Guardrails & 3-Way Notifications (`TriggerSpec` / `PacingPolicy` / `NotifyPolicy`)**
 
-Each run: images injected as multimodal messages → single constrained inference → fields schema-validated → written as **`ai:{agent_id}:{field}` virtual metrics** ready for dashboards.
+1. **`TriggerSpec`**: choose **`event`** (analyze on every new frame), **`interval`** (fixed seconds), or a standard **5-field Cron** expression (e.g. `*/30 * * * *` every 30 minutes) with explicit IANA timezone
+2. **`PacingPolicy` guardrails**: configure `burst_merge_secs`, `max_runs_per_day`, and `failure_threshold` (default `3`)
+3. **3-way `NotifyPolicy`**: toggle **`on_complete`**, **`on_alert`**, and **`on_failure`** independently
 
-The demo environment created three structured Agents this way — Site Safety Patrol, Shelf Audit and Bin Fill Check — all Event-triggered, all bound to the same local vision model:
+On every run, the host `InputPipeline` injects the frame → constrained inference and schema validation run → results land via `OutputContract` as **`ai:{agent_id}:{field}` virtual metrics** and `write_targets[]` ready for dashboards.
 
-<img src="https://resources.camthink.ai/NeoMind/llm-image-solution/agents-list.png" alt="Agents page: three structured Agent cards, each showing a 100% success rate" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+The Agents list gives a unified view of all vision Agents, their status, trigger summary and execution stats:
 
-The Agent detail page concentrates the structured definition: User Prompt, Output fields (each field is one `ai:{agent}:{field}` data source), Schedule (event) and the bound vision model:
+<img src="https://resources.camthink.ai/NeoMind/v150/agents-list.png" alt="Agents page: cards showing status, trigger summary and execution stats" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-<img src="https://resources.camthink.ai/NeoMind/llm-image-solution/agent-detail-site.png" alt="Site Safety Patrol detail: 5/5 successful runs, output fields, schedule and model binding" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+In `BuilderShell` Step 1, configure identity, model, template, `user_prompt`, and `InputContract` while the right aside shows live `EffectivePlanPreview`:
 
-**Alternative: Focused / Free event mode — more flexible analysis**
-
-- Bind the camera device + Event trigger; images are injected automatically; the Agent can chain tools (query history, send notifications, run commands) with conclusions recorded in execution history
-- Fits composite "judge + act" tasks (e.g. violation detected → query recent device data → send a Feishu alert)
-- To store results as metrics, parse the output JSON into virtual metrics with [Data Transforms](../../neomind/user-guide/7b-data-transforms)
+<img src="https://resources.camthink.ai/NeoMind/v150/agent-editor-step1.png" alt="Agent V2 BuilderShell Step 1: left rail (model & templates), Mission & InputContract, right EffectivePlanPreview" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
 ### 5.5 Integration Test (four checks)
 
-Verify in order; if one fails, troubleshoot that stage first:
+Before saving, click the read-only **Dry Run** button at the bottom of `BuilderShell` to verify input collection, VLM inference and `OutputContract` fields (zero side effects, no formal history written, no notifications sent). After saving and activating, verify in order; if one fails, troubleshoot that stage first:
 
 1. **Capture arrival**: trigger a capture manually; the image shows up in the camera component and device data
-2. **Agent run**: Agent detail → Execute Now; an execution record appears and completes. On failure, read `error` (common causes: backend Multimodal off, model is not a vision model)
-3. **Metric landing**: `ai:{agent_id}:*` virtual metrics appear under devices/metrics with fresh data points
+2. **Agent run**: Agent detail → **Execute Now** (or wait for a new frame); an execution record appears and completes in the Execution Evidence Panel. On failure, check the failure node (common causes: backend Multimodal off, model is not a vision model)
+3. **Metric landing**: `ai:{agent_id}:*` virtual metrics (or `write_targets[]` metrics) appear under devices/metrics with fresh data points
 4. **Dashboard rendering**: add a metric card on a dashboard; values refresh with each capture
 
 All four passing = the pipeline is accepted.
 
-Integration-test records from the demo: 5 consecutive Completed runs (8–10 s each on a local 1B vision model):
+Steps 2 and 3 in `BuilderShell` configure `ToolPolicy`, `ControlledAction[]`, `OutputContract`, `TriggerSpec`, `PacingPolicy`, and 3-way `NotifyPolicy`, with **Dry Run** available right in the footer:
 
-<img src="https://resources.camthink.ai/NeoMind/llm-image-solution/agent-history-site.png" alt="Execution history: runs #1–#5 all Completed in 8.3–10.4 s" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/agent-editor-step2-3.png" alt="Agent V2 BuilderShell Steps 2 & 3: ToolPolicy, OutputContract, TriggerSpec, PacingPolicy and 3-way NotifyPolicy" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-Opening any run replays the full analysis: the input includes the captured frame, the output is schema-validated JSON with a confidence score, and a note confirms the fields were published as virtual metrics — full auditability in action:
+Opening the Agent detail panel displays the contract summary and the Execution Evidence Panel — input sources with freshness, schema-validated structured outputs, alert verdicts, and published virtual metrics for full auditability:
 
-<img src="https://resources.camthink.ai/NeoMind/llm-image-solution/agent-execution-detail.png" alt="Run #5 detail: input frame, structured JSON output person_count=1 / violation=none, confidence 95%, 4 fields published as ai: virtual metrics" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/agent-detail.png" alt="Agent detail panel: contract summary, Execution Evidence Panel, collected inputs and structured output" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
 ### 5.6 Build the Dashboard
 
@@ -233,7 +235,7 @@ Three destinations for analysis results, use as needed:
 |---|---|---|
 | **Virtual metrics** (time-series store) | Structured fields (`ai:{agent_id}:*`) | Trend charts, period comparisons, alert rules, dashboard cards |
 | **Execution records** (JSON) | Full reasoning chain: collect → analyze → decide → conclude + timing | Tracing a single conclusion, audits, prompt tuning |
-| **Agent memory** | Journal summaries and knowledge files | Cross-run context (site baselines, historical events) |
+| **System memory & knowledge** | System memory files `USER.md` / `KNOWLEDGE.md` / `PROCEDURES.md` (configured in **Settings → AI & Capabilities → Agent & Memory**) and execution context | Cross-session and cross-run site baselines, procedures, and historical facts |
 
 - **Original captures**: stored on the NG4500; retention is controlled in data-retention settings with automatic cleanup
 - **Suggested three-block dashboard**: latest-status card (latest conclusion + time), metric trend chart (violations / state distribution), image stream (camera component live view + capture history); see [Using Dashboards](../../neomind/user-guide/use-dashboard)
@@ -254,7 +256,7 @@ Three destinations for analysis results, use as needed:
 
 Prompt quality drives analysis quality. Three principles: **role + judgment criteria + output requirements**, and explicitly allow "say uncertain when uncertain" to suppress hallucination.
 
-**Example 1: construction site safety inspection (Structured + Event)**
+**Example 1: construction site safety inspection (`metric_writeback` / `vision` template + Event)**
 
 ```text
 You are a site safety inspector. Analyze the workers in the frame:
@@ -266,7 +268,7 @@ You are a site safety inspector. Analyze the workers in the frame:
    never guess.
 ```
 
-**Example 2: retail shelf audit (Structured + Cron every 2 hours)**
+**Example 2: retail shelf audit (`vision` template + 5-field Cron `0 */2 * * *` every 2 hours)**
 
 ```text
 You are a store compliance auditor. Analyze the shelf image against the
@@ -278,18 +280,19 @@ planogram standard:
    in the summary.
 ```
 
-**Example 3: anomaly review + linked alert (Focused/Free + Event)**
+**Example 3: warehouse anomaly review + linked alert (`scoped` / `unrestricted` ToolPolicy + Event)**
 
 ```text
 You are a warehouse monitoring operator. Analyze the frame just reported:
 1. Determine whether an anomaly exists (fire signs, heavy smoke, a fallen
    person, blocked aisles);
 2. If suspected: query this device's metrics from the last hour to
-   cross-check; on confirmation, send an alert message (title includes
-   site name and anomaly type);
+   cross-check; on confirmation, output an alert verdict via OutputContract
+   (or trigger ControlledAction / NotifyPolicy);
 3. If normal or unconfirmed: record briefly, no alert;
-4. If the journal shows an alert for the same event within the last 10
-   minutes, do not send again.
+4. Check system memory (USER.md / KNOWLEDGE.md / PROCEDURES.md) and execution
+   records for recent handling status, and rely on PacingPolicy cooldowns so
+   the same event is not alerted repeatedly.
 ```
 
 Tuning experience: too many false positives → tighten judgment criteria, add "output the conservative value when uncertain"; too many misses → relax thresholds, raise capture frequency; drifting outputs → check that output-field descriptions match the prompt's criteria.
@@ -300,9 +303,9 @@ Tuning experience: too many false positives → tighten judgment criteria, add "
 |---|---|---|
 | Capture frequency | Status checks every 5–30 min; event-driven at entrances | Frequency × points = VLM call volume, linear |
 | Local VLM throughput | 4B-class models: seconds per frame (host-dependent) | Start pilots with low-frequency Cron, observe latency, then scale |
-| Structured Agent limits | Merge window defaults to 30s; daily call cap available | Auto-pauses at the daily cap; circuit breaker after consecutive failures keeps last good values |
-| Image size | ≤ 10MB per frame; auto-scaled to 1280px before analysis | Fine distant detail (small text) requires closer placement |
-| Execution timeout | Agent runs capped at 5 minutes | Structured single inference defaults to a 60s timeout |
+| Agent guardrails (`PacingPolicy`) | `burst_merge_secs` merge window (defaults to 30s), `max_runs_per_day`, `failure_threshold` (default `3`) | Auto-pauses at the daily cap; circuit breaker after consecutive failures keeps last good values |
+| Image size | `<= 10MB` per frame; auto-scaled to 1280px before analysis | Fine distant detail (small text) requires closer placement |
+| Execution limits & timeout | Agent runs capped at 5 minutes; `scoped` / `unrestricted` capped at 12 tool rounds | Set `ToolPolicy` to `disabled` for pure structured extraction without tool-loop overhead |
 | Data retention | Images and metrics cleaned per retention policy | Long-term archive via Data Push / OpenAPI offload |
 
 Cost experience: local Ollama models have zero marginal cost — ideal for high-frequency inspection; cloud VLMs bill per call — ideal for low-frequency deep review. Mix them per Agent as needed.
@@ -318,4 +321,4 @@ Cost experience: local Ollama models have zero marginal cost — ideal for high-
 - [Solution Description](solution-description)
 - [NeoMind use case: camera AI pipeline and Agent vision analysis](../../neomind/use-cases/camera-ocr)
 - [AI Agent guide](../../neomind/user-guide/ai-agent) · [Configure LLM backends](../../neomind/user-guide/configure-llm)
-- [NeoEyes NE101](../../neoeyes-ne101-series/overview) · [NE301](../../neoeyes-ne301-series/overview) · [NE302](/docs/neoeyes-ne302-series/ne302-overview)
+- [NeoEyes NE101](../../neoeyes-ne101-series/overview) · [NE301](../../neoeyes-ne301-series/overview) · [NE302](../../neoeyes-ne302-series/ne302-overview)

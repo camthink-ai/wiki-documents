@@ -1,12 +1,13 @@
 ---
-description: NeoMind is an edge-deployed AI platform for IoT that runs LLM-powered agents directly on your hardware, connects to devices via MQTT/BLE/Webhook, automates responses through a rule engine, and visualizes everything on real-time dashboards.
+description: "NeoMind is an edge-deployed AI platform for IoT that runs LLM-powered agents directly on your hardware, connects to devices via MQTT/BLE/Webhook, automates responses through a rule engine, and visualizes everything on real-time dashboards."
 keywords: [NeoMind, edge AI, IoT platform, AI agent, device management, automation]
 tags: [NeoMind, Product Overview]
+sidebar_label: "What is NeoMind?"
 ---
 
 # What is NeoMind?
 
-NeoMind is an **edge-deployed AI platform** that brings intelligence to IoT. It runs LLM-powered agents directly on your hardware, connects to devices via MQTT / BLE / Webhook, automates responses through a rule engine, and visualizes everything on real-time dashboards — all without relying on cloud services.
+NeoMind is an **edge-deployed AI platform** that brings intelligence to IoT. It runs LLM-powered agents directly on your hardware, connects to devices via MQTT / BLE / Webhook, automates responses through a rule engine, and visualizes everything on real-time dashboards — all without relying on cloud services (even UI fonts are bundled locally with zero external CDN dependencies).
 
 **Key idea**: Talk to your devices in natural language. The AI understands your intent, queries device states, creates automation rules, and takes action autonomously.
 
@@ -16,11 +17,11 @@ Three core surfaces of NeoMind — manage your devices, visualize your data, and
 
 <div style={{display: 'flex', flexDirection: 'column', gap: '16px'}}>
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/devices-overview.png" alt="Device management — unified MQTT/BLE/Webhook devices" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/devices-list.png" alt="Device management — unified MQTT/BLE/Webhook devices" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/dashboard-overview.png" alt="Real-time dashboard — drag-and-drop builder, WebSocket live updates" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/dashboard-overview.png" alt="Real-time Dashboard 2.0 — 27 built-in widgets, Host & System Monitor template, WebSocket live updates" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/chat-overview.png" alt="AI Chat — query devices and create automations in natural language" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/chat-conversation.png" alt="AI Chat — query devices, create automations, and invoke skills in natural language" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
 </div>
 
@@ -28,21 +29,21 @@ Three core surfaces of NeoMind — manage your devices, visualize your data, and
 
 ## Product Architecture
 
-NeoMind uses a **single-process, multi-layer** architecture — all core capabilities are packaged in one process, with no external database or message broker required. The built-in model is downloaded on demand with its inference server spawned automatically by the platform, and extensions run in mutually isolated processes.
+NeoMind uses a **single-process, multi-layer** architecture — all core capabilities are packaged in one process, with no external database or message broker required. Built-in models are downloaded on demand with their inference servers spawned automatically by the platform (`llama.cpp` and Rockchip RKNN3 NPU runtimes), and extensions run in mutually isolated processes.
 
 ```mermaid
 flowchart TB
-    CLIENT["Web · Desktop · CLI · Mobile-adaptive"]
+    CLIENT["Web (0-CDN Offline) · Desktop · CLI · Mobile-adaptive"]
     IM["IM Bridges<br/>Telegram · Feishu"]
-    CHAT["AI Chat<br/>conversational · tool calls"]
-    AGENT["AI Agent<br/>scheduled · event · structured"]
-    LLM["LLM Backends<br/>Built-in (incl. vision) · Ollama · Cloud"]
-    MEM["Memory & Skills"]
-    DASH["Dashboards · Data Visualization"]
+    CHAT["AI Chat<br/>conversational · /skill · @mentions"]
+    AGENT["AI Agent V2<br/>Scheduled · Event · Structured"]
+    LLM["LLM Backends<br/>Built-in (llama.cpp / RKNN3) · Ollama · Cloud"]
+    MEM["Memory & Self-Evolving Skills"]
+    DASH["Dashboard 2.0 · 27 Built-in Widgets"]
 
     API["REST API :9375"]
     MQTT["MQTT Broker :1883"]
-    STORE[("Telemetry & Device Storage<br/>redb")]
+    STORE[("Telemetry & Device Storage<br/>redb (weekly shards)")]
     AUTO["Rule Engine · Transforms<br/>Data Push · Notifications"]
 
     EXT["Extensions — Process Isolated<br/>Vision AI · OCR · Voice · Industrial Protocols"]
@@ -56,7 +57,7 @@ flowchart TB
     AGENT --> LLM
     AGENT --> MEM
     CHAT -->|tool calls| API
-    AGENT -->|structured output| STORE
+    AGENT -->|metric write-back / structured output| STORE
 
     DEV -->|MQTT| MQTT
     DEV -.->|Webhook / BLE| API
@@ -86,13 +87,13 @@ flowchart TB
 
 :::tip Four Design Philosophies
 
-1. **Single-Process, Self-Contained** — API, MQTT broker, storage, rule engine, and data push all live in one main process; the built-in model's inference server (llama-server) is spawned on demand as a child process, and vision models automatically get a vision companion. A single `cargo run` and everything is ready. No Docker compose, no external dependencies.
+1. **Single-Process, Self-Contained** — The API server, MQTT broker, weekly-sharded storage, rule engine, and data push share one main process. Built-in inference (`llama.cpp` or Rockchip RKNN3) spawns on demand as a child process—no Docker Compose or external services needed.
 
-2. **Edge-First, Cloud-Optional** — The default local LLM is the built-in model (one-click download, ready out of the box; Ollama / llama.cpp / cloud backends also supported) for 100% offline operation — data never leaves your LAN. When you need more power, switch to cloud models (OpenAI / Claude / GLM) with one click.
+2. **Edge-First, Cloud-Optional** — Built-in local models download with one click alongside locally bundled frontend assets (zero CDN), enabling 100% offline LAN operation. Switch to dual-protocol cloud models anytime you need extra power.
 
-3. **Small Models, Reliable Execution** — The platform wraps local small models (4B-class) in a full set of execution guardrails: the three agent execution shapes share one runtime, outputs are schema-validated into verifiable structured data, narration guards prevent "said but not done", and failure circuit breakers with self-healing keep unattended agents from running degraded. Runnable at the edge — and reliable.
+3. **Small-Model Execution Guardrails** — Explicit data inputs, upstream `ai:` chaining, metric write-back, dry-run previews, tool-graph safety gates, and circuit breakers keep unattended edge agents reliable.
 
-4. **Crash-Isolated, Capability-Authorized Extensions** — Extensions are loaded by a dedicated extension-runner process (FFI), talk to the main service over an event stream, and are granted system interfaces by capability. A YOLO extension crashes? The main service and other extensions are completely unaffected.
+4. **Crash-Isolated, Capability-Authorized Extensions** — Extensions load as native libraries in isolated processes and receive only declared permissions. If one extension crashes, the main server and all other extensions keep running.
    :::
 
 > Want to go deeper into each layer's design? Read [Core Concepts](../concepts/2-core-concepts.md) — full breakdown of the data lifecycle, extension model, and agent execution loop.
@@ -103,42 +104,53 @@ flowchart TB
 
 | Feature | Description |
 |---------|-------------|
-| **Fully self-contained** | Embedded MQTT broker, redb storage, no external database or broker to install |
+| **Fully self-contained** | Embedded MQTT broker, weekly-sharded `redb` storage, locally bundled frontend fonts — no external database, broker, or CDN required |
 | **Type-safe end-to-end** | Rust backend with compile-time guarantees; agent CLI commands dispatch in-process with structured data, no fragile string parsing |
-| **Crash-proof extensions** | Extensions run in isolated processes with capability-based permissions; a misbehaving extension never takes down the server |
-| **Cloud-optional** | The default local LLM is the built-in model (one-click download, ready out of the box; Ollama / llama.cpp also supported) for 100% offline operation, or connect cloud models when you need more power |
+| **Crash-proof extensions** | Native extensions run in isolated processes with capability-based permissions; a misbehaving extension never takes down the server |
+| **Cloud-optional** | The default local LLM is the built-in model (one-click download, ready out of the box; Ollama / llama.cpp also supported) for 100% offline operation, or connect dual-protocol cloud models when you need more power |
 
 ## Core Capabilities
 
 ### AI Intelligence
-- **Built-in local AI, zero setup** — one-click catalog model download on the backend card (LFM2.5 / MiniCPM5 / Qwen3.5, 8 models incl. the 0.7GB vision variant MiniCPM-V), no API key, no Ollama; GGUF import supported
-- **Natural Language Chat** — Conversational interface to query and control all connected devices
-- **Autonomous Agents** — Three execution shapes (scheduled / event / structured): the first two monitor, analyze, and act on device data independently; the structured shape schema-validates its output into `ai:{agent_id}:{field}` virtual metrics
-- **10+ LLM Backends** — Built-in model (local, one-click download), Ollama, OpenAI, Anthropic, Google, xAI, Qwen, DeepSeek, GLM, MiniMax, and any OpenAI-compatible endpoint
-- **Memory System** — Cross-session memory (user profile / knowledge base / procedures + execution journals), auto-extracted and persisted after each conversation
-- **Skill System** — YAML + Markdown skill files that guide agent behavior for specific scenarios
-- **Multimodal** — Image upload and visual analysis (built-in vision model MiniCPM-V, or Ollama / cloud vision models)
+- **Built-in local AI, zero setup** — Download from **6 curated local models** with one click (full catalog in [Configure LLM Backend](../user-guide/2-configure-llm.md)):
+  - Primary chat: `Spark-X2.6-1.7B` (default, ~1.77 GB, Apache-2.0), `Spark-X2.6-4B`, `LFM3-1.7B`, and vision-capable `Qwen3.5-4B`
+  - Vision companions & runtimes: `MiniCPM-V-4.7-1B`, `LFM3-VL-2B`; runs on `llama.cpp`, Rockchip RKNN3 NPU, or custom GGUF imports
+- **Dual-protocol Cloud AI** — Native OpenAI and Anthropic support with **8 presets** (OpenAI, Anthropic, DeepSeek, Qwen, GLM, Kimi, MiniMax, Gemini) and compatible endpoints
+- **Natural Language Chat & Web Search** — Query and control devices with `@` mentions, `/` skill shortcuts, and web search (`Auto`, Bocha, Tavily, Brave, SearXNG)
+- **AI Agent V2** — Runs on scheduled, event, structured, or manual triggers with small-model guardrails:
+  - Declarative metric write-back and upstream `ai:` chaining for multi-stage workflows
+  - Pre-run dry-run previews and Tool Graph safety gates before external actions
+- **Memory System** — Cross-session memory (`USER.md` / `KNOWLEDGE.md` / `PROCEDURES.md` plus Agent Journals and Knowledge Files), extracted automatically after conversations
+- **Self-Evolving Skill Workflow** — YAML + Markdown skill files for repeatable operations:
+  - Supports `/skill` invocation, AI-authored skills from chat workflows, and a built-in Match Tester
+  - Includes a live static linter that blocks leaked secrets, `.md`/`.zip` import-export, and persisted usage hit counts
+- **Multimodal** — Upload images for visual analysis via built-in `Qwen3.5-4B`, VLM companions (`MiniCPM-V-4.7-1B` / `LFM3-VL-2B`), Ollama, or cloud vision models
 
 ### Device Management
 - **MQTT Protocol** — Primary device integration with embedded broker, mTLS, and CA certificate support
 - **BLE Provisioning** — Zero-touch device setup via Bluetooth (Tauri native + Web Bluetooth)
-- **HTTP / Webhook** — Flexible REST-based device adapter
+- **HTTP / Webhook** — Flexible REST-based device adapter (unregistered webhooks emit throttled discovery drafts only until approved)
 - **Auto-Discovery** — Automatic device detection, type registration, and AI-assisted onboarding
 - **Command Queue** — Send control commands to devices with parameter validation and tracking
 - **Custom Device Types** — Define device metrics and commands via JSON type definitions
 
 ### Automation
-- **JSON Rule Engine** — Structured rule definitions: `{"condition": {"condition_type": "comparison", "source": "device:sensor:temperature", "operator": "greater_than", "threshold": 30}}`
-- **Data Transforms** — JavaScript-based data transformation for creating virtual metrics
-- **AI agent execution** — Three shapes: scheduled, event-driven, or structured; ties into the rule engine (rules can trigger agents)
+- **JSON Rule Engine** — Structured rule definitions supporting `__online` / `__transport_connected` virtual connectivity metrics:
+
+```json
+{"condition": {"condition_type": "comparison", "source": "device:sensor:temperature", "operator": "greater_than", "threshold": 30}}
+```
+- **Data Transforms** — JavaScript-based data transformation for creating derived virtual metrics
+- **AI Agent Execution** — Rules can directly trigger agents, and structured agent outputs land as `ai:{agent_id}:{field}` metrics for dashboards and rules
 - **Event Bus** — Pub/sub architecture for decoupled component communication
 
-### Dashboards & Visualization
-- **Drag-and-Drop Builder** — Visual dashboard editor with responsive grid layout
-- **Rich Widgets** — Value cards, line/bar/pie charts, Markdown display, image/video display and other built-in widget types; VLM vision and stream player are provided by extensions
-- **Real-time Updates** — WebSocket / SSE for live data streaming to dashboards
-- **Dashboard Sharing** — Public links with expiration
-- **Custom Components** — Build and publish your own dashboard widgets
+### Dashboard 2.0 & Visualization
+- **Drag-and-Drop Builder & Templates** — Visual editor with a blank canvas and the **Host & System Monitor** template for zero-device host and NeoMind observability
+- **27 Built-in Widgets** — Value cards, line/bar/pie/area charts, clock banner, LED indicators, progress bars, Markdown, and image/video display:
+  - VLM Vision and Stream Player come from extensions, alongside a community component marketplace
+- **Real-time Updates & Snapshot Sharing** — Live WebSocket push with flexible sharing and analysis:
+  - Expiring public share links, one-click PNG export, and **Send-to-AI** chat analysis
+  - Headless browser Snapshot URLs (`GET /api/dashboards/:id/snapshot`)
 
 ### Voice & Multimodal
 - **Real-time voice assistant** — mic → VAD → ASR → LLM → TTS, fully local end-to-end
@@ -158,14 +170,13 @@ flowchart TB
 - **Message Deduplication** — Prevent notification storms from high-frequency triggers
 
 ### Platform
-- **Multi-Instance** — Connect to and manage multiple NeoMind backends from a single interface
-- **Extension System** — Native & WASM extensions with process isolation and capability-based permissions
-- **Cross-Platform Desktop** — macOS, Windows, Linux native apps via Tauri
-- **Mobile-Friendly Web** — Responsive web UI optimized for phone and tablet
-- **i18n** — English and Chinese
-- **Dark Mode** — System-aware dark/light theme
-- **API Key Auth** — Alternative to JWT for programmatic access
-- **CLI Tools** — Full-featured command-line interface
+- **Clean Navigation & Settings IA** — Desktop sidebar streamlined to **7 primary items** (AI Chat, Agents, Devices, Dashboards, Automation, Data, Messages):
+  - Extensions live inside Settings, organized into **4 groups / 11 items** (General, AI & Capabilities, Devices & Channels, System & Data)
+- **True Offline Frontend & Weekly Sharded Storage** — Static assets and fonts bundle locally (zero CDN); telemetry writes to `data/telemetry_shards/YYYY-Www.redb`
+- **RBAC** — Role-based access control (`Admin` / `User` / `Viewer`)
+- **Extension System** — Native process-isolated extensions (WASM removed in v1.2.0) with capability-based permissions
+- **Multi-Instance & Cross-Platform Desktop** — Manage multiple NeoMind backends from one UI via native macOS, Windows, and Linux Tauri apps or the responsive Web UI
+- **i18n & Themes** — English and Chinese, system-aware dark/light themes, API key auth, and full CLI tooling
 
 ## Ecosystem
 
@@ -191,16 +202,16 @@ NeoMind is a modular ecosystem with specialized repositories for each concern:
 - [Core Concepts](../concepts/2-core-concepts.md) — Understand the system overview and data flow
 - [Glossary](../concepts/1-glossary.md) — Central definitions for all core terminology
 - [Install & Setup](../user-guide/1-install-setup.md) — Get NeoMind running on desktop or server
-- [Configure LLM Backend](../user-guide/2-configure-llm.md) — Connect Ollama or cloud models
+- [Configure LLM Backend](../user-guide/2-configure-llm.md) — Set up built-in models, Ollama, or cloud models
 - [Onboard a Device](../user-guide/3-onboard-device.md) — Use the onboarding wizard
 - [AI Agent](../user-guide/6-ai-agent.md) — Create autonomous agents
 - [Automation Rules](../user-guide/7-automation-rules.md) — JSON rule engine
-- [Extensions](../user-guide/9-extensions.md) — Install vision AI / OCR extensions
+- [Extensions](../user-guide/9-extensions.md) — Install vision AI / OCR extensions in Settings
 - [Developer Guide Overview](../developer-guide/1-overview.md) — Start from one of four dimensions: device types / extensions / dashboard components / main project
 - [Use Cases](../use-cases/1-object-detection.md) — End-to-end scenario examples
 
 ---
 
-*Applies to: v1.2.x (Oct 2026)*
+*Applies to: v1.5.0 (Dec 2026)*
 
-*Last updated: 2026-10-21*
+*Last updated: 2026-12-12*

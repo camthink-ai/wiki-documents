@@ -15,7 +15,7 @@ NeoMind 后端用 Axum 提供 REST API。本文给出**面向集成商的 API �
 |----|----|
 | Base URL | `http://<SERVER_IP>:9375/api` |
 | 交互式 API 控制台 | `http://<SERVER_IP>:9375/api/docs`（Scalar，可浏览可调试） |
-| OpenAPI 3 规范 | `GET /api/docs/openapi.json`（截至 1.2.2：360 个操作、284 个路径、142 个 schema） |
+| OpenAPI 3 规范 | `GET /api/docs/openapi.json`（截至 1.5.0：`393` 个 `paths()` 注册操作 / `384` 个 `#[utoipa::path]` 注解，覆盖 `306` 个独立路径、`149` 个 schema、`38` 组 tag） |
 | 路由清单（机器可读，含鉴权类） | `GET /api/docs/routes.json` |
 | 端点定义（源码） | `crates/neomind-api/src/server/router.rs` |
 | 默认端口 | 9375（可用 `--port` 或 `NEOMIND_PORT` 环境变量改） |
@@ -24,7 +24,7 @@ NeoMind 后端用 Axum 提供 REST API。本文给出**面向集成商的 API �
 
 ## OpenAPI 规范与工具链
 
-自 **0.9.24** 起（0.9.x 为旧平台版本线，现版本为 1.2.x，下同），OpenAPI 3.0 规范覆盖**全部** REST 操作——所有非通配操作带完整注解（其余 4 个是通配路由，见下文"诚实边界"），全部 schema 注册、`$ref` 全部可解析（截至 1.2.2：360 个操作、142 个 schema）。这意味着你可以直接把规范导入任何标准工具，或生成强类型客户端。
+自 **0.9.24** 起（0.9.x 为旧平台版本线，现版本为 1.5.0，下同），OpenAPI 3.0 规范覆盖**全部** REST 操作——所有非通配操作带完整注解（其余 4 个是通配路由，见下文"诚实边界"），全部 schema 注册、`$ref` 全部可解析（截至 1.5.0：`393` 个 `paths()` 操作 / `384` 个 `#[utoipa::path]` 注解、覆盖 `306` 个独立路径、`149` 个 schema）。这意味着你可以直接把规范导入任何标准工具，或生成强类型客户端。
 
 ### 下载规范文件
 
@@ -38,7 +38,7 @@ curl -o neomind-openapi.json http://<SERVER_IP>:9375/api/docs/openapi.json
 
 浏览器打开 `/api/docs` 即用，无需安装任何东西：
 
-1. 左侧按业务域 tag 分组（devices、rules、agents、dashboards……共 39 组），点开展开每个端点的参数、请求体 schema 与响应码说明；
+1. 左侧按业务域 tag 分组（devices、rules、agents、dashboards……共 38 组），点开展开每个端点的参数、请求体 schema 与响应码说明；
 2. 点击任一端点 → **Try it out** → 填参数/请求体 → **Execute**，右侧直接看到真实响应（含响应头与耗时）；
 3. **鉴权**：规范本身不内嵌 security 定义（鉴权类见下表，端点粒度的权威来源是 `routes.json`），调试受保护端点时需手动加请求头——在控制台的请求参数区给该请求添加 Header `X-API-Key: <你的key>`（或 `Authorization: Bearer <JWT>`）；
 4. 控制台右上角可导出规范文件（OpenAPI JSON）。
@@ -115,6 +115,14 @@ X-API-Key: <key>
 
 API Key 不依赖用户会话，可设过期时间与权限范围。
 
+### 三角色 RBAC 权限模型（`Admin` / `User` / `Viewer`）
+
+NeoMind 内置三档角色权限控制（见 `crates/neomind-api/src/server/router.rs`）：
+
+- **`Admin`**：完整权限；独占高权限操作（安装/卸载/配置扩展、LLM 后端增删与激活、内置 LLM 模型/运行时管理、系统自升级、保留策略修改、技能写操作、IM 桥接管理、用户管理等），API Key 需具备通配权限 `*`
+- **`User`**：常规业务读写与执行（管理设备、仪表板、规则、Agent、消息、Chat 会话、只读技能匹配等）
+- **`Viewer`**：只读访问受保护资源；写操作与设备控制被拦截，仅保留 `/agents/plan-preview`、`/agents/validate-cron`、`/agents/validate-llm`、`/skills/match`、`/skills/validate`、`/mentions/resolve` 等只读 `POST` 校验/预览接口及执行详情批量查询
+
 ### 公开端点（无需认证）
 
 少数端点无需鉴权：
@@ -163,7 +171,7 @@ HTTP 状态码遵循惯例：4xx 客户端错误、5xx 服务端错误。从 `er
 
 ## 字段命名约定
 
-> **重要陷阱**：后端返回 **snake_case**（如 `data_source`），前端使用 **camelCase**（如 `dataSource`）。前端所有 API 响应都经 `web/src/store/persistence/types.ts::fromDashboardDTO()` 转换。集成商自己解析 JSON 时，字段以**后端原样 snake_case** 为准。
+> **重要陷阱**：后端返回 **snake_case**（如 `data_source`），前端使用 **camelCase**（如 `dataSource`）。前端仪表板 API 响应经 `web/src/store/persistence/types.ts::fromDashboardDTO()` 转换。集成商自己解析 JSON 时，字段以**后端原样 snake_case** 为准。
 
 > 本页面向集成商与脚本作者。字段命名、认证与实时协议的细节均在本页内；UI 层操作见[用户指南](../user-guide/1-install-setup.md)。
 
@@ -184,7 +192,7 @@ HTTP 状态码遵循惯例：4xx 客户端错误、5xx 服务端错误。从 `er
 |------|------|------|
 | GET | `/devices` | 列出设备 |
 | POST | `/devices` | 创建设备（需 `connection_config: {}` 即使为空）。**注意 upsert 语义**：若 `device_id` 已存在会**替换**原设备的名称与配置，响应含 `updated_existing: true` 标明是覆盖而非新建 |
-| GET | `/devices/:id` | 设备详情（含 metrics + commands；`status` 三态：`online` / `offline`（曾在线但超时）/ `disconnected`（从未上线）） |
+| GET | `/devices/:id` | 设备详情（含 metrics + commands；`status` **四态**：`online` / `connectedIdle` / `offline` / `disconnected`，并附带独立的 `transport_connected` 布尔字段） |
 | GET | `/devices/:id/current` | 设备全部指标当前值 |
 | PUT | `/devices/:id` | 更新设备。`offline_timeout_secs` 三态：**缺省**＝保留现值、`null`＝清除覆盖（回退模板/全局默认）、数字＝设置（30–86400 秒） |
 | DELETE | `/devices/:id` | 删除设备 |
@@ -225,8 +233,10 @@ HTTP 状态码遵循惯例：4xx 客户端错误、5xx 服务端错误。从 `er
 | GET | `/dashboards/:id` | 仪表板详情 |
 | PUT | `/dashboards/:id` | 更新仪表板（含布局） |
 | DELETE | `/dashboards/:id` | 删除仪表板 |
+| GET | `/dashboards/:id/snapshot` | 获取仪表板数据快照 |
 | POST | `/dashboards/:id/share` | 生成分享链接（带过期） |
 | GET | `/share/:token` | 访问分享仪表板（无需认证） |
+| GET | `/share/:token/snapshot` | 获取公开分享仪表板的数据快照（无需认证） |
 
 ### Rules（规则）
 
@@ -252,35 +262,59 @@ HTTP 状态码遵循惯例：4xx 客户端错误、5xx 服务端错误。从 `er
 
 条件类型：`comparison` / `range` / `logical`。动作类型：`notify` / `execute` / `trigger_agent`。触发类型：`data_change` / `schedule` / `manual`。
 
-### Agents（AI 智能体）
+### Agents（AI 智能体 V2）
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
-| GET | `/agents` | 列出 Agent |
-| POST | `/agents` | 创建 Agent |
-| GET | `/agents/:id` | Agent 详情 |
-| PUT | `/agents/:id` | 更新 Agent |
-| DELETE | `/agents/:id` | 删除 Agent |
+| GET / POST | `/agents` | 列出 / 创建 Agent |
+| GET / PUT / DELETE | `/agents/:id` | 获取 / 更新 / 删除 Agent |
+| GET | `/agents/tools` | 列出 Agent 可用工具清单 |
+| GET | `/agents/schema` | 获取 Agent 配置 Schema |
+| POST | `/agents/plan-preview` / `/agents/test-preview` | 创建前预览执行计划 / 试跑预览 |
+| POST | `/agents/validate-cron` / `/agents/validate-llm` | 校验 Cron 表达式 / LLM 后端可用性 |
 | POST | `/agents/:id/status` | 控制运行（body `{"status": "active"}` / `"paused"`） |
-| GET | `/agents/:id/executions` | 执行历史 |
+| POST | `/agents/:id/execute` / `/agents/:id/invoke` | 立即触发执行 / 同步调用 |
+| POST | `/agents/:id/dry-run` / `/agents/:id/test` | 空跑（不落盘副作用）/ 测试运行 |
+| GET | `/agents/:id/explain-last` / `/agents/:id/latest-execution` | 解释最近一次决策 / 获取最新执行摘要 |
+| GET | `/agents/:id/executions` / `/agents/:id/executions/:eid` | 执行历史列表 / 单次执行详情 |
+| POST | `/agents/:id/executions/details` | 批量查询执行详情 |
+| GET / DELETE | `/agents/:id/memory` | 读取 / 清空 Agent 记忆 |
+| GET | `/agents/:id/stats` / `/agents/:id/available-resources` | 运行统计 / 可绑定资源清单 |
+| GET / POST / DELETE | `/agents/:id/messages`（及 `DELETE /agents/:id/messages/:message_id`） | 读取 / 投递 / 清理用户给 Agent 的留言 |
 
 > **创建 Agent 必填字段**：`user_prompt`（必填）、`schedule: {"schedule_type": "..."}`（必填）。无资源绑定时需 `execution_mode: "free"`。支持**结构化输出**：创建时传 `output_schema`（JSON Schema，Agent 执行结果按 schema 约束返回）；`operator_config` 可为操作员型 Agent 配置执行策略。
 
+### Skills（技能）
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET | `/skills` | 列出内置与用户技能 |
+| GET | `/skills/:id` | 获取技能详情 |
+| POST | `/skills` | 创建用户技能（管理员） |
+| PUT / DELETE | `/skills/:id` | 更新 / 删除用户技能（管理员） |
+| POST | `/skills/match` | 按输入文本匹配最相关技能 |
+| POST | `/skills/validate` | 校验技能 Markdown 与 Frontmatter 格式 |
+| POST | `/skills/reload` | 从 `data/skills/` 重新加载技能（管理员） |
+
 ### Builtin LLM（内置 LLM）
 
-平台内置 LLM 运行时（本地模型）的管理端点，全部在 `/builtin-llm` 前缀下（共 9 个，截至 1.2.2）：
+平台内置 LLM 运行时（本地模型与独立 llama.cpp 运行时）的管理端点，全部在 `/builtin-llm` 前缀下（共 **15 个**）：
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
 | GET | `/builtin-llm/status` | 内置 LLM 运行状态 |
 | GET | `/builtin-llm/models` | 列出可用的内置模型 |
+| GET | `/builtin-llm/runtime` | 查看独立 llama.cpp 运行时版本与硬件变体状态 |
 | DELETE | `/builtin-llm/model` | 删除当前模型 |
 | POST | `/builtin-llm/download` | 下载模型（**长任务**，见"诚实边界"） |
 | POST | `/builtin-llm/download/cancel` | 取消进行中的下载 |
 | POST | `/builtin-llm/import-local` | 导入本地模型文件（**长任务**） |
 | POST | `/builtin-llm/upload-model` | 上传模型文件（**长任务**） |
 | POST | `/builtin-llm/activate` | 激活指定模型 |
-| POST | `/builtin-llm/restart` | 重启内置 LLM 运行时 |
+| POST | `/builtin-llm/restart` / `/builtin-llm/stop` | 重启 / 停止内置 LLM 运行时 |
+| POST | `/builtin-llm/runtime/check` | 检查独立 llama.cpp 运行时更新 |
+| POST | `/builtin-llm/runtime/variant` | 切换运行时硬件加速变体（`cpu` / `cuda` / `vulkan` / `jetson`） |
+| POST | `/builtin-llm/runtime/upgrade` / `/builtin-llm/runtime/revert` | 升级 / 回退独立 llama.cpp 运行时 |
 
 ### LLM Backends（LLM 后端）
 
@@ -289,9 +323,13 @@ HTTP 状态码遵循惯例：4xx 客户端错误、5xx 服务端错误。从 `er
 | GET | `/llm-backends` | 列出后端 |
 | POST | `/llm-backends` | 添加后端（Ollama / OpenAI / Anthropic / ...） |
 | GET | `/llm-backends/:id` | 后端详情（含能力探测结果） |
-| PUT | `/llm-backends/:id` | 更新后端 |
-| DELETE | `/llm-backends/:id` | 删除后端 |
+| PUT / DELETE | `/llm-backends/:id` | 更新 / 删除后端 |
+| POST | `/llm-backends/:id/activate` / `/llm-backends/:id/test` | 设为活跃后端 / 测试连通性 |
 | PATCH | `/llm-backends/:id/capabilities` | 手动覆盖能力（body `{"multimodal": true}` / `false` / `null`，null 清除覆盖） |
+| GET | `/llm-backends/model-capabilities` | 查询 LiteLLM 模型能力表 |
+| GET | `/llm-backends/ollama/models` | 列出本地 Ollama 可用模型 |
+| GET | `/llm-backends/llamacpp/server-info` | 查询外部 llama.cpp server 信息 |
+| POST | `/llm/generate` | 一次性 LLM 文本生成（不创建 Chat 会话） |
 
 ### Sessions（聊天会话）
 
@@ -329,9 +367,28 @@ HTTP 状态码遵循惯例：4xx 客户端错误、5xx 服务端错误。从 `er
 | GET | `/extensions/:id/commands` | 扩展命令列表 |
 | POST | `/extensions/:id/command` | 执行扩展命令（body `{"command": "...", "args": {...}}`） |
 | GET | `/extensions/:id/components` | 扩展提供的 Dashboard 组件 |
+| GET / WS | `/extensions/:id/stream` | 扩展流会话（Push 模式实时帧；见[实时 API](#实时-api)） |
 
 > **组件市场安装**（`POST /frontend-components/market/install`，0.9.24 起）：失败返回真实的 4xx/5xx（组件不存在、市场不可达等），不再用 HTTP 200 包 `success:false`——按状态码分支处理的客户端从此可靠。
-| GET / WS | `/extensions/:id/stream` | 扩展流会话（Push 模式实时帧；见[实时 API](#实时-api)） |
+
+### IM Bridges（IM 平台桥接）
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET / POST | `/im-bridges` | 列出 / 创建 IM 桥接配置（管理员） |
+| DELETE | `/im-bridges/:id` | 删除 IM 桥接（管理员） |
+| GET / POST | `/im-bridges/:id/invites` | 列出 / 生成绑定邀请码（管理员） |
+| DELETE | `/im-bridges/:id/invites/:token` | 吊销邀请码（管理员） |
+| GET / DELETE | `/im-bridges/:id/allowlist`（及 `DELETE /im-bridges/:id/allowlist/:chat_id`） | 查看 / 移除允许会话白名单（管理员） |
+| GET | `/im-bridges/:id/sessions` | 列出桥接会话（管理员） |
+| POST | `/im-bridges/:id/sessions/:chat_id/reset` | 重置指定会话上下文（管理员） |
+
+### Mentions & Operations（提及与异步操作）
+
+| 方法 | 路径 | 说明 |
+|------|------|------|
+| GET / POST | `/mentions/search` / `/mentions/resolve` | `@` 提及搜索与实体解析（设备 / Agent / 扩展等） |
+| GET | `/operations` / `/operations/:id`（及 `/v1/operations*`） | 查询长耗时异步操作列表与单任务进度/结果 |
 
 ### Data Push（数据推送）
 
@@ -347,12 +404,19 @@ HTTP 状态码遵循惯例：4xx 客户端错误、5xx 服务端错误。从 `er
 | POST | `/data-push/:id/stop` | 停止 |
 | GET | `/data-push/:id/logs` | 投递日志 |
 
-### Storage & System
+### Settings、Retention Storage 与 System
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
-| GET | `/settings/*` | 系统设置（保留策略等） |
+| GET / PUT | `/settings/retention` | 查询 / 更新保留策略（响应含 `storage` 字段：分片库与历史库字节占用统计） |
+| POST | `/settings/retention/cleanup` | 立即触发过期数据与分片清理（管理员） |
+| GET / PUT | `/settings/web-search` | 读取 / 更新网页搜索提供方与加密 API Key（管理员） |
+| POST | `/settings/web-search/test` | 使用已保存配置测试网页搜索连通性（管理员） |
+| GET | `/stats/system` | 系统运行与磁盘占用汇总 |
+| POST | `/stats/data-dir/refresh` | 手动刷新 `data/` 目录占用统计 |
+| GET | `/telemetry/stats` | 遥测存储统计（分片与系列概况） |
 | GET | `/system/network-info` | 网络信息（MQTT / webhook 地址） |
+| GET / POST | `/system/upgrade/check` · `/system/upgrade` · `/system/upgrade/status` | 检查更新 / 发起服务器自升级 / 查询升级进度（配合 `SystemUpgradeProgress` 事件） |
 | GET | `/metrics` | Prometheus 文本指标（公开）：HTTP 请求计数、uptime、事件总线丢弃计数等 |
 
 ## 实时 API
@@ -412,4 +476,4 @@ else:
 
 ---
 
-*最后更新: 2026-09-14*
+*最后更新：2026-12-12*

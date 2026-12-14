@@ -268,7 +268,7 @@ After expanding **MQTT topics**:
 2. Open **MQTT topics** and confirm  
    `device/ek410_Eink/{deviceId}/uplink` and `.../downlink`.
 3. Click **Test connection**, or **Save** and check the MQTT badge on Overview.
-4. NeoMind → device list → find the unit → **Approve**.
+4. NeoMind → device list → find the unit → **Approve** (see [NeoMind Device Onboarding](../0-neomind/user-guide/3-onboard-device.md)).
 
 :::note
 - Changing broker or username requires re-entering the password.  
@@ -433,7 +433,7 @@ Overlong content may **truncate** (toast): shorten text, then Generate again.
 - [ ] SoftAP opens; browser loads `192.168.4.1`
 - [ ] Home 2.4 GHz Wi‑Fi shows Connected with an IP
 - [ ] At least one successful Push; panel looks correct
-- [ ] (If cloud) MQTT test OK; device approved in NeoMind
+- [ ] (If using NeoMind) MQTT test OK; device approved in NeoMind
 - [ ] (Optional) Tried Editor or Markdown once
 
 ## 8. Suggested next settings (System page)

@@ -8,7 +8,7 @@ sidebar_label: "onvif-bridge"
 # onvif-bridge：标准协议桥接
 
 :::note
-本案例源码剖析完成于市场 **v2.7.6** 时点。正文中的代码行号以 audit 时点为准，当前版本如有漂移，请以[仓库实际代码](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/onvif-bridge)为准。
+本案例正文走读基于市场 **v2.7.6** 锁定快照；代码行号以 audit 时点为准，当前源仓库已推进至 **v2.12.0**（`Cargo.toml` 依赖 `neomind-extension-sdk = "0.7.1"`，平台主仓库 SDK 为 `0.8.1`），如有漂移请以[仓库实际代码](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/onvif-bridge)为准。
 :::
 
 > **阅读提示**：全篇约 970 行，涵盖 案例背景 → 架构总览 → 核心实现剖析 → 关键设计决策 → 与 NeoMind 主体的集成 → 测试与验证策略 → 部署运维与排障；时间有限可先读 案例背景 与 关键设计决策。
@@ -25,7 +25,7 @@ audit 版本 2.7.6，核心代码分布在 5 个 Rust 源文件中约 2700 行�
 
 onvif-bridge 把 ONVIF 标准协议封装为 NeoMind 的命令和指标，前端只需调用 `discover` / `get_stream_uri` / `ptz_move` 等统一命令，就能操作任何 ONVIF 兼容摄像头。这是**开放标准驱动的集成策略**——不是适配厂商，而是适配协议。
 
-**与 5 uink-rms-bridge 的对比预告**：[5 uink-rms-bridge](./5-uink-rms-bridge.md) 是**厂商专有协议**（封闭 SDK + 私有二进制协议），onvif-bridge 是**标准协议**（开放规范 + SOAP/WS-Discovery）。
+**与 5 uink-rms-bridge 的对比预告**：[5 uink-rms-bridge](./5-uink-rms-bridge.md) 是**厂商专有协议**（厂商云 **REST/JSON + multipart HTTP API**），onvif-bridge 是**标准协议**（开放规范 + SOAP/WS-Discovery）。
 
 两者代表 NeoMind 生态中两种截然不同的集成策略——「标准协议桥接」vs「专有协议桥接」——各自的适用场景、工程复杂度、维护成本差异巨大。本系列 5 会专门对比这两种策略。
 
@@ -109,7 +109,7 @@ graph TB
 
 | 模块 | 文件 | 行数 | 职责 |
 |------|------|------|------|
-| 入口 + 分发 | `src/lib.rs` | 1646 | Extension trait 实现（metadata / metrics / commands / execute_command）、设备注册表（RwLock HashMap）、14 个命令处理函数、FFI 导出 |
+| 入口 + 分发 | `src/lib.rs` | 1646 | Extension trait 实现（metadata / metrics / commands / execute_command）、设备注册表（RwLock HashMap）、15 个命令处理分支（14 个 ONVIF 命令 + `configure`）、FFI 导出 |
 | WS-Discovery | `src/discovery.rs` | 211 | UDP 多播 socket 构建、Probe 消息模板、ProbeMatch 解析（多命名空间容忍）、`find_local_ipv4` 本地 IP 检测 |
 | SOAP 客户端 | `src/soap_client.rs` | 516 | SOAP envelope 构建、WS-Security UsernameToken（PasswordDigest）、ureq 同步 HTTP 发送、SOAP Fault 解析、设备能力协商函数群 |
 | PTZ 控制 | `src/ptz.rs` | 214 | PTZ RelativeMove / AbsoluteMove / Stop / GotoHomePosition / GetPresets / GotoPreset 六个命令封装 |
@@ -121,12 +121,12 @@ graph TB
 |----------|--------------------------|-------------------|----------------------|
 | 核心职责 | 单帧 YOLO 推理 | 实时视频流推理 + 检测 | 标准协议桥接（发现 + 取流 URL + PTZ） |
 | ONNX 模型 | 有 | 有 | **无** |
-| Frontend 组件 | 无 | YoloVideoDisplay | **无**（纯后端） |
+| Frontend 组件 | DeviceInferenceCard | YoloVideoDisplay | **无**（纯后端） |
 | 视频解码 | 无（直接消费 image） | ffmpeg-next / nokhwa | **无**（只返回 RTSP URL，不解码流） |
 | HTTP 客户端 | 无 | 无 | **ureq（同步）** |
 | 网络协议 | 无 | 无 | **UDP 多播 + SOAP/HTTP** |
 | 线程模型 | runtime 主线程 | 专用 OS 线程 | **同步阻塞，无额外线程** |
-| 代码规模 | ~1200 行 | ~4000 行 | **~2700 行** |
+| 代码规模 | ~1950 行 | ~4000 行 | **~2700 行** |
 
 这张对比表揭示了一个关键事实：onvif-bridge 与 AI 推理扩展在架构上几乎完全正交。它不碰模型、不碰视频解码、不碰前端渲染。它只做一件事——用标准协议与设备对话，把结果返回给 NeoMind。
 
@@ -427,7 +427,7 @@ async fn execute_command(&self, command: &str, args: &serde_json::Value) -> Resu
 }
 ```
 
-共 14 个命令覆盖了 ONVIF 设备管理的完整生命周期：发现（`discover`）、手动添加（`add_device`）、列表（`list_devices`）、详情（`get_device`）、取流（`get_stream_uri`）、抓拍（`get_snapshot`）、PTZ 控制（6 个命令）、状态查询（`get_status`）、移除（`remove_device`）、配置（`configure`）。
+共 15 个命令（14 个 ONVIF 命令 + `configure`）覆盖了 ONVIF 设备管理的完整生命周期：发现（`discover`）、手动添加（`add_device`）、列表（`list_devices`）、详情（`get_device`）、取流（`get_stream_uri`）、抓拍（`get_snapshot`）、PTZ 控制（6 个命令）、状态查询（`get_status`）、移除（`remove_device`）、配置（`configure`）。
 
 ### 发现到取流的完整时序
 
@@ -473,7 +473,7 @@ sequenceDiagram
     Note over FE,EXT: 阶段 4（可选）：PTZ 控制
     FE->>NM: ptz_move device_id, profile_token, pan, tilt, zoom
     NM->>EXT: cmd_ptz_move()
-    EXT->>+CAM: SOAP ContinuousMove
+    EXT->>+CAM: SOAP RelativeMove
     CAM-->>-EXT: OK
     EXT-->>NM: success true
     NM-->>FE: PTZ 命令已执行
@@ -496,7 +496,7 @@ sequenceDiagram
 **理由**：
 
 1. `onvif-rs` 维护滞后——最后一次实质性更新距离我们调研已超过一年，且不覆盖 PTZ ContinuousMove / GotoPreset / GetPresets 等关键操作
-2. `onvif-rs` 依赖 `hyper` + `tokio` 异步栈，而 onvif-bridge 作为 `.dylib`/`.so` 动态库加载到 NeoMind 主进程时，嵌套 tokio runtime 会引发 panic，手写客户端用同步 `ureq` 彻底规避了这个问题
+2. `onvif-bridge` 作为原生扩展运行在独立的 `neomind-extension-runner` 子进程中（运行器内部已运行 tokio runtime；历史上由宿主直接加载动态库），若扩展内部再启动嵌套 tokio runtime 会引发 panic，手写客户端用同步 `ureq` 彻底规避了这个问题
 3. 手写的约 500 行代码完全可控——遇到厂商非标准实现可以立即修改解析逻辑，而修改第三方 crate 需要发 PR 等待合并
 
 权衡的代价是失去了 `onvif-rs` 提供的类型安全 WSDL 绑定，但通过严格的单元测试（参见 6）弥补。
@@ -524,10 +524,10 @@ sequenceDiagram
 **理由**：
 
 1. ONVIF 设备响应通常在 50ms~500ms，并发量极低（一个安装现场通常不超过 20 台摄像头），同步阻塞的开销远小于异步运行时的复杂度
-2. onvif-bridge 作为 `.dylib`/`.so` 动态库加载到 NeoMind 主进程中，主进程已有自己的 tokio runtime——如果扩展内部再创建嵌套的 tokio runtime（`reqwest` 需要），会引发 `panicked at 'Cannot start a runtime from within a runtime'`，手写 SOAP 客户端用同步 `ureq` 彻底规避了这个问题（参见 `lib.rs` L18-L23 的架构注释）
+2. `onvif-bridge` 作为 `.dylib`/`.so` 动态库由独立的 `neomind-extension-runner` 子进程加载（运行器进程本身已有自己的 tokio runtime）——如果扩展内部再创建嵌套的 tokio runtime（`reqwest` 需要），会引发 `panicked at 'Cannot start a runtime from within a runtime'`，手写 SOAP 客户端用同步 `ureq` 彻底规避了这个问题（参见 `lib.rs` L18-L23 的架构注释）
 3. `ureq` 依赖树极小（不含 `hyper`、`mio`、`tokio`），编译产物体积比 `reqwest` 小约 2MB，对 `.nep` 分发包有意义
 
-权衡的代价是无法并行请求多台设备，但 `execute_command` 本身是 async 的，NeoMind 主进程可以在多设备场景下并行调用不同命令。
+权衡的代价是无法并行请求多台设备，但 `execute_command` 本身是 async 的，NeoMind 运行时可以通过运行器在多设备场景下并行调用不同命令。
 
 ### 决策 4：`find_local_ipv4` 而非 bind 0.0.0.0
 
@@ -561,7 +561,7 @@ onvif-bridge 通过 NeoMind Extension SDK 的标准接口与主体集成，不�
 
 ### 命令系统
 
-扩展通过 `commands()` 方法（[`src/lib.rs` L145-L694](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/onvif-bridge/src/lib.rs#L145-L694)）声明 14 个可用命令，每个命令都有 `name`、`display_name`、`description`、`parameters`、`samples` 等元数据。这些命令在 NeoMind Agent 层面表现为**工具（tools）**——Agent 可以根据用户意图自动选择调用 `discover` 或 `add_device`。例如用户说「发现网络中的摄像头」，Agent 会路由到 `onvif-bridge.discover` 命令。
+扩展通过 `commands()` 方法（[`src/lib.rs` L145-L694](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/onvif-bridge/src/lib.rs#L145-L694)）声明 15 个可用命令，每个命令都有 `name`、`display_name`、`description`、`parameters`、`samples` 等元数据。这些命令在 NeoMind Agent 层面表现为**工具（tools）**——Agent 可以根据用户意图自动选择调用 `discover` 或 `add_device`。例如用户说「发现网络中的摄像头」，Agent 会路由到 `onvif-bridge.discover` 命令。
 
 命令的 `samples` 字段提供了调用示例，Agent 的 LLM 可以参考这些示例构造参数。例如 `discover` 命令的 sample 是 `{"timeout_ms": 5000}`，`add_device` 的 sample 包含 `device_url`、`username`、`password` 等字段。
 
@@ -667,7 +667,9 @@ Agent 调用 yolo-video.start_stream(source_url="rtsp://192.168.1.100:554/...")
 }
 ```
 
-[Source: metadata.json L1-L12](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/onvif-bridge/metadata.json#L1-L12)前端通过通用的 device-display 组件渲染设备列表和 PTZ 控制面板，不依赖 onvif-bridge 自带的任何前端代码。这与 [案例 3 yolo-video](./3-yolo-video-v2.md)（自带 `YoloVideoDisplay` React 组件）形成鲜明对比。纯后端设计降低了扩展的复杂度，但代价是前端 UI 的定制性受限。
+[Source: metadata.json L1-L12](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/onvif-bridge/metadata.json#L1-L12)
+
+前端通过通用的 device-display 组件渲染设备列表和 PTZ 控制面板，不依赖 onvif-bridge 自带的任何前端代码。这与 [案例 3 yolo-video](./3-yolo-video-v2.md)（自带 `YoloVideoDisplay` React 组件）形成鲜明对比。纯后端设计降低了扩展的复杂度，但代价是前端 UI 的定制性受限。
 
 ---
 
@@ -793,7 +795,7 @@ WS-Discovery 的 UDP 多播行为在不同操作系统上差异显著，无法�
 | Linux ARM64 | `onvif-bridge-2.7.6-linux_arm64.nep` | aarch64 |
 | Windows 64-bit | `onvif-bridge-2.7.6-windows_amd64.nep` | x86_64 |
 
-所有 `.nep` 包从 GitHub Releases 下载，版本号与 `metadata.json` 的 `version` 字段一致（当前 `2.7.6`）。
+以上文件名示例对应 audit 时点的 **v2.7.6**；当前源仓库已推进至 **v2.12.0**（版本号与 `metadata.json` 的 `version` 字段一致），所有 `.nep` 包从 GitHub Releases 下载。
 
 ### WS-Discovery 跨网络部署注意事项
 
@@ -925,7 +927,7 @@ onvif-bridge 只返回 RTSP URL 字符串，不触碰视频帧——拉流、解
 | [`8e81400`](https://github.com/camthink-ai/NeoMind-Extensions/commit/8e81400) | chore | v2.7.4 版本发布（OCR 批量识别优化），onvif-bridge 随仓库整体版本更新 |
 | [`cd075d5`](https://github.com/camthink-ai/NeoMind-Extensions/commit/cd075d5) | chore | v2.7.2 版本发布（添加 locate-anything 到 marketplace），onvif-bridge 的 `.nep` 构建目标随之更新 |
 | [`d2db401`](https://github.com/camthink-ai/NeoMind-Extensions/commit/d2db401) | release | v2.7.5 正式发布 |
-| [`1e9a1f1`](https://github.com/camthink-ai/NeoMind-Extensions/commit/1e9a1f1) | chore | v2.7.6 版本发布——当前最新版本，5 平台 `.nep` 分发包已上传 GitHub Releases |
+| [`1e9a1f1`](https://github.com/camthink-ai/NeoMind-Extensions/commit/1e9a1f1) | chore | v2.7.6 版本发布——本文档正文 audit 时点快照，5 平台 `.nep` 分发包已上传 GitHub Releases（当前源仓库已推进至 v2.12.0） |
 
 ### 与 uink-rms-bridge 的对比预告
 
@@ -933,11 +935,11 @@ onvif-bridge 代表的**标准协议桥接**策略与 [5 uink-rms-bridge](./5-ui
 
 | 维度 | 4 onvif-bridge（标准） | 5 uink-rms-bridge（专有） |
 |------|--------------------------|------------------------------|
-| 协议来源 | ONVIF 开放规范 | 厂商私有 SDK |
+| 协议来源 | ONVIF 开放规范（SOAP/WS-Discovery） | 厂商云 REST/JSON + multipart HTTP API |
 | 兼容性 | 任何 Profile S 设备 | 仅特定厂商型号 |
-| 安全模型 | WS-Security PasswordDigest | 厂商私有认证 |
-| 维护成本 | 协议规范稳定，维护成本低 | SDK 版本绑定，维护成本高 |
-| 功能覆盖 | 发现 + 取流 + PTZ（标准范围） | 厂商扩展功能（可能更多） |
+| 安全模型 | WS-Security PasswordDigest | JWT 登录 + refresh token |
+| 维护成本 | 协议规范稳定，维护成本低 | 厂商 API 版本绑定，维护成本较高 |
+| 功能覆盖 | 发现 + 取流 + PTZ（标准范围） | 厂商云端能力（设备同步 + Markdown→图像推送） |
 
 详细对比将在 [案例 #5](./5-uink-rms-bridge.md) 展开。推荐阅读顺序：**先读 #4（标准协议），再读 #5（专有协议）**，这样能形成从「开放」到「封闭」的完整认知。
 
@@ -978,4 +980,4 @@ onvif-bridge 在约 2700 行 Rust 代码中实现了完整的 ONVIF Profile S �
 
 ---
 
-*源仓库版本: v2.7.6 | SDK: 0.6 | 最后 audit: 2026-06-23*
+*源仓库版本: v2.12.0 | SDK: 0.7.1 (platform 0.8.1) | 最后 audit: 2026-06-23 | 最后更新：2026-12-12*

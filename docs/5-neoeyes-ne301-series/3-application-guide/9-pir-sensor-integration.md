@@ -98,7 +98,7 @@ PIR 传感器（NP624M-F）→ NE301 抓拍 → MQTT 转发 → NeoMind 平台
 
 ---
 
-## 3. MQTT 数据转发配置
+## 4. MQTT 数据转发配置
 
 ### 4.1 MQTT 转发功能说明
 
@@ -126,13 +126,13 @@ PIR 触发抓拍后，NE301 可以通过 MQTT 协议将抓拍数据转发到指�
 
 ---
 
-## 4. NeoMind 平台
+## 5. NeoMind 平台
 
-### 4.1 设备管理与数据看板
+### 5.1 设备管理与数据看板
 
 NeoMind 平台通过 MQTT 协议自动发现和注册 NE301 设备，提供设备管理和数据看板功能。通过可视化的界面，用户可以实时查看 PIR 触发事件、抓拍数据以及设备运行状态。
 
-### 4.2 抓拍效果展示
+### 5.2 抓拍效果展示
 
 当 PIR 传感器检测到人体移动并触发抓拍后，NeoMind 仪表盘将展示对应的事件记录和抓拍数据：
 
@@ -143,13 +143,13 @@ NeoMind 平台通过 MQTT 协议自动发现和注册 NE301 设备，提供设�
 - 抓拍图片预览
 - 事件统计数据
 
-### 4.3 更多配置
+### 5.3 更多配置
 
-关于 NeoMind 平台的详细配置和使用方法，请参考 [NeoMind 快速入门](https://wiki.camthink.ai/docs/neomind/quick-start/five-minute-guide)，本文不再赘述。
+关于 NeoMind 平台的详细配置和使用方法，请参考 [NeoMind 快速入门](../../0-neomind/quick-start/1-five-minute-guide.md)，本文不再赘述。
 
 ---
 
-## 5. 联调与测试
+## 6. 联调与测试
 
 完成上述所有配置后，按以下步骤验证方案是否正常运行：
 
@@ -160,7 +160,7 @@ NeoMind 平台通过 MQTT 协议自动发现和注册 NE301 设备，提供设�
 
 ---
 
-## 6. 故障排查
+## 7. 故障排查
 
 | 问题 | 排查方向 |
 |------|----------|
@@ -171,11 +171,11 @@ NeoMind 平台通过 MQTT 协议自动发现和注册 NE301 设备，提供设�
 
 ---
 
-## 7. 附录
+## 8. 附录
 
 ### 参考资源
 
-- [NeoMind 快速入门](https://wiki.camthink.ai/docs/neomind/quick-start/five-minute-guide)
+- [NeoMind 快速入门](../../0-neomind/quick-start/1-five-minute-guide.md)
 
 
 ### PIR 传感器规格（示例）
@@ -190,4 +190,4 @@ NeoMind 平台通过 MQTT 协议自动发现和注册 NE301 设备，提供设�
 
 ---
 
-*最后更新: 2026-04-02*
+*最后更新：2026-12-12*

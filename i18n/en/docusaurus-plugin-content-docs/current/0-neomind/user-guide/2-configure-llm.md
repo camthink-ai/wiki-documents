@@ -1,6 +1,6 @@
 ---
-description: "Configure LLM backends in NeoMind: Built-in Model (one-click download, fully offline, vision variant included), Ollama, and cloud models (OpenAI/Anthropic/Qwen/DeepSeek/GLM etc.) — setup steps, CLI commands, model selection, and multimodal capability."
-keywords: [NeoMind, LLM, Ollama, qwen3.5, model config, multimodal, CLI]
+description: "Configure LLM backends in NeoMind: Built-in Model (6-model compiled-in catalog, one-click download, fully offline, vision companions), Ollama, llama.cpp, and Cloud AI (OpenAI/Anthropic/DeepSeek/Qwen/GLM/Kimi/MiniMax/Gemini), plus CLI & runtime upgrades."
+keywords: [NeoMind, LLM, Ollama, llama.cpp, RKNN3, Spark-X2.6, qwen3.5, model config, multimodal, CLI]
 tags: [NeoMind, User Guide]
 sidebar_label: "Configure LLM Backend"
 ---
@@ -9,147 +9,136 @@ sidebar_label: "Configure LLM Backend"
 
 NeoMind's AI Agent and AI Chat rely on an LLM backend to understand natural language and execute instructions. This guide covers configuring local or cloud LLMs via **Web UI** or **CLI**.
 
-
 ## Backend Overview
 
-NeoMind supports 10+ LLM backends in two deployment modes:
+NeoMind supports local and cloud LLM backends across two deployment paths:
 
-| Category | Backend | Default Model | Notes |
-|----------|---------|---------------|-------|
-| **Local (zero config)** | Built-in Model | Curated platform catalog (LFM2.5-2.6B / MiniCPM5-2B / Qwen3.5-4B, 8 models) | No API key, fully offline — one-click download on the card, see [section below](#built-in-model-zero-config) |
-| **Local** | Ollama | `qwen3.5:4b` | Fully offline |
-| Local | llama.cpp (self-hosted) | Loaded at startup | Run llama-server yourself |
-| **Cloud** | OpenAI | `gpt-4.1-mini` | API Key required |
-| Cloud | Anthropic | `claude-sonnet-4-5` | API Key required |
-| Cloud | Google | `gemini-2.5-flash` | API Key required |
-| Cloud | xAI | `grok-3-mini` | API Key required |
-| Cloud | Qwen (Alibaba) | `qwen-plus` | DashScope Key required |
-| Cloud | DeepSeek | `deepseek-chat` | API Key required |
-| Cloud | GLM (Zhipu) | `glm-4.5-flash` | API Key required |
-| Cloud | MiniMax | `MiniMax-M2` | API Key required |
-| Cloud | Custom gateway | Any | OpenAI-compatible endpoint (type OpenAI with a custom endpoint) |
+| Category | Backend / Preset | Default / Recommended Model | Notes |
+|----------|-----------------|-----------------------------|-------|
+| **Local (zero config)** | Built-in Model | `Spark-X2.6-1.7B` (6 compiled-in models) | No API key, fully offline — one-click download on the card, see [section below](#built-in-model-zero-config) |
+| **Local** | Ollama | `qwen3.5:4b` | Fully offline via native `/api/chat` |
+| **Local** | llama.cpp (self-hosted) | Loaded on `llama-server` | Self-hosted server with one-click Detect |
+| **Cloud** | OpenAI | `gpt-4.1-mini` | OpenAI protocol, API key required |
+| **Cloud** | Anthropic | `claude-sonnet-4-5` | Anthropic protocol, API key required |
+| **Cloud** | DeepSeek | `deepseek-chat` | Dual-protocol (OpenAI & Anthropic) |
+| **Cloud** | Qwen (Alibaba) | `qwen3.5-plus` | Dual-protocol (OpenAI & Anthropic) |
+| **Cloud** | GLM (Zhipu) | `glm-5` | Dual-protocol (OpenAI & Anthropic) |
+| **Cloud** | Kimi (Moonshot) | `kimi-k2.5` | Dual-protocol (OpenAI & Anthropic) |
+| **Cloud** | MiniMax | `MiniMax-M2.5` | Dual-protocol (OpenAI & Anthropic) |
+| **Cloud** | Gemini (Google) | `gemini-2.5-flash` | OpenAI-compatible endpoint, API key required |
+| **Cloud** | Custom gateway | Any | Any OpenAI-compatible or Anthropic-compatible gateway |
 
-> **Recommended**: the built-in **MiniCPM5-2B** first (Q4_K_M, 1.5GB, 3GB RAM floor, 128K window default auto-capped to available RAM; keep ≥32K for long agent turns — 81% tool accuracy on the 2026-09 corrected eval, same tier as cloud deepseek-v4-flash; Apache-2.0 redistributable). With 4GB+ RAM and a need for the strongest agent, pick **Qwen3.5-4B** (128K default, RAM-capped — degrades badly at 8K). On the Ollama path use `qwen3.5:4b`.
-
+> **Quick pick**: For zero-config local inference, start with **Spark-X2.6-1.7B** (Apache-2.0, 1.77 GB, 3 GB RAM floor, 64K default / 1M max context). With 4.8 GB+ RAM and a need for strong edge agents with built-in vision, choose **Qwen3.5-4B**; on Ollama, use `qwen3.5:4b`.
 
 ## Built-in Model (Zero Config)
 
-The **Built-in Model** card at the top of **Settings → LLM Backends** is the built-in backend: the platform ships with a llama.cpp runtime and downloads models from the official catalog on demand — **no API key, no external dependencies, fully offline**. Once a model is downloaded it can serve as the system default backend.
+The **Built-in Model** card at the top of **Settings → AI & Capabilities → LLM Backends** is the built-in backend: the platform ships a local inference runtime (`llama.cpp` `b12977` by default, or `neomind-rkllm-server` `v0.5.4` on Rockchip RKNPU3 hosts) and downloads models on demand — **no API key, no external dependencies, fully offline**.
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/builtin-model-downloading.png" alt="Built-in model card — one-click download of the recommended model with live progress" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+### Compiled-In Model Catalog (6 Models)
 
-### Model Catalog
+When online, the catalog refreshes from a remote manifest (`models/catalog.json` in [camthink-ai/NeoMind-Runtimes](https://github.com/camthink-ai/NeoMind-Runtimes), overridable via `NEOMIND_CATALOG_URL`); offline, it falls back to the 6 compiled-in models:
 
-The catalog comes from a remote manifest (`models/catalog.json` in [camthink-ai/NeoMind-Runtimes](https://github.com/camthink-ai/NeoMind-Runtimes), so new models keep arriving without upgrading the platform; offline it falls back to the built-in list, overridable via `NEOMIND_CATALOG_URL`). Current catalog (2026-10):
+| Model | Quant | Size | Min RAM | Context (Default / Max) | Role & Notes |
+|-------|-------|------|---------|-------------------------|--------------|
+| **Spark-X2.6-1.7B** | `q4_k_m` | 1.77 GB | 3 GB | 64K / 1M | **Default & recommended** — Apache-2.0 zh+en · hybrid attention · 64K Pareto default (73.9% v1.4.0 gate) |
+| **Spark-X2.6-4B** | `q4_k_m` | 3.54 GB | 6 GB | 128K / 1M | Apache-2.0 zh+en · hybrid attention 1M max context · controllable thinking budget |
+| **LFM3-1.7B** | `q4_k_m` | 1.10 GB | 3 GB | 128K / 128K | LiquidAI next-gen · integral thinking-first + tool calling |
+| **Qwen3.5-4B** | `q4_k_m` | 2.74 GB (+672 MB mmproj) | 4.8 GB | 128K / 256K | Strong edge agent · **built-in vision** (`mmproj` downloaded alongside; degrades sharply at 8K) |
+| **MiniCPM-V-4.7-1B** | `q4_k_m` | 0.67 GB (+901 MB mmproj) | 2.4 GB | 32K / 32K | **Vision companion (VLM)** — runs on its own port alongside the main model for `vision` tool & chat image delegation |
+| **LFM3-VL-2B** | `q4_k_m` | 1.10 GB (+203 MB mmproj) | 3 GB | 32K / 32K | **Vision companion (VLM)** — thinking-first · 203 MB Q8 `mmproj` |
 
-| Model | Quant | Size | Min RAM | Context | Notes |
-|-------|-------|------|---------|---------|-------|
-| **MiniCPM5-2B** | q4_k_m | 1.6GB | 3GB | 128K | **Recommended in docs** — Apache-2.0 open license, commercial-friendly; 81% tool accuracy on the corrected eval, same tier as cloud deepseek-v4-flash |
-| LFM2.5-2.6B | qad_q4_0 | 1.5GB | 3GB | 128K | Long-standing default · thinking always on · native 128K (custom LFM license — review terms for commercial use) |
-| Qwen3.5-4B | q4_k_m | 2.7GB | 4.8GB | 128K | Strongest agent capabilities with 4GB+ RAM |
-| Gemma4-E2B | qat_q4_0 | 3.1GB | 5.6GB | 128K | Google QAT quantization |
-| Nanbeige4.2-3B | q4_k_m | 2.6GB | 4GB | 128K | — |
-| Ling-3.0-tiny | q4_k_m | 4.8GB | 6GB | 128K | Quality cliffs past 8K context; keep sessions short |
-| Spark-X2.6-4B | q4_k_m | 3.5GB | 6GB | 128K | Apache-2.0 zh+en · hybrid attention, native 1M context (RAM-capped) · controllable thinking |
-| **Spark-X2.6-1.7B** | q4_k_m | 1.8GB | 4GB | 128K | **Default recommendation** — Apache-2.0 zh+en · light 1.7B · 1M context · controllable thinking |
-| LFM3-1.7B | q4_k_m | 1.1GB | 3GB | 128K | LiquidAI next-gen · reasoning-first + tool calls · **requires runtime ≥ b11960** |
-| **MiniCPM-V-4.7-1B** | q4_k_m | 0.7GB | 2.4GB | 32K | **Vision model** — ships with an mmproj projection file for image understanding |
-| LFM3-VL-2B | q4_k_m | 1.1GB | 3GB | 32K | **Vision model** — reasoning-first · requires runtime ≥ b11960 |
+### Choosing a Model for Your Hardware
 
-All models default to a 128K window auto-capped to available RAM (MiniCPM-V: 32K); keep ≥32K for long sessions.
+At startup, NeoMind automatically caps the context window to available RAM and KV-cache cost (`q8_0` KV quantization by default):
 
-### Download & Activate (Web UI)
+| Hardware / Scenario | Recommended Model | Key Notes |
+|---------------------|-------------------|-----------|
+| **3–4 GB RAM / Balanced default** | **Spark-X2.6-1.7B** / **LFM3-1.7B** | Start with Spark-X2.6-1.7B (1.77 GB, 3 GB min RAM, 64K / 1M context); pick LFM3-1.7B for thinking-first tool calling |
+| **4.8 GB+ RAM / Edge agent + vision** | **Qwen3.5-4B** | 2.74 GB + 672 MB mmproj, 128K default context capped to RAM; never drop below 8K context |
+| **6 GB+ RAM / Long-context reasoning** | **Spark-X2.6-4B** | 3.54 GB, 6 GB min RAM, 128K default / 1M native context, controllable thinking budget |
+| **Lightweight vision companion** | **MiniCPM-V-4.7-1B** / **LFM3-VL-2B** | 2.4 GB / 3 GB min RAM; runs on a separate port for chat images and `vision` without replacing the main model |
+| **Rockchip RKNPU3 hosts** | Any catalog model | Automatically uses the `neomind-rkllm-server` `v0.5.4` NPU runtime instead of CPU `llama.cpp` |
 
-1. **Download (one click)** — An uninstalled card shows a single **Download** button that fetches the currently recommended model, with live progress pushed over WebSocket. Downloads resume after interruption; cancelling keeps the partial file.
-2. **Switch Model** — Once installed, the card shows this button, opening the wizard straight at the **model picker**: switch to any catalog model, or use the "Import Local Model" card to bring your own GGUF (drag-and-drop with streamed upload, or an absolute server path; the platform parses name / quantization / context, verifies SHA-256, and imported models participate in switching just like catalog ones).
-3. **Activate** — Available while the built-in server is **Running**. Activating sets it as the system default backend — AI Chat, scheduled Agents, and rule-engine LLM analysis all switch to the built-in model. Clicking again confirms the current activation state.
+### Download, Switch & Activate (Web UI)
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/builtin-model-ready.png" alt="Built-in model ready state — Main engine Running, switch or set as default" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
-
-> After the download completes, the card shows the engine status (e.g. `Main engine · LFM2.5-2.6B · ctx 8K · Running`). The context auto-caps to available RAM — when free memory falls below the catalog value, a yellow warning banner appears noting that inference may slow down; switch to a lighter model, free memory, or use a cloud backend.
-
-The built-in model registers as a LlamaCpp backend and participates in default switching equally with Ollama / cloud backends. Deactivate it when unneeded — the model file stays in the data directory for quick re-enablement.
+1. **Download (one click)** — Click Download on the Built-in Model card to fetch `Spark-X2.6-1.7B` with live progress and resume support.
+2. **Switch Model** — Switch to any catalog model in the picker wizard, or import your own GGUF / RKNN3 file via streamed upload or server path (validated with SHA-256).
+3. **Activate** — When **Running**, click Activate to set it as the default backend for AI Chat, Agents, and rules. Deactivating frees RAM while keeping files on disk.
 
 ### Vision (VLM)
 
-**MiniCPM-V-4.7-1B** in the catalog is a vision model: selecting it additionally downloads the mmproj projection file and spawns a vision companion instance — [AI Chat](./5-ai-chat.md) can then take uploaded images, and AI Agents can analyze camera footage (see the [Vision LLM Scene Understanding solution](../../edge-ai-solutions/vision-scene-understanding/solution-description)). At 0.7GB it is the cheapest vision option for edge devices.
+- **Lightweight dedicated vision companion**: Install **MiniCPM-V-4.7-1B** or **LFM3-VL-2B**; NeoMind fetches `mmproj` and runs a separate vision instance.
+- **Single model with native vision**: Choose **Qwen3.5-4B**, which downloads its 672 MB `mmproj-F16.gguf` automatically.
 
 ## Option 1: Web UI Setup (Recommended)
 
-### Step 1: Install Ollama and Pull a Model (Local Backend)
+### Step 1: Prepare Ollama (if using an external local runner)
 
-Install from [ollama.com](https://ollama.com). After install, Ollama listens on `http://localhost:11434` by default.
+Install from [ollama.com](https://ollama.com) (listens on `http://localhost:11434` by default):
 
 ```bash
 # Install Ollama (macOS / Linux)
 curl -fsSL https://ollama.com/install.sh | sh
 
-# Recommended model (Chinese + tool calling + 128K context)
+# Recommended model (4B; pair with >= 16K context)
 ollama pull qwen3.5:4b
 
-# For vision capability (image input), also pull a vision model
-ollama pull minicpm-v   # or llava etc.
+# Optional vision model
+ollama pull minicpm-v   # or llava, etc.
 ```
 
-> **Note**: Use `qwen3.5:4b`. Earlier docs mentioned `ministral-3:3b` / `deepseek-r1:7b` — these are no longer recommended (unstable tool calling / too large for edge hardware).
-
-> Skip this step if using a cloud backend (OpenAI / Anthropic / GLM, etc.).
+> Skip this step if you are using Built-in Model or Cloud AI.
 
 ### Step 2: Open LLM Backend Settings
 
-Navigate to **Settings → LLM Backends**:
+Navigate to **Settings → AI & Capabilities → LLM Backends**:
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/settings-llm-list.png" alt="LLM backend list — click Add Backend" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/settings-llm-list.png" alt="Settings — AI & Capabilities — LLM Backends list" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-Backends are presented as cards (built-in model / Ollama / llama.cpp / Cloud AI). Click **Add Instance** on the corresponding card to open the configuration form.
+Backends are grouped by card (Built-in Model / Ollama / llama.cpp / Cloud AI). Click **Add Instance** on the target card to open its configuration dialog.
 
-### Step 3: Fill in Backend Details
+### Step 3: Configure Local or Cloud Backend
 
-#### Ollama (Local)
+#### Local Backends (Ollama / Self-Hosted llama.cpp)
 
-| Field | Value |
-|-------|-------|
-| Type | Ollama |
-| Endpoint | `http://localhost:11434` (default; use the host IP for remote) |
-| Model | `qwen3.5:4b` (must match the `ollama pull` name) |
-| Stream | Enabled (recommended for better UX) |
+<img src="https://resources.camthink.ai/NeoMind/v150/settings-llm-local-dialog.png" alt="Local LLM configuration dialog — Ollama and llama.cpp instance settings" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-#### Cloud (OpenAI example)
+The local LLM configuration dialog adapts to each runtime:
 
-| Field | Value |
-|-------|-------|
-| Type | OpenAI-compatible protocol (or Anthropic protocol) |
-| API Key | Your API Key (e.g. `sk-...`) |
-| Base URL | Leave empty for official; fill in for custom gateway |
-| Model | `gpt-4.1-mini` (or `gpt-4o` / `gpt-4-turbo`, etc.) |
+- **Ollama**:
+  - **Endpoint**: Defaults to `http://localhost:11434` (or a remote IP); click refresh to verify connectivity (`Connected · N models` or `Server Unreachable`).
+  - **Model & Instance Name**: Pick a pulled model from the dropdown (with model size) or enter one manually, then set the display name.
+  - **Capabilities & Overrides**: Shows detected capabilities (Tools, Vision, Thinking, Context) with manual **Multimodal** and **Thinking Effort** overrides.
+  - **Sampling Parameters (collapsible drawer)**: Tune `Temperature`, `Top-P`, and `Top-K`.
+- **llama.cpp (self-hosted)**:
+  - **Endpoint**: Defaults to `http://127.0.0.1:8080`; click **Detect** to probe model name, version, context window, slot count, and latency.
+  - **Instance Name** & capability overrides.
+  - **Advanced (collapsible drawer)**: Optional `API Key`, plus `Temperature`, `Top-P`, and `Top-K`.
 
-**Chinese providers**: Qwen / DeepSeek / GLM / MiniMax all use OpenAI-compatible protocols. NeoMind has built-in default endpoints — just fill in the API Key and model name.
+#### Cloud AI
 
-#### Custom Gateway (OpenAI-Compatible Endpoint)
+<img src="https://resources.camthink.ai/NeoMind/v150/settings-llm-cloud-dialog.png" alt="Cloud AI add dialog — dual-protocol toggle, vendor presets, and live capability preview" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-If you use vLLM, Together AI, OpenRouter, or another self-hosted/third-party gateway, pick the **OpenAI-compatible** protocol on the **Cloud AI** card and fill in:
+The Cloud AI add dialog uses a protocol-first layout:
 
-- `base_url`: Gateway URL (e.g. `https://api.openrouter.ai/v1`)
-- `api_key`: Gateway key
-- `model`: Model name exposed by the gateway
-
-<img src="https://resources.camthink.ai/NeoMind/v1021b/llm-backend-edit.png" alt="LLM backend configuration form" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
-
-After saving, NeoMind probes the backend's capabilities (tool calling, multimodal, context window) and writes capability tags automatically.
+1. **Provider preset pills**: 8 vendor quick-fill pills (`OpenAI`, `Anthropic`, `DeepSeek`, `Qwen`, `GLM`, `Kimi`, `MiniMax`, `Gemini`) plus `Custom`.
+2. **Protocol toggle**: Switch between **OpenAI-compatible** and **Anthropic**:
+   - Dual-protocol vendors (DeepSeek, Qwen, GLM, Kimi, MiniMax) switch their endpoint URL automatically when toggled.
+   - Selecting Anthropic displays a `/v1 auto` path indicator.
+3. **Name + Model with live preview**: Entering a model name queries capabilities automatically and displays **Detected** badges (context window, `Vision`, `Thinking`, `Tools`).
+4. **Endpoint + API Key**: Confirm or customize the base URL and enter the API key (stored encrypted at rest).
+5. **Advanced (collapsible drawer)**: Defaults to `Context: Auto`; expand to override the context window manually.
 
 ### Step 4: Set Default and Verify
 
-Select the backend in the **model picker at the top of AI Chat** to make it the system default (the current default carries an "Active" badge), or activate it with `neomind llm activate <ID>`.
+Switch the active backend from the compact model picker in **AI Chat**. Each entry displays a **3-state live health dot**:
+- **Green**: Online and healthy
+- **Red + `Offline` badge**: Unreachable or unhealthy
+- **Hollow muted ring**: Untested
 
-Then open **AI Chat** and send a greeting to verify:
+<img src="https://resources.camthink.ai/NeoMind/v150/chat-model-picker.png" alt="AI Chat model picker — 3-state live health dots and quick switching" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-<img src="https://resources.camthink.ai/NeoMind/v1021b/chat-typing.png" alt="AI Chat verifying LLM connection" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
-
-> If AI Chat doesn't respond, check:
-> - Is Ollama running? `ollama list` should show pulled models
-> - Cloud backend: Is the API Key valid? Is the network reachable?
-> - More in [Troubleshooting](./10-troubleshooting.md)
-
+Send a test message in **AI Chat** to verify responses. If it fails to reply, verify Ollama is running, check your API key and network, or see [Troubleshooting](./10-troubleshooting.md).
 
 ## Option 2: CLI Setup
 
@@ -186,23 +175,21 @@ neomind llm create --name openai --type openai \
 # GLM cloud (OpenAI-compatible)
 neomind llm create --name glm --type openai \
   --endpoint https://open.bigmodel.cn/api/paas/v4 \
-  --model glm-4-flash --api-key xxx.xxx.xxx
+  --model glm-5 --api-key xxx.xxx.xxx
 
-# Custom gateway (OpenRouter etc., via the OpenAI-compatible protocol)
+# Custom gateway (OpenRouter etc., via OpenAI-compatible protocol)
 neomind llm create --name router --type openai \
   --endpoint https://openrouter.ai/api/v1 \
   --model anthropic/claude-3.5-sonnet --api-key sk-or-xxxx
 ```
 
-A backend ID is returned on success (e.g. `local` or a random ID).
+A backend ID is returned on success (e.g. `local` or a generated ID).
 
 ### 4. Test the Connection
 
 ```bash
 neomind llm test local
 ```
-
-Returns model info and response status = connection OK.
 
 ### 5. Activate as Default
 
@@ -224,7 +211,7 @@ neomind llm delete local
 ```
 
 <details>
-<summary>📖 CLI Command Reference</summary>
+<summary>CLI Command Reference</summary>
 
 | Command | Description | Key Flags |
 |---------|-------------|-----------|
@@ -239,25 +226,23 @@ neomind llm delete local
 
 </details>
 
-
 ## Thinking Effort
 
-For models that support reasoning, you can control the thinking effort uniformly in the backend capability panel: **none / low / medium / high** (some backends offer finer levels). NeoMind abstracts this into a single switch and maps it automatically to each backend's native parameters — Ollama's `think` levels, `reasoning_effort` for OpenAI / custom / GLM / Google, `thinking` for DeepSeek / Anthropic, and `enable_thinking` for Qwen. Backends that don't support reasoning show a read-only badge instead.
-
+For models that support reasoning, you can control the thinking effort uniformly in the backend configuration: **none / low / medium / high** (some backends offer finer levels). NeoMind maps this single setting to each backend's native parameter — Ollama's `think` levels, `reasoning_effort` for OpenAI / custom / GLM / Google, `thinking` for DeepSeek / Anthropic, and `enable_thinking` for Qwen. Backends without reasoning support show a read-only badge.
 
 :::note Ollama endpoint
 NeoMind calls Ollama's **native `/api/chat` endpoint** (not `/v1/chat/completions`) — which is why thinking chains (`thinking`), native multimodality, and Ollama's native streaming/tool-call protocol all work. For curl examples during self-testing and the common 404 troubleshoot, see [Troubleshooting — LLM / Ollama](./10-troubleshooting.md#llm--ollama).
+:::
 
 ## Multimodal (Vision) Capability
 
 NeoMind supports image input and visual analysis. Vision capability depends on the model:
 
-- **Built-in Model**: pick the vision variant **MiniCPM-V-4.7-1B** (0.7GB) — the platform attaches the vision projection and spawns a companion instance automatically, see [Built-in Model](#built-in-model-zero-config)
-- **Ollama**: After pulling a vision model (e.g. `llava` / `minicpm-v`), you can upload images in [AI Chat](./5-ai-chat.md).
-- **Cloud**: `gpt-4o` / `gpt-4o-mini` / `claude-sonnet-4-5` / `gemini-2.5-flash` / `qwen-vl` / `glm-4v` natively support vision.
+- **Built-in Model**: Pick **Qwen3.5-4B** (built-in `mmproj`) or a vision companion (**MiniCPM-V-4.7-1B** / **LFM3-VL-2B**); see [Built-in Model](#built-in-model-zero-config)
+- **Ollama**: Pull a vision model (e.g. `minicpm-v` / `llava`), then upload images in [AI Chat](./5-ai-chat.md)
+- **Cloud**: `gpt-4o` / `gpt-4.1-mini` / `claude-sonnet-4-5` / `gemini-2.5-flash` / `qwen-vl` / `glm-4v` support vision (confirm the `Vision` tag in **Detected** preview)
 
-NeoMind auto-detects multimodal capability (via LiteLLM registry + `/api/show` runtime probe + name heuristic matching). If auto-detection is inaccurate, manually toggle **Multimodal** in the backend detail page.
-
+NeoMind auto-detects multimodal capability (via capability registry + runtime probe + name heuristics). If auto-detection is inaccurate, manually toggle **Multimodal** in the backend edit dialog.
 
 ## Setting the Default Backend
 
@@ -268,7 +253,7 @@ A NeoMind instance can have **multiple LLM backends**, but only one is marked as
 - LLM analysis in the rule engine
 
 :::tip Switching the default
-- **Web UI**: model picker at the top of AI Chat → click the backend to set as default
+- **Web UI**: model picker in AI Chat → select the backend to set as default
 - **CLI**:
 
 ```bash
@@ -280,6 +265,39 @@ neomind llm activate local
 ```
 :::
 
+## Runtime Upgrade & Management (llama.cpp / RKNN3 NPU)
+
+You can upgrade the built-in model's inference runtime **independently of platform releases**. Below the engines list on the Built-in Model card sits a runtime status row showing the active hardware variant and baseline tag:
+
+| Platform / Hardware | Runtime Service | `v1.5.0` Baseline | Notes |
+|---------------------|-----------------|-------------------|-------|
+| General CPU / CUDA / Vulkan / Jetson | `llama.cpp` | `b12977` | Auto-selects CUDA on Jetson / qualifying NVIDIA GPUs, CPU otherwise |
+| Rockchip RKNPU3 (arm64) | `neomind-rkllm-server` | `v0.5.4` | Auto-enabled when `/dev/rknpu3` or RK1828 PCIe is detected |
+
+An update badge appears when a newer runtime is available.
+
+### Upgrade & Revert
+
+1. Click the update badge or the row's gear icon to open the runtime dialog (admin required).
+2. The dialog shows `current → recommended`; click **Upgrade to …** to download, install with live progress, and restart the built-in LLM service automatically.
+3. **Revert**: Removes the latest upgrade and falls back to the previous version or the bundled binary.
+4. **Variant override**: Switch between Auto / CPU / CUDA / Vulkan / Jetson / RKNN3 in the dialog, or set `NEOMIND_BUILTIN_RUNTIME_VARIANT`.
+
+Recommendations come from the update channel (`runtimes.json` in [camthink-ai/NeoMind-Runtimes](https://github.com/camthink-ai/NeoMind-Runtimes)), with SHA-256 verification on self-hosted builds. Upgrades write only to a versioned cache under the data directory (`data/llama-server/<tag>/`) — no root or install-dir writes, identical across systemd, Docker, bare `neomind serve`, and desktop; broken caches are automatically ejected on startup with fallback.
+
+## Restricted Networks (Mirrors & Offline Install)
+
+Some networks cannot reach `huggingface.co` / `github.com` directly. All three download sources support mirror overrides (**Settings → AI & Capabilities → LLM Backends → Built-in Model → Runtime → Download sources**, or env vars):
+
+| Source | Setting key | Env var | Mirror example |
+|--------|-------------|---------|----------------|
+| Model downloads (HuggingFace) | `llm_hf_base_url` | `NEOMIND_HF_BASE_URL` | `https://hf-mirror.com` |
+| Model catalog | `llm_catalog_url` | `NEOMIND_CATALOG_URL` | any reachable `catalog.json` copy |
+| Runtime update channel | `llm_runtime_channel_url` | `NEOMIND_RUNTIME_CHANNEL_URL` | any reachable `runtimes.json` copy |
+
+Priority: **setting &gt; env &gt; default**; empty resets. Model downloads still verify SHA-256, so mirrors never weaken integrity. When the catalog is unreachable, the picker falls back to the compiled-in catalog.
+
+**Fully offline**, the model wizard offers two offline install paths: **import a model file on the server** (absolute path) or **upload a model file** (streamed, up to 12 GB) — the platform parses headers, validates integrity, and rolls back on failure. `HTTP(S)_PROXY` is honored by all download paths too.
 
 ## Next Steps
 
@@ -289,34 +307,4 @@ neomind llm activate local
 
 ---
 
-*Last updated: 2026-10-21*
-
-## Runtime Upgrade & Management (llama.cpp)
-
-The builtin model's inference engine is llama.cpp, and it can now be upgraded **independently of platform releases**: below the engines list on the builtin card sits a **llama.cpp runtime** row showing the variant (CPU / CUDA / Jetson / Vulkan) and version, with an "Update" badge when a newer runtime is recommended.
-
-### Upgrade & revert
-
-1. Click the badge (or the row's gear icon) to open the runtime dialog (admin required)
-2. The dialog shows `current → recommended`; **Upgrade to …** downloads and installs with live progress, then restarts the builtin LLM service automatically
-3. **Revert** drops the most recent upgrade, falling back to the previous version or the bundled binary
-4. **Variant override**: auto (hardware-detected: Jetson / qualifying NVIDIA GPU → CUDA, else CPU) / CPU / CUDA / Vulkan / Jetson — for troubleshooting; applies on the next engine restart
-
-Recommendations come from our update channel (`runtimes.json` in [camthink-ai/NeoMind-Runtimes](https://github.com/camthink-ai/NeoMind-Runtimes)) — we only recommend versions verified against the Ubuntu 22.04 / glibc 2.35 floor; the self-hosted Jetson / T4 (CUDA) builds are SHA-256 pinned. When the channel is unreachable the card shows "can't check" and everything else keeps working.
-
-Upgrades only write a versioned cache under the data directory (`data/llama-server/<tag>/`) — no root, no install-dir writes, identical under systemd / Docker / bare `neomind serve` / desktop. The platform always resolves the **newest valid** runtime (a platform upgrade shipping a newer bundled binary wins instead); broken caches are ejected automatically at startup with fallback.
-
-## Restricted Networks (Mirrors & Offline Install)
-
-Some networks cannot reach huggingface.co / github.com directly. All three download sources support mirror overrides (**Settings → LLM Backends → builtin card → runtime → Download sources**, or env vars):
-
-| Source | Setting key | Env var | Mirror example |
-|--------|-------------|---------|----------------|
-| Model downloads (HuggingFace) | `llm_hf_base_url` | `NEOMIND_HF_BASE_URL` | `https://hf-mirror.com` |
-| Model catalog | `llm_catalog_url` | `NEOMIND_CATALOG_URL` | any reachable catalog.json copy |
-| Runtime update channel | `llm_runtime_channel_url` | `NEOMIND_RUNTIME_CHANNEL_URL` | any reachable runtimes.json copy |
-
-Priority: setting > env > default; empty resets. Model downloads still SHA-256 verify, so a mirror does not weaken integrity. When the catalog is unreachable the model list shows a "built-in catalog" badge (compiled-in fallback).
-
-**Fully offline**, the model wizard offers two offline install paths: **import a model file on the server** (absolute GGUF path) or **upload a model file** (streamed, up to 12 GB) — the platform parses the GGUF header, validates, and rolls back on failure; imported models switch like catalog models. `HTTP(S)_PROXY` is honored by all download paths too.
-
+*Last updated: 2026-12-12*

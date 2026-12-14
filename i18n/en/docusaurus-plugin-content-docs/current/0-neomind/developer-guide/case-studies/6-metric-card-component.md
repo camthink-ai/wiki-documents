@@ -19,7 +19,7 @@ This audit reflects component **v1.7.0**; line numbers reflect the audit snapsho
 
 **metric_card** is the simplest "meaningful component" in the NeoMind dashboard component marketplace. It renders one or more numeric values (temperature, battery level, inference latency, detected object count) as a frosted-glass card with labels, units, and decimal precision. The entire component is 352 lines of hand-written IIFE JavaScript with zero build step — the shortest path for a newcomer to understand "what makes up a NeoMind component."
 
-**What problem does it solve?** Dashboards need to display numeric metrics, but the data sources are diverse: device telemetry (`values.battery`), periodic extension output (`temperature_c`), system metrics (`cpu.usage`), or info properties (`name`). metric_card abstracts away these differences and provides a unified "numeric display card" — the user binds a data source and fills in label/unit, and the component automatically fetches, formats, and lays out the data.
+**What problem does it solve?** Dashboards need to display numeric metrics, but the data sources are diverse: device telemetry (`values.battery`), periodic extension output (`temperature_c`), system metrics (`cpu.usage`), info properties (`name`), as well as AI metric data sources (`ai:` sources) introduced in NeoMind v1.5.0. metric_card abstracts away these differences and provides a unified "numeric display card" — the user binds a data source and fills in label/unit, and the component automatically fetches, formats, and lays out the data.
 
 **Target reader**: Developers who just finished the [Component API reference](../8-dashboard-component-dev.md) and want to build their first component. Requires React basics (hooks, JSX) but zero bundler knowledge — NeoMind components deliberately avoid Webpack/Vite/Rollup so anyone can write and ship directly.
 
@@ -31,7 +31,7 @@ This audit reflects component **v1.7.0**; line numbers reflect the audit snapsho
 
 ## Architecture Overview
 
-metric_card is a collaboration between three parts: the component bundle (IIFE, self-registering to `window.NeoMind_MetricCard`), the NeoMind dashboard runtime (host page providing React/jsxRuntime + `fetchData` injection + grid container), and data sources (device telemetry / extension metrics / system metrics). The diagram below shows the load sequence and dependency injection boundaries.
+metric_card is a collaboration between three parts: the component bundle (IIFE, self-registering to `window.NeoMind_MetricCard`), the NeoMind dashboard runtime (host page providing React/jsxRuntime + `fetchData` injection + grid container), and data sources (device telemetry / extension metrics / system metrics / v1.5.0 AI metrics). The diagram below shows the load sequence and dependency injection boundaries.
 
 ```mermaid
 graph TB
@@ -53,7 +53,7 @@ graph TB
     end
 
     subgraph "Data Layer"
-        DS[DataSource config<br/>device / extension / system]
+        DS[DataSource config<br/>device / extension / system / ai:]
         FD[fetchData prop<br/>async fetch]
     end
 
@@ -135,7 +135,7 @@ View full manifest: [`manifest.json`](https://github.com/camthink-ai/NeoMind-Das
 - `size_constraints.default_w: 3, default_h: 2` — The default size is large enough to show 3 slots in a row or one large + two small, striking a balance between "single metric" and "multi-metric" use cases.
 - `size_constraints.max_w: 6, max_h: 4` — Caps the maximum size to prevent layout breakage. metric_card's `getLayout()` still lays out reasonably at 12 slots × 6 columns; beyond this size the value diminishes.
 - `has_data_source: true` + `max_data_sources: 12` — Declares data source capability. `true` makes the dashboard show the data source binding panel; `12` aligns with `config_schema.metrics.maxItems`, allowing users to stack 12 metric slots in one card.
-- `has_device_binding: false` — metric_card does not bind to a specific device type; it can consume any data source (device telemetry, extension metrics, system metrics all work). If set to `true`, the runtime requires the user to first select a device instance and additionally injects a `deviceContext` prop.
+- `has_device_binding: false` — metric_card does not bind to a specific device type; it can consume any data source (device telemetry, extension metrics, system metrics, and v1.5.0 `ai:` metric sources all work). If set to `true`, the runtime requires the user to first select a device instance and additionally injects a `deviceContext` prop.
 - `config_schema` — A JSON Schema that the runtime uses to auto-generate the configuration form. Each item in the `metrics` array has `label` / `unit` / `decimalPlaces`, corresponding one-to-one with the `config.metrics[i]` reads in `bundle.js`.
 
 ### IIFE Injection Pattern (Critical Design)
@@ -594,4 +594,4 @@ metric_card's git history records the evolution of `extractValue` from "numbers 
 
 ---
 
-*Source repo version: metric_card v1.7.0 | Last audit: 2026-06-22*
+*Source repo version: metric_card v1.7.0 | Last audit: 2026-06-22 | Last updated: 2026-12-12*

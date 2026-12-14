@@ -17,7 +17,7 @@ ne101_camera 的源码仓库 [`camthink-ai/NeoMind-Dashboard-Components`](https:
 
 这个 commit 数量在 NeoMind 市场的 6 个组件里是**绝对的第一名**——第二名的 metric_card 只有约 30 个 commits，其它 4 个组件平均在 10-20 个之间。
 
-**133 这个数字背后**反映的是 ne101_camera 的复杂度：它是唯一一个同时涉及实时视频流、AI 推理、多扩展契约、几何坐标变换、React hooks 生命周期、双通道数据合并的组件，每一个维度都贡献了 10-30 个 commits 的迭代量。
+**133 这个数字背后**反映的是 ne101_camera 的复杂度：它是唯一一个同时涉及静图抓拍流（定时/事件触发抓拍）、AI 推理、多扩展契约、几何坐标变换、React hooks 生命周期、双通道数据合并的组件，每一个维度都贡献了 10-30 个 commits 的迭代量。
 
 按主题归类后，能识别出 **7 个清晰的开发阶段**：
 
@@ -169,7 +169,7 @@ React.useEffect(function () {
 
 commit [`c16d803`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/commit/c16d803)（`fix(ne101): remove console.log from Transform JS that crashes Boa engine`）是 ne101_camera 历史上最特殊的修复之一——它不是修业务逻辑，而是修一个**运行时环境差异**导致的崩溃。
 
-**bug 的根因**在于：ne101_camera 的 Transform JS 是一份**生成的 JS 字符串**（由 `generateTransformJsCode` 拼接出来，[`bundle.js` L239-L456`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L239-L456)）。
+**bug 的根因**在于：ne101_camera 的 Transform JS 是一份**生成的 JS 字符串**（由 `generateTransformJsCode` 拼接出来，[`bundle.js` L239-L456](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L239-L456)）。
 
 这份字符串不跑在浏览器里，也不跑在 Node.js 里，而是跑在平台的 **Boa 引擎**里——一个 Rust 实现的 JS 解释器，用于沙箱化执行用户提交的 Transform 代码（防止恶意代码访问主进程）。
 
@@ -188,7 +188,7 @@ commit [`c16d803`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/c
   }
 ```
 
-Source: [`bundle.js` L239-L456`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L239-L456)
+Source: [`bundle.js` L239-L456](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L239-L456)
 
 Boa 引擎在某个版本里**没有完整实现 `console` shim**——`console.log` 在 Boa 里是 `undefined`，调用它会抛 `TypeError: console.log is not a function`，整个 Transform 执行中断。
 
@@ -245,7 +245,7 @@ graph TB
 
 ## `_configHash` 性能优化
 
-`_configHash`（[`bundle.js` L655-L659`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L655-L659)）是 ne101_camera Transform 三层生命周期的 **Tier 1 fast-path 判据**。
+`_configHash`（[`bundle.js` L655-L659](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L655-L659)）是 ne101_camera Transform 三层生命周期的 **Tier 1 fast-path 判据**。
 
 它是一个把所有 processing 相关 config 字段拼接成的字符串，作为「配置是否变化」的摘要。
 
@@ -344,7 +344,7 @@ graph TB
 
 ROI（Region of Interest）检测算法是 ne101_camera 经历**最多代际更替**的子模块——它从最初的「中心点判定」演化到当前的「基于面积重叠的可配置阈值判定」，每一代都修了一个真实的用户投诉。
 
-当前版本的判定逻辑在 [`bundle.js` L365-L372`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L365-L372)（`detOverlapsRoi` 函数的生成代码）:
+当前版本的判定逻辑在 [`bundle.js` L365-L372](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L365-L372)（`detOverlapsRoi` 函数的生成代码）:
 
 ```js
 // bundle.js L365-L372
@@ -393,7 +393,7 @@ L.push('  return Math.abs(a) / 2;');
 L.push('};');
 ```
 
-Source: [`bundle.js` L342-L372`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L342-L372)
+Source: [`bundle.js` L342-L372](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L342-L372)
 
 这个实现修了第一代的精度问题——一个只有中心点落在 ROI 内的检测框，交集面积是 0（裁剪后面积为 0），不会通过判定。但 0.6 这个固定阈值很快引发了新的投诉：「我监控的是小物体（如鼠标），检测框本身就小，60% 的重叠太严格了，经常漏检」。
 
@@ -407,7 +407,7 @@ Source: [`bundle.js` L342-L372`](https://github.com/camthink-ai/NeoMind-Dashboar
       L.push('var OVERLAP_TH = ' + (pipe.overlapThreshold != null ? pipe.overlapThreshold : 0.6) + ';');
 ```
 
-Source: [`bundle.js` L341`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L341-L341)
+Source: [`bundle.js` L341](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L341-L341)
 
 ```mermaid
 graph LR
@@ -468,7 +468,7 @@ graph LR
 
 **第二次诊断**（迭代 1 → 2，commit `b060a25`）：开发者意识到「在工厂函数里用 hooks」是死路一条——无论怎么组织 state，hooks 数量都会随输入框数量变化。
 
-真正的解决方案是**彻底放弃在 `imeInput` 里用 hooks**，改用完全 uncontrolled 的输入（[`bundle.js` L1459-L1468`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1459-L1468)):
+真正的解决方案是**彻底放弃在 `imeInput` 里用 hooks**，改用完全 uncontrolled 的输入（[`bundle.js` L1459-L1468](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1459-L1468)):
 
 ```js
 // bundle.js L1459-L1468
@@ -486,7 +486,7 @@ function imeInput(key, value, placeholder) {
   });
 }
 ```
-[Source: bundle.js L1459-L1468](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1459-L1468)`defaultValue` + `onChange` 单向同步——浏览器原生管理输入，React 不干预。这个方案最大的优点是「**简单**」——10 行代码，没有 hooks、没有 ref、没有 state，自然不会有 hooks 顺序问题或冻结问题。
+[Source: bundle.js L1459-L1468](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1459-L1468) `defaultValue` + `onChange` 单向同步——浏览器原生管理输入，React 不干预。这个方案最大的优点是「**简单**」——10 行代码，没有 hooks、没有 ref、没有 state，自然不会有 hooks 顺序问题或冻结问题。
 
 :::tip 工程教训
 
@@ -524,6 +524,9 @@ components/ne101_camera/
 **对比负面案例**：其它某些市场组件的目录里散布着 `.bak`、`.backup`、`.old` 文件（如 `bundle.js.bak`、`manifest.json.old`），这些文件通常是开发者在做重大修改前的「手动备份」——意图是「如果改坏了可以回滚」。
 
 但 git 已经提供了完整的版本历史（`git checkout HEAD~1 -- file` 就能回滚），手动备份是冗余的，且会带来两个问题：
+
+1. 平台的组件加载器在某些配置下会扫描整个目录，可能误加载 `.bak` 文件（尤其是把 `.bak` 重命名为 `.js` 备份时）
+2. `.bak` 文件会随目录「熵增」不断堆积，最终沦为无人维护的死文件，增加新开发者的认知负担。
 
 ne101_camera 通过严格的「**3 文件纪律**」避免了这两个问题——目录里只有 `bundle.js` / `manifest.json` / `test_bundle.js`，任何多余文件都在 PR review 阶段被要求删除。
 
@@ -613,4 +616,4 @@ ne101_camera 作为 NeoMind 市场的旗舰案例，其 133 commits 的迭代历
 
 ---
 
-*最后更新: 2026-06-23*
+*最后更新：2026-12-12*

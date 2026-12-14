@@ -241,7 +241,7 @@ curl -fsSL https://raw.githubusercontent.com/camthink-ai/NeoMind/main/scripts/in
 
 1. 浏览器访问 `http://<主机IP>:9375`
 2. 注册管理员账号(邮箱 + 密码,务必记牢——平台数据加密密钥与此绑定)
-3. 左侧导航确认"扩展"页面可正常打开
+3. 进入 **设置 → AI 与能力 → 扩展**,确认扩展页面可正常打开
 
 平台安装细节(手动部署 / HTTPS 反代 / 数据卷备份)见 [安装与升级](../../neomind/user-guide/install-setup)。
 
@@ -249,14 +249,14 @@ curl -fsSL https://raw.githubusercontent.com/camthink-ai/NeoMind/main/scripts/in
 
 **安装扩展(两种方式):**
 
-- **本地导入(离线交付)**:平台 Web → **扩展管理 → 导入** → 选择安装包内 `gym-tracker-*.nep` → 导入成功后出现在扩展列表
-- **市场安装(在线)**:平台 Web → **扩展市场** → 搜索 "Gym Tracker" → 点击安装(扩展已上架市场时可用)
+- **本地导入(离线交付)**:平台 Web → **设置 → AI 与能力 → 扩展 → 上传** → 选择安装包内 `gym-tracker-*.nep` → 导入成功后出现在扩展列表
+- **市场安装(在线)**:平台 Web → **设置 → AI 与能力 → 扩展 → 扩展市场** → 搜索 "Gym Tracker" → 点击安装(扩展已上架市场时可用)
 
 ![扩展市场:Gym Tracker 一键安装](/img/solutions/smart-gym/extension-marketplace.webp)
 
 *扩展市场:搜索 Gym Tracker 一键安装;离线交付用 Upload Extension 导入 .nep 包*
 
-![上传扩展:拖入 .nep 包即可安装](/img/solutions/smart-gym/extension-upload.webp)
+![上传扩展:拖入 .nep 包即可安装](https://resources.camthink.ai/NeoMind/v150/extensions-upload.png)
 
 *离线交付:Upload Extension 对话框,拖入或点选 `.nep` 包,Upload & Install 一步完成*
 

@@ -9,7 +9,7 @@ sidebar_label: "weather-forecast"
 
 :::note
 
-本案例剖析基于市场 **v2.7.6**（扩展原名 `weather-forecast-v2`，现更名 `weather-forecast`；上游 main 尚未同步新目录名，深链在合并前会 404）。行号以 audit 时点为准，以[仓库实际代码](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/weather-forecast)为准。2026-09 起 `src/lib.rs` 已重构（状态拆入 `Arc` 包装的 `WeatherInner`、HTTP 调用移入 `spawn_blocking`），版本推进至 2.7.7，4.1 节的权衡分析对应重构前代码。
+本案例正文走读基于市场 **v2.7.6** 锁定快照（原名 `weather-forecast-v2`，现已更名并合入上游 `main` 的 `extensions/weather-forecast`）；行号以 audit 时点为准，以[仓库实际代码](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/weather-forecast)为准。当前源仓库版本已推进至 **v2.12.0**（`Cargo.toml` 依赖 `neomind-extension-sdk = "0.7.1"`，平台主仓库 SDK 为 `0.8.1`），且 `src/lib.rs` 已重构（状态拆入 `Arc` 包装的 `WeatherInner`、HTTP 调用移入 `spawn_blocking`），4.1 节的权衡分析对应重构前代码。
 
 :::
 
@@ -401,7 +401,7 @@ sequenceDiagram
 
 量化阻塞影响：典型负载（1 次请求 / 30s 采集周期）下，Open-Meteo 的 200–500ms 响应仅占扩展线程时序的 &lt;2%。
 
-即使未来支持多城市并行拉取，受益于异步并发的也只是少数高并发场景，而 SDK 当前同步的 `execute_command` 契约让异步化收益被抹平——一旦宿主以同步方式调用 `produce_metrics()`，再快的 HTTP 客户端也无法缩短整体调用链。
+即使未来支持多城市并行拉取，受益于异步并发的也只是少数高并发场景；虽然 SDK 的 `execute_command` 契约本身是 `async fn`，但内部 HTTP 客户端仍通过阻塞调用（或 `spawn_blocking`）执行，且宿主定期调用的 `produce_metrics()` 是同步方法，只读原子缓存而不发起网络请求——因此单次命令中的同步请求并不会拖慢高频指标采集。
 
 ### RwLock 包装 `default_city` vs Mutex vs AtomicPtr
 
@@ -463,14 +463,14 @@ weather-forecast 的 `src/lib.rs` 中**没有**显式调用 `CapabilityContext::
 **反向示例**：如果 weather-forecast 想直接写虚拟设备指标但忘记在 metadata 中声明 `device_metrics_write`：
 
 ```rust
-// ❌ 错误：未声明 capability 直接调用
-ctx.invoke_capability("device_metrics_write", &json!({
+// ❌ 错误：未声明 capability 直接调用（invoke_capability 是同步方法，直接返回 serde_json::Value）
+let res = ctx.invoke_capability("device_metrics_write", &json!({
     "device_id": "weather-station-1",
     "metric": "temperature",
     "value": 25.5
-})).await?;
-// 后果：运行时 panic（非降级），扩展进程崩溃
-// 详见附录 7.2 Capability 显式申请
+}));
+// 后果：返回 { "success": false, "error": ... } JSON，写入失败
+// 详见附录 Capability 显式申请
 ```
 
 正确做法是在 `metadata.json` 中声明所需 capability（当前 weather-forecast 不需要，所以没有此字段）。
@@ -485,7 +485,7 @@ ctx.invoke_capability("device_metrics_write", &json!({
 | `metadata.json` → `version` | `"2.7.6"` | 一致（构建脚本自动同步） |
 | `metadata.json` → `builds` URL | `v2.7.6` | 一致 |
 
-注意：`src/lib.rs` 中 `ExtensionMetadata::new()` 传入的版本是 `"2.0.0"`——这是**运行时 API 版本**（SDK ABI 版本），与发布版本 `2.7.6` 不同。这是设计如此，不是 bug。
+注意：`src/lib.rs` 中 `ExtensionMetadata::new()` 传入的 `"2.0.0"` 是扩展自身的版本号字符串（在重构演进过程中历史上与 `Cargo.toml` 版本发生过漂移），**并非** SDK ABI 版本；SDK ABI 版本由 `CURRENT_ABI_VERSION = 3` 定义，并通过 `neomind_extension_abi_version()` C FFI 符号导出。
 
 ### 跨平台构建
 
@@ -517,7 +517,7 @@ weather-forecast 是纯 Rust + HTTP，没有 C 依赖，5 个 target 都能直�
 
 **修复**：改用 crates.io 发布的 SDK 版本（`neomind-extension-sdk = "0.6"`），版本号写死。同时把 `Version::parse("2.0.0").unwrap()` 改为直接传 `"2.0.0"` 字符串。新增 `test_metadata_json_matches_runtime_metadata` 测试，用 `include_str!("../metadata.json")` 在编译时**旨在**捕获 Cargo.toml 与 metadata.json 之间的元数据漂移；不过该测试当前断言的 `metadata_json["repository"]` 字段并未出现在 metadata.json 中，属已知的源码 drift，读者引用时应留意。
 
-**教训**：扩展 SDK 必须通过 crates.io 发布，不能依赖 git。每次 breaking change 必须升 major 版本。扩展应锁定具体版本（`"0.6"` 而非 `"*"`），避免被意外的 SDK 更新破坏。
+**教训**：扩展 SDK 必须通过 crates.io 发布，不能依赖 git。每次 breaking change 必须升 major 版本。新建或升级扩展应锁定具体兼容版本（例如平台主仓库当前 SDK 为 `neomind-extension-sdk = "0.8.1"`，`NeoMind-Extensions` 仓库当前统一 pin 在 `"0.7.1"`），避免使用 `"*"` 被意外的 SDK 更新破坏。
 
 ### 最佳实践清单
 
@@ -545,4 +545,4 @@ weather-forecast 是纯 Rust + HTTP，没有 C 依赖，5 个 target 都能直�
 
 ---
 
-*源仓库版本: v2.7.6 | SDK: 0.6 | 最后 audit: 2026-06-22*
+*源仓库版本: v2.12.0 | SDK: 0.7.1 (platform 0.8.1) | 最后 audit: 2026-06-22 | 最后更新：2026-12-12*

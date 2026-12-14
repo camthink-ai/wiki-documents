@@ -45,7 +45,7 @@ flowchart LR
 | **NeoMind 平台** | v0.9.0+ | 扩展宿主 | ✅ |
 | **locate-anything 扩展** | v2.7.7+ | HTTP 桥接 + 后处理 | ✅ |
 | **GPU 推理服务器** | NVIDIA GPU | 运行 LocateAnything Python 服务 | ✅ |
-| **本地 LLM** | Ollama 等 | AI Chat 后端 | 可选 |
+| **本地 LLM** | NeoMind v1.5.0 内置本地 LLM（如 `Spark-X2.6-1.7B`）或 Ollama 等 | AI Chat 后端 | 可选 |
 
 ---
 
@@ -146,7 +146,7 @@ curl http://127.0.0.1:9380/health
 
 ## 4. 安装与配置扩展
 
-进入 **Extensions** 页面，从扩展市场安装 **locate-anything**；在 **Configuration** 里把 `service_url` 指向推理服务（如 `http://<GPU服务器IP>:9380`）。
+进入 **设置 → AI 与能力 → 扩展** 页面，从扩展市场安装 **locate-anything**；在 **Configuration** 里把 `service_url` 指向推理服务（如 `http://<GPU服务器IP>:9380`）。
 
 | 配置项 | 默认 | 说明 |
 |--------|------|------|
@@ -251,4 +251,4 @@ curl http://127.0.0.1:9380/health
 
 ---
 
-*最后更新: 2026-07-13*
+*最后更新：2026-12-12*

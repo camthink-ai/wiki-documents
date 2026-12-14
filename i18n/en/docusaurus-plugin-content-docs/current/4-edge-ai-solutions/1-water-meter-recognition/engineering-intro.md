@@ -107,12 +107,12 @@ Build in this order: install NeoMind (NG4500 / PC) first, then add the NE101 dev
 The **NG4500 AI Box** is the recommended host; for evaluation, NeoMind can also run on a PC or any Linux machine.
 
 - **Platform install**: one-line script / manual deployment / HTTPS setup — see [Install & Upgrade](../../neomind/user-guide/install-setup)
-- **Install the OCR extension**: one-click install **paddle-ocr-v6** from the extension marketplace — the local OCR engine that turns NE101 dial captures into readings
+- **Install the OCR extension**: open **Settings → AI & Capabilities → Extensions → Marketplace** and one-click install **paddle-ocr-v6** — the local OCR engine that turns NE101 dial captures into readings
 - **Verify the camera component**: confirm the built-in **ne101_camera** component is available — it receives NE101 uploads and feeds captures into the recognition extension
 
 For detailed steps see [Install Extensions & Components](../../neomind/use-cases/camera-ocr).
 
-![Extension marketplace](https://resources.camthink.ai/NeoMind/v1021b/extensions-marketplace.png)
+![Extension marketplace](https://resources.camthink.ai/NeoMind/v150/extensions-marketplace.png)
 
 ### 5.2 Add the NE101 Device in NeoMind
 
@@ -125,7 +125,7 @@ On the platform side, add the NE101 in the **ne101_camera** camera component and
 3. In **Application Management**, fill in the Data Reporting Topic and Server Address (the MQTT details noted in 5.2), then click **connect**
 4. From now on, every press of the shutter button uploads the image to the bound project
 
-![Uploads appear in the pending-review list](https://resources.camthink.ai/NeoMind/v1021b/devices-pending.png)
+![Uploads appear in the pending-review list](https://resources.camthink.ai/NeoMind/v150/devices-pending.png)
 
 For device activation and Web UI configuration, see the [NE101 Quick Start](../../neoeyes-ne101-series/quick-start).
 
@@ -158,7 +158,7 @@ Two outbound options for readings and alerts — choose by latency needs:
 - Configuration: [Data Forwarding](../../neomind/user-guide/7c-data-push) / [Platform API](../../neomind/developer-guide/rest-api)
 - Alerts such as abnormal readings, low battery and offline devices go through the [Notifications](../../neomind/user-guide/notifications) Webhook / IM / email channels
 
-![Data Push configuration list](https://resources.camthink.ai/NeoMind/v1021b/data-push-list.png)
+![Data Push configuration list](https://resources.camthink.ai/NeoMind/v150/data-push-list.png)
 
 **Field mapping example**: meter no. ↔ device ID; reading ↔ `meter_reading`; reading time ↔ data point timestamp; evidence ↔ capture photo URL.
 

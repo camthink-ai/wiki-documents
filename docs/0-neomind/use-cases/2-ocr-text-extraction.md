@@ -92,7 +92,7 @@ OCR 扩展发布在官方扩展市场，当前版本为 **2.12+**（本文以 2.
 
 ### 4.1 通过扩展市场安装（推荐）
 
-**步骤 1**：进入 **Extensions（扩展）** 管理页面，点击工具栏的 **扩展市场**（地球图标），在搜索框输入 `ocr-device-inference` 找到扩展
+**步骤 1**：进入 **设置 → AI 与能力 → 扩展** 管理页面，点击工具栏的 **扩展市场**（地球图标），在搜索框输入 `ocr-device-inference` 找到扩展
 
 ![扩展市场搜索 ocr-device-inference](https://resources.camthink.ai/wiki/img/ai-application/neomind/ocr-solution/extensions-2.png)
 
@@ -348,4 +348,4 @@ OCR 识别结果以 `device:<设备ID>:<指标名>` 格式进入平台，仪表�
 
 ---
 
-*最后更新: 2026-09-08*
+*最后更新：2026-12-12*

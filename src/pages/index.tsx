@@ -59,17 +59,17 @@ const SOLUTIONS = [
     },
 ];
 
-/** 最新文档 —— 与参考稿一致的三条入门路径（指南 / 平台 / 模型） */
+/** 最新文档 —— 与参考稿一致的入门路径（发布 / 指南 / 模型 / 平台） */
 const LATEST_DOCS = [
+    {
+        badge: <Translate id="home.latest.badge.platform">平台</Translate>,
+        title: <Translate id="home.latest.neomind">NeoMind v1.5.0：版本发布说明与文档</Translate>,
+        url: LINKS.latest.releaseNotes,
+    },
     {
         badge: <Translate id="home.latest.badge.guide">指南</Translate>,
         title: <Translate id="home.latest.ne302">NE302：开箱与首次连接</Translate>,
         url: LINKS.products.ne302.quickStart,
-    },
-    {
-        badge: <Translate id="home.latest.badge.platform">平台</Translate>,
-        title: <Translate id="home.latest.neomind">NeoMind：安装部署指南</Translate>,
-        url: LINKS.neomind.userGuide,
     },
     {
         badge: <Translate id="home.latest.badge.models">模型</Translate>,
@@ -227,12 +227,12 @@ export default function Home(): JSX.Element {
                                 alt="NeoMind platform dashboard"
                                 loading="lazy"
                                 width={1200}
-                                height={596}
+                                height={750}
                             />
                             <div>
                                 <h2>NeoMind</h2>
                                 <p>
-                                    <Translate id="home.software.neomind.desc">连接设备、管理数据，构建智能应用。</Translate>
+                                    <Translate id="home.software.neomind.desc">内置本地 LLM、设备接入、可视化仪表板、规则与数据推送，以及支持 Skill 工作流的边缘 AI Agent 平台（v1.5.0）。</Translate>
                                 </p>
                                 <Link to={LINKS.neomind.overview}>
                                     <Translate id="home.software.viewDocs">查看文档</Translate>

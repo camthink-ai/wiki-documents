@@ -1,5 +1,5 @@
 ---
-description: 在桌面（macOS/Windows/Linux）或服务器上安装 NeoMind 的完整流程，含一键脚本、Docker、手动安装、nginx 反向代理与开发环境配置。
+description: "在桌面（macOS/Windows/Linux）或服务器上安装 NeoMind 的完整流程，含一键脚本、Docker、手动安装、nginx 反向代理与开发环境配置。"
 keywords: [NeoMind, 安装, 部署, Docker, 一键脚本, 首次配置]
 tags: [NeoMind, 用户指南]
 sidebar_label: "Install & Setup"
@@ -48,6 +48,8 @@ xattr -cr /Applications/NeoMind.app
 3. **设备连接** — 连接/审批设备
 4. **完成** — 进入主界面
 
+<img src="https://resources.camthink.ai/NeoMind/v150/onboarding-wizard.png" alt="首次启动向导 — 四步完成模型与设备初始化" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+
 > 跳过 LLM 配置也没关系——首次使用 AI Chat 或创建 Agent 时，系统会再次引导。内置本地模型的详细说明见 [配置 LLM 后端](./2-configure-llm.md)。
 
 ## 服务器一键部署（Linux / macOS）
@@ -60,7 +62,7 @@ curl -fsSL https://raw.githubusercontent.com/camthink-ai/NeoMind/main/scripts/in
 
 安装脚本会：
 
-- 下载静态编译的 `neomind` 与 `neomind-extension-runner` 二进制到 `/usr/local/bin`
+- 下载静态编译的 `neomind` 主程序及独立扩展子进程二进制到 `/usr/local/bin`
 - 部署前端静态资源到 `/var/www/neomind`
 - 注册 systemd 服务（`neomind.service`），开机自启
 - 默认监听 `http://your-server:9375`
@@ -71,9 +73,9 @@ curl -fsSL https://raw.githubusercontent.com/camthink-ai/NeoMind/main/scripts/in
 
 | 变量 | 默认值 | 说明 |
 |------|--------|------|
-| `VERSION` | 最新版 | 指定版本，如 `1.2.3` |
+| `VERSION` | 最新版 | 指定版本，如 `1.5.0` |
 | `INSTALL_DIR` | `/usr/local/bin` | 二进制安装目录 |
-| `DATA_DIR` | `/var/lib/neomind` | 数据目录（redb 文件、日志等） |
+| `DATA_DIR` | `/var/lib/neomind` | 数据目录（内置数据库、日志等） |
 | `WEB_DIR` | `/var/www/neomind` | 前端静态文件目录 |
 | `PORT` | `9375` | 后端 API 端口 |
 | `NO_WEB` | `false` | 设为 `true` 仅装后端，不部署前端 |
@@ -84,7 +86,7 @@ curl -fsSL https://raw.githubusercontent.com/camthink-ai/NeoMind/main/scripts/in
 
 ```bash
 # 指定版本
-curl -fsSL https://raw.githubusercontent.com/camthink-ai/NeoMind/main/scripts/install.sh | VERSION=1.2.3 sh
+curl -fsSL https://raw.githubusercontent.com/camthink-ai/NeoMind/main/scripts/install.sh | VERSION=1.5.0 sh
 
 # 自定义目录
 curl -fsSL https://raw.githubusercontent.com/camthink-ai/NeoMind/main/scripts/install.sh \
@@ -97,8 +99,12 @@ curl -fsSL https://raw.githubusercontent.com/camthink-ai/NeoMind/main/scripts/in
 
 ### 升级
 
-- **在线升级（推荐）**：`设置 → 关于` 会自动检查新版本（每 24 小时一次，有更新时右上角出现提示图标），点击即可在线升级——系统自动下载、校验、备份并重启，全程无需 SSH（需要 install.sh 部署的辅助 systemd 单元，老安装重新运行一次安装脚本即可获得）。
-- **重新运行安装脚本**：`VERSION=1.2.3 sh install.sh` 指定版本重装。
+- **在线升级（推荐）**：前往 **Settings → System & Data → About**（每 24 小时检查一次新版本，有更新时右上角提示），点击即可在线升级：
+  - **自动校验与切换**：自动下载发布包并用 `checksums.txt` 做 SHA-256 校验，随后备份旧版本并重启，全程无需 SSH。
+  - **systemd Linux 宿主**：使用 `install.sh` 部署的 `neomind-upgrade-apply` 辅助单元实现无感切换。
+  - **非 systemd Linux 宿主（`v1.4.9+`）**：在 Buildroot / BusyBox / OpenRC 等环境中，只要安装目录可写，即通过独立后台进程完成替换与重启。
+  - **完整性策略**：缺少 `checksums.txt` 时默认拒绝升级（仅本地未签名测试可设 `NEOMIND_ALLOW_UNVERIFIED_UPGRADE=1`）。
+- **重新运行安装脚本**：`VERSION=1.5.0 sh install.sh` 指定版本重装。
 - **Docker**：`docker compose pull && docker compose up -d`。
 
 数据目录自动备份见 [故障排查](./10-troubleshooting.md)。
@@ -122,12 +128,14 @@ curl -fsSLO https://raw.githubusercontent.com/camthink-ai/NeoMind/main/docker-co
 docker compose up -d
 ```
 
-单容器部署——后端 API、MQTT Broker、Web UI 全部在同一个镜像中，数据通过 `neomind-data` volume 持久化。镜像内置 llama.cpp 运行时与默认模型 **LFM2.5-2.6B**（首次运行自动就位；文档推荐 MiniCPM5-2B，Apache-2.0，向导内切换一键完成）。注意：数据目录请用命名 volume——bind-mount 宿主机目录到 `/app/data` 会跳过预置模型。
+单容器部署——后端 API、MQTT Broker 与 Web UI 运行在同一个镜像中，数据通过 `neomind-data` 命名 volume 持久化。镜像内置 `llama.cpp` 运行时与预置本地模型，首次使用命名 volume 启动时自动就位（v1.5.0 推荐 **Spark-X2.6-1.7B**，Apache-2.0 协议，可在向导内一键切换；自建镜像可通过构建参数 `NEOMIND_BUNDLE_MODEL` 指定 `sparkx2.6-1.7b` / `qwen3.5-4b` / `none`）。
+
+> **提示**：数据目录请使用命名 volume——若将宿主机目录 bind-mount 到 `/app/data`，会跳过预置模型，需在向导或设置中手动下载。
 
 | 镜像 | 说明 |
 |------|------|
 | `camthink/neomind:latest` | 跟随最新发布 |
-| `camthink/neomind:<版本>` | 锁定版本，如 `camthink/neomind:1.2.3` |
+| `camthink/neomind:<版本>` | 锁定版本，如 `camthink/neomind:1.5.0` |
 
 | 端口 | 用途 |
 |------|------|
@@ -149,14 +157,16 @@ docker compose up -d
 适用于无法运行一键脚本的环境（如离线服务器、特殊目录结构）：
 
 ```bash
-VERSION=1.2.3  # 替换为目标版本号
+VERSION=1.5.0  # 替换为目标版本号
 
 # 按平台选择（amd64 或 arm64）
 ARCH=amd64  # Linux x86_64；arm64 设备改为 arm64
 
-# 下载
+# 下载（同时拉取 checksums.txt 用于 SHA-256 校验）
 wget https://github.com/camthink-ai/NeoMind/releases/download/v${VERSION}/neomind-server-linux-${ARCH}.tar.gz
 wget https://github.com/camthink-ai/NeoMind/releases/download/v${VERSION}/neomind-web.tar.gz
+wget https://github.com/camthink-ai/NeoMind/releases/download/v${VERSION}/checksums.txt
+sha256sum -c --ignore-missing checksums.txt
 
 # 安装二进制
 tar xzf neomind-server-linux-${ARCH}.tar.gz
@@ -172,7 +182,7 @@ sudo tar xzf neomind-web.tar.gz -C /var/www/neomind
 ```
 
 :::note 调试符号包（可选，仅 Linux）
-主包为了控制下载体积只含二进制（不带 DWARF 调试信息），但保留了函数符号表，日常运维与日志排查不需要任何额外文件。需要**源码行号**级的崩溃分析（core dump）或性能剖析（perf 火焰图）时，另行下载同版本的 `neomind-server-linux-${ARCH}-debug-symbols.tar.gz`，解压到二进制所在目录即可被工具自动识别，详见[故障排查 · 崩溃与性能分析](troubleshooting)。
+主包为控制下载体积只含二进制（不含 DWARF 调试信息），但保留了函数符号表，日常运维无需额外文件。如需**源码行号**级崩溃分析（core dump）或性能剖析（perf 火焰图），可下载同版本的 `neomind-server-linux-${ARCH}-debug-symbols.tar.gz` 并解压到二进制目录，详见[故障排查 · 崩溃与性能分析](./10-troubleshooting.md#崩溃与性能分析)。
 :::
 
 ### 配合 nginx 反向代理
@@ -228,16 +238,24 @@ cd web && npm run tauri:build
 跳过的项目随时补配：[配置 LLM 后端](./2-configure-llm.md)、[接入设备](./3-onboard-device.md)。完成后即可用 [AI Chat](./5-ai-chat.md) 对话、搭 [仪表板](./4-use-dashboard.md)、建自动化规则。
 
 :::note 自助注册默认关闭
-`POST /api/auth/register` 出于安全考虑默认关闭（服务器默认监听 `0.0.0.0`，开放的注册意味着局域网内任何设备都能创建账号）。添加用户请由管理员在 **Settings → Users** 中创建（或调用 `POST /api/users`）；如确需开放自助注册，管理员可调用 `PUT /api/settings/registration` 开启。
+出于安全考虑，`POST /api/auth/register` 默认关闭（服务默认监听 `0.0.0.0`，开放注册意味着局域网内任何设备都能创建账号）。
+
+- UI 中不提供用户管理页：添加用户请由管理员调用 `POST /api/users` 或在服务器上运行 `neomind user create`。
+- 如确需开放自助注册，管理员可调用 `PUT /api/settings/registration` 开启。
 :::
 
 ## 用户与角色
 
-- **首个管理员**来自首次启动向导，拥有全部权限
-- **自注册默认关闭**（安全设计）：新用户由管理员通过 API 创建（`POST /api/users`，仅管理员可调用）；如需开放自助注册，可调用 `PUT /api/settings/registration` 开启
-- **角色**：admin（全部权限）/ user（日常操作）/ viewer（只读）
-- **离线修复**：管理员账号角色异常时，可在服务器上执行 `neomind user set-role <用户名> admin` 恢复（无需 API 在线）
-- 改密码 / 删除用户会**立即吊销**该用户的所有会话
+- **首个管理员**：来自首次启动向导，拥有全部权限。
+- **创建新用户**：自助注册默认关闭，请由管理员创建或开启：
+  - 创建用户：调用 `POST /api/users` 或运行 `neomind user ...`
+  - 开放注册：调用 `PUT /api/settings/registration`
+- **角色权限**：
+  - `admin`：全部管理与读写权限
+  - `user`：日常操作权限（设备、规则、仪表板、AI Chat 等）
+  - `viewer`：只读角色——所有写操作与设备控制返回 `403`，且禁用 AI Chat 会话与 Agent 执行
+- **离线恢复**：管理员角色异常时，可在服务器执行 `neomind user set-role <用户名> admin` 恢复（无需 API 在线）。
+- **会话吊销**：修改密码或删除用户会**立即吊销**该用户的所有会话。
 
 ## 验证安装
 
@@ -256,17 +274,26 @@ systemctl status neomind.service
 
 ## 数据备份与恢复
 
-NeoMind 内置定时备份：**Settings → Preferences → 数据备份** 可开关定时备份、调整备份间隔（6 小时～每周）与保留份数（默认 3 份），并显示最近一次备份的时间与大小；管理员还可点击 **立即备份** 手动触发。
+NeoMind 内置定时备份，可在 **Settings → System & Data → Data & Maintenance → 备份计划**（[详细说明](./12-settings.md#备份计划)）中配置：
 
-- 备份内容：数据目录下全部数据库（设备、Agent、仪表板、遥测等）与密钥文件
-- 备份位置：`data/backups/backup-<时间戳>/`，每个备份都经过可恢复性验证，验证失败会整体丢弃不留半成品
-- 也可用环境变量做初始默认：`NEOMIND_BACKUP_INTERVAL_SECS`（`0` 关闭）、`NEOMIND_BACKUP_KEEP`
+- **备份周期与保留**：可开关定时备份、设置间隔（6 小时～每周）与保留份数（默认 3 份），支持点击 **Back up now** 手动触发。
+- **备份内容**：
+  - 默认包含状态与业务数据库（设备、Agent、仪表板、设置等）及密钥文件。
+  - 自 `v1.4.8` 起**默认排除遥测库**（`include_telemetry: false`），避免多 GB 数据拖慢备份。
+  - 开启 **Include telemetry** 可增量备份已封存的 `telemetry_shards/` 周分片与旧版 `telemetry.redb`（跳过当前活跃周）。
+- **存储与校验**：保存在 `data/backups/backup-<时间戳>/`，每个备份均经过可恢复性校验，失败则整体丢弃。
+- **初始环境变量**：支持 `NEOMIND_BACKUP_INTERVAL_SECS`（`0` 关闭）、`NEOMIND_BACKUP_KEEP` 等。
 
 **恢复**（刻意设计为手动操作，避免自动回滚到过期数据）：停止服务 → 将备份目录内的文件拷回数据目录 → 启动服务。
 
 ## 扩展市场源
 
-默认扩展市场托管在 GitHub(`raw.githubusercontent.com`),部分网络无法直连。管理员可在 **Settings → Preferences → 扩展市场源** 切换为镜像地址(例如 `https://ghfast.top/https://raw.githubusercontent.com/camthink-ai/NeoMind-Extensions`),保存后下一次市场请求即生效,无需重启;也可用环境变量 `NEOMIND_EXTENSION_MARKET_URL` 作为初始默认。**注意**:切换后安装包的完整性校验(SHA256)针对镜像源的产物生效。
+默认扩展市场托管在 GitHub（`raw.githubusercontent.com`），部分网络无法直连。
+
+- 前往 **Settings → System & Data → Data & Maintenance → 扩展市场源**（[详细说明](./12-settings.md#扩展市场源)）切换镜像并保存（无需重启）：
+  - 示例镜像：`https://ghfast.top/https://raw.githubusercontent.com/camthink-ai/NeoMind-Extensions`
+- 也可通过环境变量 `NEOMIND_EXTENSION_MARKET_URL` 设置初始默认值。
+- **完整性校验**：切换后，安装包的 SHA-256 校验会针对镜像源产物生效。
 
 ## CLI API Key 配置
 
@@ -282,12 +309,15 @@ NeoMind 内置定时备份：**Settings → Preferences → 数据备份** 可�
 
 | 变量 | 说明 |
 |------|------|
-| `NEOMIND_DATA_DIR` | 数据目录（redb、扩展、备份等；默认 `./data` 或平台数据目录） |
-| `NEOMIND_STRICT_DATA_DIR` | 设为任意非空值：禁用旧版 cwd `data/` 回退探测，数据位置完全由 `NEOMIND_DATA_DIR` 决定（容器 / 多实例 / 测试环境推荐常设；见[故障排查 — DATA-DIR SPLIT](./10-troubleshooting.md#启动日志出现-data-dir-split-横幅)） |
+| `NEOMIND_DATA_DIR` | 数据目录（数据库、扩展、备份等；默认 `./data` 或平台数据目录） |
+| `NEOMIND_STRICT_DATA_DIR` | 设为任意非空值时禁用旧版当前目录 `data/` 回退探测，位置完全由 `NEOMIND_DATA_DIR` 决定（推荐容器/多实例使用；见[故障排查](./10-troubleshooting.md#启动日志出现-data-dir-split-横幅)） |
 | `NEOMIND_PORT` / `--port` | HTTP API 端口（默认 9375） |
 | `NEOMIND_HOST` | 监听地址（默认 0.0.0.0） |
 | `NEOMIND_WEB_DIR` | 前端静态文件目录（默认 `/var/www/neomind`） |
 | `NEOMIND_TELEMETRY_CACHE_MB` | 遥测 redb 页缓存上限（默认 256 MB，小内存设备可调低） |
+| `NEOMIND_COMPACT_TELEMETRY_ON_STARTUP` | 设为 `1`/`true`：启动时对历史 `telemetry.redb` 执行一次压缩整理（默认关闭） |
+| `NEOMIND_SYSTEM_METRICS_RETENTION_DAYS` | 主机系统指标保留天数初始值（默认 14 天，`0` 关闭持久化） |
+| `NEOMIND_CHROME_PATH` | 指定用于仪表板服务端截图（`/api/dashboards/:id/snapshot`）的 Chrome / Chromium 可执行文件路径 |
 | `NEOMIND_LOG_JSON` / `RUST_LOG` | 日志格式与级别 |
 
 **HTTPS 内置加密代理（0.9.21+）**
@@ -307,13 +337,15 @@ NeoMind 内置定时备份：**Settings → Preferences → 数据备份** 可�
 
 | 变量 | 说明 |
 |------|------|
-| `NEOMIND_BUILTIN_LLM` / `NEOMIND_BUILTIN_MODEL_PATH` / `NEOMIND_BUILTIN_MODEL_NGL` | 内置 llama.cpp 运行时与模型控制 |
-| `NEOMIND_BUILTIN_LLM_CTX` / `NEOMIND_BUILTIN_LLM_PORT` | 上下文长度与监听端口 |
-| `NEOMIND_CATALOG_URL` | 内置模型目录地址（默认 camthink-ai/NeoMind-Runtimes） |
+| `NEOMIND_BUILTIN_LLM` / `NEOMIND_BUILTIN_MODEL_PATH` / `NEOMIND_BUILTIN_MODEL_NGL` | 内置推理运行时与模型路径 / GPU 卸载层数控制 |
+| `NEOMIND_BUILTIN_RUNTIME_VARIANT` | 覆盖内置运行时硬件变体：`auto`（默认检测）/ `cpu` / `cuda` / `vulkan` / `jetson` / `rknn3` |
+| `NEOMIND_BUILTIN_LLM_CTX` / `NEOMIND_BUILTIN_LLM_PORT` | 上下文长度与监听端口（默认 `29375`） |
+| `NEOMIND_BUILTIN_LLM_KV` / `NEOMIND_BUILTIN_LLM_PARALLEL` | KV 缓存量化（默认 `q8_0`）与 llama-server 并发槽位数（默认 `1`） |
+| `NEOMIND_CATALOG_URL` / `NEOMIND_RUNTIME_CHANNEL_URL` | 内置模型目录与运行时更新通道地址（默认 camthink-ai/NeoMind-Runtimes） |
 | `NEOMIND_MAX_CONTEXT` | 覆盖默认上下文长度 |
 | `NEOMIND_TOOL_CONCURRENCY` | 工具调用并发数 |
 
-**扩展与安全**
+**扩展、备份、搜索与升级**
 
 | 变量 | 说明 |
 |------|------|
@@ -321,7 +353,9 @@ NeoMind 内置定时备份：**Settings → Preferences → 数据备份** 可�
 | `NEOMIND_STRICT_PACKAGE_SHA256` | 设为 1 时拒绝无校验和的扩展包 |
 | `NEOMIND_RUNNER_WORKERS` / `NEOMIND_FFI_TIMEOUT_SECS` | 扩展进程工作线程与 FFI 超时 |
 | `NEOMIND_JWT_SECRET` / `NEOMIND_ENCRYPTION_KEY` | 会话签名与静态加密密钥（默认自动生成于 data/） |
-| `NEOMIND_BACKUP_INTERVAL_SECS` / `NEOMIND_BACKUP_KEEP` | 备份计划初始值（设置页保存后以设置为准） |
+| `NEOMIND_BACKUP_INTERVAL_SECS` / `NEOMIND_BACKUP_KEEP` / `NEOMIND_BACKUP_INCLUDE_TELEMETRY` | 备份计划初始值与是否包含遥测库（设置页保存后以设置为准） |
+| `NEOMIND_SEARXNG_URL` | SearXNG 搜索引擎初始地址（需通过 SSRF 安全校验） |
+| `NEOMIND_ALLOW_UNVERIFIED_UPGRADE` | 设为 `1` 允许在缺少 `checksums.txt` 时跳过 SHA-256 校验（**仅限本地未签名测试**，生产勿设） |
 
 > 完整清单以源码为准（`grep -r 'env::var' crates/`），主仓库 [`docs/configuration.md`](https://github.com/camthink-ai/NeoMind/blob/main/docs/configuration.md) 是随代码维护的镜像参考；上表为部署运维常用子集。
 
@@ -329,24 +363,24 @@ NeoMind 内置定时备份：**Settings → Preferences → 数据备份** 可�
 
 从试用走向生产时，按此清单逐项确认：
 
-- **[备份](./10-troubleshooting.md#如何备份)** — 开启自动备份计划（设置 → Preferences），确认保留份数
-- **[数据保留](./12-settings.md#设备默认值与数据保留)** — 默认开启自动清理（指标 30 天 / 图像 3 天 / 会话永久），按业务需要调整时长
-- **[用户与角色](#用户与角色)** — 自注册保持关闭，为运维/业务人员分别创建 user / viewer 账号
+- **[备份](./12-settings.md#备份计划)** — 在设置中开启自动备份并确认保留份数（Settings → System & Data → Data & Maintenance）
+- **[数据保留](./12-settings.md#数据保留)** — 默认清理周期为指标 30 天 / 系统指标 14 天 / 图像 3 天 / 会话永久，可按需调整
+- **[用户与角色](#用户与角色)** — 自注册保持关闭，通过 `POST /api/users` 或 CLI 为运维/业务人员创建 `user` / `viewer` 账号
 - **HTTPS** — 前置 nginx 反向代理，只对外暴露 80/443（9375/1883 留在内网）
-- **[扩展市场源](./9-extensions.md)** — 国内网络切换镜像地址
-- **[在线升级](#升级)** — 确认 install.sh 的辅助 systemd 单元已安装（老安装重跑一次脚本）
-- **时区** — 确认系统时区正确，规则 cron 与数据时间戳都依赖它（设置 → Preferences）
-- **监控** — 接入 Prometheus 抓取 `http://your-server:9375/metrics`（HTTP 请求计数、uptime、事件总线丢弃计数），别等出事才看日志
+- **[扩展市场源](./12-settings.md#扩展市场源)** — 国内网络切换镜像地址
+- **[在线升级](#升级)** — 确认 `install.sh` 辅助 systemd 单元就绪，或独立 Linux 宿主二进制目录可写
+- **[时区](./12-settings.md#通用与网络)** — 在 Settings → General & Network 确认系统时区，确保 cron 与时间戳准确
+- **监控** — 接入 Prometheus 抓取 `http://your-server:9375/metrics`（请求计数、运行时间、事件丢弃数）
 
 ## 下一步
 
 NeoMind 已跑起来了？接下来按顺序：
 
-1. **[配置 LLM 后端](./2-configure-llm.md)** — 接入 Ollama 或云端模型，解锁 AI 能力
+1. **[配置 LLM 后端](./2-configure-llm.md)** — 下载内置本地模型，或接入 Ollama / 云端模型解锁 AI 能力
 2. **[接入设备](./3-onboard-device.md)** — 用 onboarding 向导把第一个设备连进来
 3. **[使用仪表板](./4-use-dashboard.md)** — 可视化遥测数据
 4. **[AI Chat](./5-ai-chat.md)** — 用自然语言操作系统
 
 ---
 
-*最后更新: 2026-10-21*
+*最后更新：2026-12-12*

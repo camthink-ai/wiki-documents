@@ -17,10 +17,14 @@ sidebar_label: "Extension Development"
 
 ## Step 1：建项目
 
+推荐直接用 NeoMind CLI 脚手架生成标准项目结构（含 `Cargo.toml`、`src/lib.rs`、`manifest.json`）：
+
 ```bash
-cargo new --lib counter-extension
+neomind extension create counter-extension --extension-type tool
 cd counter-extension
 ```
+
+（若手动创建，可执行 `cargo new --lib counter-extension`。）
 
 ## Step 2：配置 Cargo.toml
 
@@ -61,13 +65,14 @@ use async_trait::async_trait;
 use neomind_extension_sdk::prelude::*;
 use std::sync::atomic::{AtomicI64, Ordering};
 
+#[derive(Default)]
 pub struct CounterExtension {
     counter: AtomicI64,
 }
 
 impl CounterExtension {
     pub fn new() -> Self {
-        Self { counter: AtomicI64::new(0) }
+        Self::default()
     }
 }
 
@@ -205,19 +210,25 @@ cross build --release --target x86_64-pc-windows-msvc
 # Apple Silicon macOS（arm64）
 cross build --release --target aarch64-apple-darwin
 
-# 打包成 .nep（一个 zip 归档；平台目录用下划线命名）
-mkdir -p nep/{linux_amd64,linux_arm64,windows_amd64,darwin_aarch64}
-cp target/x86_64-unknown-linux-gnu/release/libneomind_extension_counter.so nep/linux_amd64/
+# 打包成 .nep（一个 zip 归档；平台二进制放在 binaries/ 下的下划线平台目录）
+mkdir -p nep/binaries/{linux_amd64,linux_arm64,windows_amd64,darwin_aarch64}
+cp target/x86_64-unknown-linux-gnu/release/libneomind_extension_counter.so nep/binaries/linux_amd64/
 # ... 其他平台
 cat > nep/manifest.json <<EOF
 { "format": "neomind-extension-package", "format_version": "2.0", "abi_version": 3,
-  "id": "counter", "version": "1.0.0", "type": "native",
-  "binaries": { "linux_amd64": "binaries/linux_amd64/libneomind_extension_counter.so", ... } }
+  "id": "counter", "name": "Counter", "version": "1.0.0", "type": "native",
+  "binaries": { "linux_amd64": "binaries/linux_amd64/libneomind_extension_counter.so" } }
 EOF
 cd nep && zip -r ../counter-1.0.0.nep .
 ```
 
 `.nep` 是约定俗成的归档格式（参考 NeoMind-Extensions 仓库的 CI 脚本）。用户在 Web UI 一键安装时，runner 会挑当前平台对应的二进制加载。
+
+> **硬件变体打包提示（CUDA / Jetson）**：`.nep` 内部的 `manifest.json` 与 `binaries/` 目录名**始终使用纯 OS+架构键**（如 `linux_arm64`），禁止加 `-cuda`/`-jetson` 后缀；变体区分仅体现在扩展市场 `metadata.json` 的 `builds` 键（如 `linux-aarch64-jetson`）与外部 `.nep` 文件名中。
+
+### 协议级单元测试（`testkit`）
+
+在 `Cargo.toml` 的 `[dev-dependencies]` 启用 `neomind-extension-sdk = { version = "0.8.1", features = ["testkit"] }`，即可用 `neomind_extension_sdk::testkit::TestKit` 在内存通道中模拟真实 IPC 协议，测试 `execute_command`、能力调用记录（`capability_calls`）与事件注入，无需启动完整服务。
 
 ## 进阶模式
 
@@ -473,7 +484,6 @@ my-extension-1.0.0.nep (ZIP)
   "id": "my-extension",
   "name": "My Extension",
   "version": "1.0.0",
-  "sdk_version": "2.0.0",
   "type": "native",
   "binaries": {
     "darwin_aarch64": "binaries/darwin_aarch64/extension.dylib",
@@ -489,11 +499,11 @@ runner 加载时会根据当前平台自动选择对应的二进制路径。
 
 [NeoMind-Extensions](https://github.com/camthink-ai/NeoMind-Extensions) 仓库的每个扩展都是完整范本：
 
-- `weather-forecast` —— 简单网络扩展（无 ML 模型）
-- `image-analyzer` —— ML 模型 lazy-load 范本（YOLOv11）
-- `yolo-video` —— 流式视频处理
+- `weather-forecast-v2` —— 简单网络扩展（无 ML 模型）
+- `image-analyzer-v2` —— ML 模型 lazy-load 范本（YOLOv11）
+- `yolo-video-v2` —— 流式视频处理
 - `yolo-device-inference` —— 与 NE301/NE101 相机集成
-- `home-assistant-bridge` —— 第三方系统集成
+- `homeassistant-bridge` —— 第三方系统集成
 
 读其中一个的源码，比任何文档都直观。
 
@@ -528,4 +538,4 @@ runner 加载时会根据当前平台自动选择对应的二进制路径。
 
 ---
 
-*最后更新: 2026-09-09*
+*最后更新：2026-12-12*

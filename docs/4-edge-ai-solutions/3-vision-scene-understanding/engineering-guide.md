@@ -109,11 +109,11 @@ flowchart LR
 
 **方式一:内置模型视觉组件(推荐起步,数据不出场)**
 
-NeoMind 内置模型目录中的 **MiniCPM-V-4.7-1B** 是专门的视觉模型(0.7GB,官方 Q4_K_M 量化 + F16 投影文件,与主模型并存驻留):
+NeoMind 内置模型目录中的 **MiniCPM-V-4.7-1B** 是轻量专用视觉伴侣(`0.67 GB (+901 MB mmproj)`,最低 2.4 GB 内存),在独立端口与默认主模型 **Spark-X2.6-1.7B** 并行运行;内置目录还提供 **LFM3-VL-2B**(`1.10 GB + 203 MB mmproj`,最低 3 GB 内存)以及集强 Agent 推理与原生视觉于一体的一体化模型 **Qwen3.5-4B**(`2.74 GB + 672 MB mmproj`,最低 4.8 GB 内存):
 
-1. NeoMind Web → LLM 后端 → **Built-in Model** 卡片选择 MiniCPM-V-4.7-1B 一键下载(入门向导中也可直接勾选)
-2. 下载完成后平台自动拉起 llama.cpp 视觉实例(主模型 + mmproj 投影文件协同),**Multimodal 自动开启**,无需任何配置
-3. 此后 [AI Chat](../../neomind/user-guide/ai-chat) 可直接上传图片提问,图像理解类 Agent 也可绑定它分析相机画面;`llm test` 验证连通即可
+1. 进入 **设置 → AI 与能力 → LLM 后端** → **Built-in Model** 卡片,选择 **MiniCPM-V-4.7-1B**(或 **LFM3-VL-2B** / **Qwen3.5-4B**)一键下载
+2. 下载完成后平台自动拉起 `llama.cpp` 视觉实例(主模型 + `mmproj` 投影文件协同),**Multimodal 自动开启**,无需任何配置
+3. 此后 [AI Chat](../../neomind/user-guide/ai-chat) 可直接上传图片提问,图像理解类 Agent 也可绑定它分析相机画面;`neomind llm test` 验证连通即可
 
 **方式二:本地 Ollama(已有 Ollama 部署时)**
 
@@ -123,9 +123,9 @@ NeoMind 内置模型目录中的 **MiniCPM-V-4.7-1B** 是专门的视觉模型(0
 ollama pull minicpm-v   # 或 llava 等
 ```
 
-2. NeoMind Web → LLM 后端 → 添加 Ollama 后端,选择该模型
+2. 进入 **设置 → AI 与能力 → LLM 后端** → 添加 Ollama 后端,选择该模型
 3. NeoMind 自动探测多模态能力;若探测不准,在后端详情页手动打开 **Multimodal** 开关
-4. `llm test` 测试连通后,可将小视觉模型设为默认,复杂分析场景再绑定更强的云端后端
+4. `neomind llm test` 测试连通后,可将小视觉模型设为默认,复杂分析场景再绑定更强的云端后端
 
 **方式三:云端 VLM(推理更强,需外网)**
 
@@ -133,15 +133,15 @@ ollama pull minicpm-v   # 或 llava 等
 
 > 每个 Agent 可独立绑定 LLM 后端(与 Chat 模型解耦)——常见组合:巡检类 Agent 用本地小视觉模型控成本,异常复核 Agent 用云端大模型保质量。
 
-下图为方式二的实际效果:Ollama 后端接入本地 `minicpm-v`,NeoMind 自动探测到多模态能力(卡片上的"眼睛"标识),无需 API Key、数据不出场。
+下图为 **设置 → AI 与能力 → LLM 后端** 页面概览:内置模型、Ollama、llama.cpp 与云端后端按卡片分组管理,本地模型数据全程不出场:
 
-<img src="https://resources.camthink.ai/NeoMind/llm-image-solution/llm-backend-ollama.png" alt="LLM 后端页:Local MiniCPM-V (Ollama) 实例,自动探测多模态,Endpoint 指向本地 Ollama" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/settings-llm-list.png" alt="设置 → AI 与能力 → LLM 后端:Built-in Model、Ollama、llama.cpp 与 Cloud AI 后端管理列表" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
 ### 5.3 接入相机设备
 
 1. 平台确认内置 **ne101_camera** 摄像头组件可用(接收相机上报图像)
 2. 使用设备类型模板 `ne101_camera` / `ne301_camera` 添加设备并绑定项目,记录 **MQTT Server Address** 与 **Data Reporting Topic**
-3. 相机侧配置上报:NE101 长——按拍照键开 AP,Web UI 填入上述 MQTT 信息;NE301 / NE302 在各自 Web 控制台的 MQTT 上报页配置,具体以 [NE101](../../neoeyes-ne101-series/quick-start) / [NE301](../../neoeyes-ne301-series/quick-start) / [NE302](/docs/neoeyes-ne302-series/ne302-quick-start) 快速入门为准
+3. 相机侧配置上报:NE101 长按拍照键开 AP,Web UI 填入上述 MQTT 信息;NE301 / NE302 在各自 Web 控制台的 MQTT 上报页配置,具体以 [NE101](../../neoeyes-ne101-series/quick-start) / [NE301](../../neoeyes-ne301-series/quick-start) / [NE302](../../neoeyes-ne302-series/ne302-quick-start) 快速入门为准
 4. 上报成功后设备进入待审核列表,审核通过即接入
 
 三台相机接入后的设备列表——一张 NE301 负责工地东门,两台 NE101 分别盯着门店货架与垃圾收集点:
@@ -152,14 +152,20 @@ ollama pull minicpm-v   # 或 llava 等
 
 <img src="https://resources.camthink.ai/NeoMind/llm-image-solution/device-detail-ne301.png" alt="NE301 设备详情:image 指标缩略图与 Command Control(Capture / Sleep)" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-### 5.4 创建图像理解 Agent
+### 5.4 创建图像理解 Agent（V2 BuilderShell）
 
-进入 **Agents** 页面创建 Agent(完整字段说明见 [AI Agent](../../neomind/user-guide/ai-agent))。按业务形态选执行方式:
+进入 **Agents** 页面点击 **Create AI Agent** 打开三步 **BuilderShell** 编辑器(完整契约字段说明见 [AI Agent](../../neomind/user-guide/ai-agent))。在左侧配置导轨选择 **`vision`** 或 **`metric_writeback`** 模板并绑定 5.2 配置的视觉 LLM 后端，然后完成三步编排：
 
-**推荐:结构化模式(Structured)——结果直接入库为指标**
+**第一步：任务目标与输入契约（`InputContract`）**
 
-1. **Execution Mode** 选 `Structured`,绑定相机设备(图像数据源)
-2. **输出字段** 定义 Schema——每个字段含名称、类型(Number / Text / Boolean / Enum)、单位与描述:
+1. 在 **`InputContract`** 中绑定相机设备的图像指标（`device_metric` 指向相机的 `image` 指标，或 `whole_device` 获取整机快照），明确授权读取范围与新鲜度策略
+2. 填写 **`user_prompt`**，写清分析要求与判定口径（示例见第 6 节）
+
+**第二步：动作与输出契约（`ToolPolicy` / `ControlledAction[]` / `OutputContract`）**
+
+1. **`ToolPolicy`**：纯视觉结构化提取推荐设为 **`disabled`**（由宿主机 `InputPipeline` 在推理前确定性注入图像，单次推理最快最省 Token）；需要查询历史指标或联动设备时，可选 **`scoped`**（白名单）或 **`unrestricted`**，V2 多轮工具循环上限为 **12 轮**
+2. **`ControlledAction[]`（可选）**：声明受输入证据门控保护的设备指令，仅当依赖的输入新鲜且完整时才放行下发
+3. **`OutputContract`**：在 `fields[]` 中定义结构化输出字段（名称、类型、单位、描述与 `depends_on` 依赖），并按需配置 **`publish`**（发布为 **`ai:{agent_id}:{字段}`** 虚拟指标）或 **`write_targets[]`**（直接写回触发相机设备的 AI 指标）：
 
 | 字段 | 类型 | 单位 | 描述(写入提示词) |
 |---|---|---|---|
@@ -167,44 +173,40 @@ ollama pull minicpm-v   # 或 llava 等
 | `violation` | Enum: none, no_helmet, no_vest | — | 违规类型:无违规 / 未戴帽 / 未穿工装 |
 | `scene_summary` | Text | — | 一句话描述现场作业状态 |
 
-3. **User Prompt** 写清分析要求与判定口径(示例见第 6 节)
-4. 调度选 **Event**(新画面到达即分析)或 **Cron**(定时抽样,6 字段表达式,如 `0 */30 * * * *` 每 30 分钟)
-5. LLM Backend 绑定 5.2 配置的视觉模型,保存后状态为 Active
+**第三步：调度、护栏与三向通知（`TriggerSpec` / `PacingPolicy` / `NotifyPolicy`）**
 
-每次执行:图像以多模态消息注入 → 单次受约束推理 → 字段经 Schema 校验 → 以 **`ai:{agent_id}:{字段}` 虚拟指标**写入时序库,仪表板可直接选用。
+1. **`TriggerSpec`**：选 **`event`**（相机新帧到达即触发）、**`interval`**（固定间隔秒数）或标准 **5 字段 Cron**（如 `*/30 * * * *` 每 30 分钟，支持显式 IANA 时区）
+2. **`PacingPolicy` 护栏**：配置 `burst_merge_secs`（突发帧合并窗口）、`max_runs_per_day`（每日调用配额）与 `failure_threshold`（连续失败熔断阈值，默认 `3`）
+3. **三向 `NotifyPolicy`**：按需分别勾选 **`on_complete`**（每次完成通知）、**`on_alert`**（满足告警条件且依赖证据充分时通知）、**`on_failure`**（失败时通知）
 
-演示环境按此方式创建了三个结构化 Agent——Site Safety Patrol(工地安全)、Shelf Audit(货架核查)、Bin Fill Check(垃圾桶满溢),全部 Event 触发、绑定同一本地视觉模型:
+每次执行时，宿主机 `InputPipeline` 注入图像 → 经受约束推理与 Schema 校验 → 按 `OutputContract` 写入 **`ai:{agent_id}:{字段}` 虚拟指标**与设备 `write_targets[]`，仪表板可直接选用。
 
-<img src="https://resources.camthink.ai/NeoMind/llm-image-solution/agents-list.png" alt="Agents 页:三个结构化 Agent 卡片,均显示 100% 执行成功率" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+在 Agents 列表页可集中查看各个视觉巡检 Agent 的状态、触发器摘要与执行统计：
 
-Agent 详情页集中呈现结构化定义:User Prompt、Output fields(每个字段即一个 `ai:{agent}:{field}` 数据源)、Schedule(event)与绑定的视觉模型:
+<img src="https://resources.camthink.ai/NeoMind/v150/agents-list.png" alt="Agents 列表页:展示各视觉理解 Agent 的状态、触发方式与执行统计" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-<img src="https://resources.camthink.ai/NeoMind/llm-image-solution/agent-detail-site.png" alt="Site Safety Patrol 详情:5 次执行全部成功,输出字段与调度、模型绑定一览" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+在 `BuilderShell` 第一步中配置名称、模型、任务模板、`user_prompt` 与 `InputContract`，右侧实时显示 `EffectivePlanPreview`：
 
-**备选:Focused / Free 事件模式——分析更自由**
-
-- 绑定相机设备 + Event 触发,图像自动注入;Agent 可多轮调用工具(查历史、发通知、执行命令),结论记录在执行历史中
-- 适合"判断 + 联动动作"的复合任务(如:识别到违规 → 查该设备最近数据 → 发飞书告警)
-- 结果要入库时,可配合 [数据转换](../../neomind/user-guide/7b-data-transforms) 从输出 JSON 解析字段为虚拟指标
+<img src="https://resources.camthink.ai/NeoMind/v150/agent-editor-step1.png" alt="Agent V2 BuilderShell 第一步:左侧模型与模板、中间任务与 InputContract、右侧 EffectivePlan 预览" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
 ### 5.5 联调(四环验证)
 
-按顺序逐环验证,任一环不通先排查该环:
+保存前先在 `BuilderShell` 底部点击只读 **Dry Run** 验证输入抓取、推理结果与 `OutputContract` 字段（零副作用、不写正式历史、不发外部通知）；保存激活后按顺序逐环验证，任一环不通先排查该环：
 
 1. **抓拍到达**:手动触发一次抓拍,确认图像出现在相机组件与设备数据中
-2. **Agent 执行**:Agent 详情 → Execute Now,执行历史出现记录且状态 Completed;失败看 `error` 字段(常见:后端 Multimodal 未开启、模型不是视觉模型)
-3. **指标入库**:设备 / 指标列表出现 `ai:{agent_id}:*` 虚拟指标且有新数据点
+2. **Agent 执行**:Agent 详情 → **Execute Now**（或等待新帧触发），执行证据面板出现记录且状态 Completed；失败看错误节点判断（常见:后端 Multimodal 未开启、模型不是视觉模型）
+3. **指标入库**:设备 / 指标列表出现 `ai:{agent_id}:*`（或 `write_targets[]` 目标指标）且有新数据点
 4. **仪表板呈现**:仪表板添加该指标卡片,数值随抓拍刷新
 
 四环全过 = 链路验收通过。
 
-演示环境的联调记录:执行历史 5 次全部 Completed(单次 8~10 秒,本地 1B 视觉模型):
+`BuilderShell` 第二、三步用于配置 `ToolPolicy`、`ControlledAction[]`、`OutputContract` 以及 `TriggerSpec` / `PacingPolicy` / 三向 `NotifyPolicy`，并支持保存前 **Dry Run** 试跑：
 
-<img src="https://resources.camthink.ai/NeoMind/llm-image-solution/agent-history-site.png" alt="执行历史:#1-#5 全部 Completed,耗时 8.3-10.4 秒" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/agent-editor-step2-3.png" alt="Agent V2 BuilderShell 第二与第三步:ToolPolicy、OutputContract、TriggerSpec、PacingPolicy 与三向 NotifyPolicy" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
-点开任意一次执行,可完整回看这次分析:输入包含抓拍原图,输出为经 Schema 校验的 JSON(含置信度),并提示字段已发布为虚拟指标——这正是"全量留痕、结论可回溯"的落点:
+执行完成后，在 Agent 详情页的执行证据面板中可完整回看每次运行：输入来源与新鲜度、结构化输出与告警判定、受控动作回执以及 `OutputContract` 发布的虚拟指标——实现全量留痕与结论溯源：
 
-<img src="https://resources.camthink.ai/NeoMind/llm-image-solution/agent-execution-detail.png" alt="执行 #5 详情:输入抓拍原图,输出 person_count=1 / violation=none 的结构化 JSON,Confidence 95%,4 个字段发布为 ai: 虚拟指标" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
+<img src="https://resources.camthink.ai/NeoMind/v150/agent-detail.png" alt="Agent 详情面板:契约摘要、执行证据面板、采集输入与结构化输出溯源" style={{width: '100%', borderRadius: '8px', border: '1px solid var(--ifm-color-emphasis-200)'}} />
 
 ### 5.6 搭建仪表板
 
@@ -233,7 +235,7 @@ Agent 详情页集中呈现结构化定义:User Prompt、Output fields(每个字
 |---|---|---|
 | **虚拟指标**(时序库) | 结构化字段(`ai:{agent_id}:*`) | 趋势曲线、同环比、告警规则、仪表板卡片 |
 | **执行记录**(JSON) | 完整推理链:收集 → 分析 → 决策 → 结论 + 耗时 | 单次结论回溯、审计、调提示词的依据 |
-| **Agent 记忆** | journal 摘要与知识文件 | 跨次执行的上下文积累(现场基线、历史事件) |
+| **系统记忆与知识** | 系统记忆文件 `USER.md` / `KNOWLEDGE.md` / `PROCEDURES.md`（在 **设置 → AI 与能力 → Agent 与记忆** 中配置）与执行上下文 | 跨会话与跨次执行的基线事实、操作规范与历史经验积累 |
 
 - **抓拍原图**:存储于 NG4500,保留周期在数据保留设置中控制,到期自动清理
 - **仪表板布局**:按 5.6 的三块结构组织(状态卡片 + 趋势曲线 + 图像流),组件配置细节见 [使用仪表板](../../neomind/user-guide/use-dashboard)
@@ -254,7 +256,7 @@ Agent 详情页集中呈现结构化定义:User Prompt、Output fields(每个字
 
 提示词质量直接决定分析质量。写法三原则:**角色 + 判定口径 + 输出要求**,并把"不确定就说不确定"写进提示词,压低幻觉。
 
-**示例一:工地安全巡检(结构化 + Event)**
+**示例一:工地安全巡检(`metric_writeback` / `vision` 模板 + Event)**
 
 ```text
 你是工地安全巡检员。分析画面中的作业人员:
@@ -265,7 +267,7 @@ Agent 详情页集中呈现结构化定义:User Prompt、Output fields(每个字
    scene_summary 注明"画面条件不足",不要臆测。
 ```
 
-**示例二:货架陈列核查(结构化 + Cron 每 2 小时)**
+**示例二:货架陈列核查(`vision` 模板 + 5 字段 Cron `0 */2 * * *` 每 2 小时)**
 
 ```text
 你是门店陈列核查员。对照陈列标准分析货架画面:
@@ -275,15 +277,15 @@ Agent 详情页集中呈现结构化定义:User Prompt、Output fields(每个字
 4. 结论只基于画面可见内容,看不清的层位在 summary 中说明。
 ```
 
-**示例三:异常复核 + 联动告警(Focused/Free + Event)**
+**示例三:仓储异常复核 + 联动告警(`scoped` / `unrestricted` 工具策略 + Event)**
 
 ```text
 你是仓储现场监控员。分析刚上报的画面:
 1. 判断是否存在异常(火情迹象、大量烟雾、人员跌倒、通道堵塞);
 2. 若疑似异常:查询该设备最近 1 小时的指标数据交叉验证,
-   确认后发送告警消息(标题含点位名与异常类型);
-3. 若正常或无法确认:简短记录即可,不发告警;
-4. 如果 journal 显示最近 10 分钟已就同一事件发过告警,不要重复发送。
+   确认后按 OutputContract 输出告警判定（或触发 ControlledAction / NotifyPolicy 告警）;
+3. 若正常或无法确认:简短记录即可,不触发告警;
+4. 结合系统记忆（USER.md / KNOWLEDGE.md / PROCEDURES.md）与执行记录核对近期处置状态,并配合 PacingPolicy 冷却窗口避免对同一事件重复告警。
 ```
 
 调优经验:误报多 → 收紧判定口径、增加"不确定时输出保守值";漏报多 → 降低判定门槛、提高采集频率;输出漂移 → 检查输出字段描述是否与提示词口径一致。
@@ -294,9 +296,9 @@ Agent 详情页集中呈现结构化定义:User Prompt、Output fields(每个字
 |---|---|---|
 | 采集频率 | 状态类 5~30 分钟/次;出入口事件触发 | 频率 × 点位数 = VLM 调用量,线性相关 |
 | 本地 VLM 吞吐 | 4B 级模型单张秒级(视主机配置) | 试点阶段先用低频 Cron 观察耗时再放量 |
-| 结构化 Agent 限流 | 合并窗口默认 30s;可设每日调用上限 | 到量自动暂停至次日,防失控;连续失败熔断,保留最后有效值 |
-| 图像尺寸 | 单张 ≤ 10MB;分析前自动缩到 1280px 内 | 超分辨率细节(如远距离小字)需靠近拍摄 |
-| 执行超时 | 单次 Agent 执行最长 5 分钟 | 结构化模式单次推理默认 60s 超时 |
+| Agent 护栏与限流(`PacingPolicy`) | `burst_merge_secs` 合并窗口(默认 30s)、`max_runs_per_day`、`failure_threshold`(默认 3) | 到量自动暂停至次日,防失控;连续失败熔断,保留最后有效值 |
+| 图像尺寸 | 单张 `<= 10MB`;分析前自动缩到 1280px 内 | 超分辨率细节(如远距离小字)需靠近拍摄 |
+| 执行上限与超时 | 单次 Agent 执行最长 5 分钟;`scoped` / `unrestricted` 最多 12 轮工具调用 | 纯结构化提取将 `ToolPolicy` 设为 `disabled`,无工具循环开销 |
 | 数据保留 | 原图与指标按保留策略自动清理 | 长期归档走 Data Push / OpenAPI 外移 |
 
 成本经验:本地 Ollama 模型无边际成本,适合高频巡检;云端 VLM 按调用计费,适合低频深度复核——两者可按 Agent 粒度混搭。
@@ -312,4 +314,4 @@ Agent 详情页集中呈现结构化定义:User Prompt、Output fields(每个字
 - [方案说明](solution-description)
 - [NeoMind 用例:相机 AI 流水线与 Agent 视觉分析](../../neomind/use-cases/camera-ocr)
 - [AI Agent 使用指南](../../neomind/user-guide/ai-agent) · [配置 LLM 后端](../../neomind/user-guide/configure-llm)
-- [NeoEyes NE101](../../neoeyes-ne101-series/overview) · [NE301](../../neoeyes-ne301-series/overview) · [NE302](/docs/neoeyes-ne302-series/ne302-overview)
+- [NeoEyes NE101](../../neoeyes-ne101-series/overview) · [NE301](../../neoeyes-ne301-series/overview) · [NE302](../../neoeyes-ne302-series/ne302-overview)

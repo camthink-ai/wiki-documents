@@ -8,7 +8,7 @@ sidebar_label: "uink-rms-bridge"
 # uink-rms-bridge: Production-Verified Vendor Bridge
 
 :::note
-This source-code audit was completed at market version **v2.7.6**. Code line numbers in the body reflect the audit-time snapshot — if they have drifted in the current version, defer to the [actual code in the repository](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/uink-rms-bridge).
+This walkthrough is anchored to the market **v2.7.6** audit snapshot; code line numbers in the body reflect that snapshot. The source repo has since advanced to **v2.12.0** (`Cargo.toml` pins `neomind-extension-sdk = "0.7.1"`, platform SDK is `0.8.1`), so defer to the [actual code in the repository](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/uink-rms-bridge).
 :::
 
 > **Reading tip**: This article is about 760 lines, covering Case Background → Architecture Overview → Core Implementation → Key Design Decisions → Integration with NeoMind Core → Testing & Verification → Deployment / Ops / Troubleshooting; if you are short on time, read Case Background and Key Design Decisions first.
@@ -59,7 +59,7 @@ graph TB
 
     subgraph "NeoMind Runtime"
         SVC[UnifiedExtensionService<br/>command routing + WebSocket relay]
-        SDK[neomind-extension-sdk 0.6.3<br/>Extension trait + CapabilityContext]
+        SDK[neomind-extension-sdk 0.7.1<br/>Extension trait + CapabilityContext]
         SVC --> SDK
     end
 
@@ -293,34 +293,63 @@ fn render_markdown_to_image(
 
 ### Image Push (`push_image_to_device`)
 
-The rendered PNG/JPEG bytes are POSTed via [`push_image_to_device`](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/src/lib.rs#L1445-L1523) as `multipart/form-data` to `POST /api/v1/devices/{id}/image`:
+The rendered PNG/JPEG bytes are POSTed via [`push_image_to_device`](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/src/lib.rs#L1036-L1097) as `multipart/form-data` to `POST /api/v1/devices/{id}/image`:
 
 ```rust
-// lib.rs L1445-L1475 (trimmed: execute_command router, first 30 lines of L1445-L1523)
-async fn execute_command(&self, command: &str, args: &serde_json::Value) -> Result<serde_json::Value> {
-    match command {
-        "configure" => {
-            // Handle configure dispatched via execute_command (used during reload)
-            let mut cfg = self.config.write();
-            if let Some(v) = args.get("server_region").and_then(|v| v.as_str()) { cfg.server_region = v.to_string(); }
-            if let Some(v) = args.get("custom_server_url").and_then(|v| v.as_str()) { cfg.custom_server_url = v.trim_end_matches('/').to_string(); }
-            if let Some(v) = args.get("email").and_then(|v| v.as_str()) { cfg.email = v.to_string(); }
-            if let Some(v) = args.get("password").and_then(|v| v.as_str()) { cfg.password = v.to_string(); }
-            if let Some(v) = args.get("sync_interval_secs").and_then(|v| v.as_u64()) { cfg.sync_interval_secs = v; }
-            if let Some(v) = args.get("poll_interval_secs").and_then(|v| v.as_u64()) { cfg.poll_interval_secs = v; }
-            drop(cfg);
-            *self.access_token.write() = None;
-            *self.refresh_token.write() = None;
-            self.token_expiry.store(0, Ordering::SeqCst);
-            self.template_registered.store(0, Ordering::SeqCst);
-            self.last_sync_ts.store(0, Ordering::SeqCst);
-            // ... (48 lines omitted: sync_devices, list_devices, push_content, push_image, refresh_status, get_display_size, get_display, refresh_auth routing)
+// lib.rs L1036-L1097 (trimmed)
+fn push_image_to_device(
+    &self,
+    rms_device_id: &str,
+    image_data: &[u8],
+    dither_algorithm: Option<&str>,
+    resize_mode: Option<&str>,
+    padding_color: Option<&str>,
+) -> Result<RmsImageResponse> {
+    let config = self.config.read();
+    let auth = self.auth_header()?;
+    let url = format!("{}/api/v1/devices/{}/image", config.api_base_url(), rms_device_id);
+
+    let boundary = "----NeoMindUinkBoundary7MA4YWxkTrZu0gW";
+    let mut body = Vec::new();
+
+    // Image file part
+    body.extend_from_slice(format!("--{}\r\n", boundary).as_bytes());
+    body.extend_from_slice(format!("Content-Disposition: form-data; name=\"image\"; filename=\"image.png\"\r\n").as_bytes());
+    body.extend_from_slice("Content-Type: image/png\r\n\r\n".as_bytes());
+    body.extend_from_slice(image_data);
+    body.extend_from_slice("\r\n".as_bytes());
+
+    // Optional multipart fields: dither_algorithm, resize_mode (fit/cover/fill), padding_color (hex)
+    if let Some(v) = dither_algorithm {
+        body.extend_from_slice(format!("--{}\r\n", boundary).as_bytes());
+        body.extend_from_slice("Content-Disposition: form-data; name=\"dither_algorithm\"\r\n\r\n".as_bytes());
+        body.extend_from_slice(v.as_bytes());
+        body.extend_from_slice("\r\n".as_bytes());
+    }
+    // ... (resize_mode & padding_color parts follow same pattern)
+    body.extend_from_slice(format!("--{}--\r\n", boundary).as_bytes());
+
+    let response: RmsImageResponse = ureq::post(&url)
+        .set("Authorization", &auth)
+        .set("Content-Type", &format!("multipart/form-data; boundary={}", boundary))
+        .send_bytes(&body)
+        .map_err(|e| ExtensionError::ExecutionFailed(format!("Push image failed: {}", e)))?
+        .into_json().map_err(|e| ExtensionError::ExecutionFailed(format!("Parse push response: {}", e)))?;
+
+    // Cache display size from response & increment push count
+    if let (Some(w), Some(h)) = (response.width, response.height) {
+        if w > 0 && h > 0 {
+            self.display_sizes.write().insert(rms_device_id.to_string(), (w as u32, h as u32));
         }
     }
+    self.total_push_count.fetch_add(1, Ordering::SeqCst);
+    Ok(response)
 }
 ```
 
-[Source: lib.rs L1445-L1523](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/src/lib.rs#L1445-L1523) If the user passes `dither_algorithm` / `resize_mode` / `padding_color` parameters, it goes through the processing endpoint; otherwise it uses the raw endpoint to push the original image directly. Supported dithering algorithms include 8 options (ordered / floyd-steinberg / atkinson / burkes / sierra / stucki / jarvis-judice-ninke / threshold), and resize modes include fit / cover / fill. The image size limit is 10MB.
+[Source: lib.rs L1036-L1097](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/src/lib.rs#L1036-L1097)
+
+`push_image_to_device` submits the image bytes alongside optional `dither_algorithm` / `resize_mode` / `padding_color` form fields to the image-processing endpoint and refreshes the `display_sizes` cache when screen dimensions are returned; in `cmd_push_image`, if none of those processing parameters are provided, it falls back to `push_raw_image_to_device` (`POST /api/v1/devices/{id}/image/raw`) to push the raw image directly. Supported dithering algorithms include 8 options (ordered / floyd-steinberg / atkinson / burkes / sierra / stucki / jarvis-judice-ninke / threshold), resize modes include fit / cover / fill, and the image size limit is 10MB.
 
 ### Device Registration and ID Mapping (`uink_epaper` device template)
 
@@ -398,7 +427,7 @@ sequenceDiagram
 
 ### Decision 1: ureq synchronous HTTP (not reqwest async)
 
-**We chose ureq v2 (synchronous)**; the alternative was reqwest + tokio multi-thread runtime; the rationale is in the [`Cargo.toml` L23 comment](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/Cargo.toml#L23): "Use sync HTTP client to avoid Tokio runtime issues in dynamic libraries". When a cdylib is loaded via `dlopen` by the NeoMind host process, if the extension internally creates its own tokio runtime, it conflicts with the host process's existing runtime (panic "Cannot start a runtime from within a runtime"). ureq is purely synchronous, and wrapping it with `block_on` in the `execute_command` async context does not nest runtimes. Tokio still appears in dependencies ([L26-L27](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/Cargo.toml#L26-L27)), but only with the `rt + sync` feature — this is needed by the SDK's FFI macro for the `RwLock` wrapper, not for async IO. This decision is consistent with [Case 4 onvif-bridge](./4-onvif-bridge.md) (cross-case echo: all native cdylib extensions use synchronous HTTP).
+**We chose ureq v2 (synchronous)**; the alternative was reqwest + tokio multi-thread runtime; the rationale is in the [`Cargo.toml` L23 comment](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/Cargo.toml#L23): "Use sync HTTP client to avoid Tokio runtime issues in dynamic libraries". Because the cdylib runs inside an isolated `neomind-extension-runner` child process (which already runs its own tokio runtime; historically loaded directly via `dlopen` by the host process), if the extension internally creates its own tokio runtime, it conflicts with the existing runtime (panic "Cannot start a runtime from within a runtime"). ureq is purely synchronous, and calling it inside `execute_command`'s async context does not nest runtimes. Tokio still appears in dependencies ([L26-L27](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/Cargo.toml#L26-L27)), but only with the `rt + sync` feature — this is needed by the SDK's FFI macro for the `RwLock` wrapper, not for async IO. This decision is consistent with [Case 4 onvif-bridge](./4-onvif-bridge.md) (cross-case echo: all native cdylib extensions use synchronous HTTP).
 
 ### Decision 2: Markdown rendering on the extension side in Rust (not frontend canvas / not cloud-side)
 
@@ -410,9 +439,9 @@ sequenceDiagram
 
 The tradeoff is 400 extra lines of code (L230-L640).
 
-### Decision 3: SDK remote crate instead of workspace path (commit 39587eb)
+### Decision 3: SDK remote crate instead of workspace path (historical commit 39587eb)
 
-**We chose `neomind-extension-sdk = "0.6.3"` (crates.io remote crate)**; the alternative was workspace path dependency (`neomind-extension-sdk = { path = "../../sdk" }`); the rationale is in commit [`39587eb`](https://github.com/camthink-ai/NeoMind-Extensions/commit/39587eb): "chore: update neomind-extension-sdk to 0.6.3, use remote crate for uink-rms-bridge". The uink-rms-bridge `.nep` package may be distributed independently to customers (without the main repo source), and workspace path dependencies cannot compile outside the monorepo. The remote crate decouples the extension's build from the main repo, at the cost of requiring SDK upgrades to be published to crates.io before the extension can consume them (an extra release step).
+**The extensions repository currently pins `neomind-extension-sdk = "0.7.1"` (crates.io remote crate; the main platform repo SDK is `0.8.1`)**; the alternative was a workspace path dependency (`neomind-extension-sdk = { path = "../../sdk" }`). Historical commit [`39587eb`](https://github.com/camthink-ai/NeoMind-Extensions/commit/39587eb) ("chore: update neomind-extension-sdk to 0.6.3, use remote crate for uink-rms-bridge") first migrated the extension from a local path to a crates.io remote crate. The uink-rms-bridge `.nep` package may be distributed independently to customers (without the main repo source), and workspace path dependencies cannot compile outside the monorepo. The remote crate decouples the extension's build from the main repo, at the cost of requiring SDK upgrades to be published to crates.io before the extension can consume them (an extra release step).
 
 ### Decision 4: Hardcoded regional endpoints China / Europe (not fully custom)
 
@@ -556,7 +585,9 @@ fn produce_metrics(&self) -> Result<Vec<ExtensionMetricValue>> {
 }
 ```
 
-[Source: lib.rs L1477-L1521](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/src/lib.rs#L1477-L1521) Device-level telemetry (battery, etc.) is written directly to the NeoMind device metric store via the `device_metrics_write` capability, bypassing the produce_metrics path — this allows the frontend device panel to see each e-paper's battery and signal in real-time.
+[Source: lib.rs L1477-L1521](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/src/lib.rs#L1477-L1521)
+
+Device-level telemetry (battery, etc.) is written directly to the NeoMind device metric store via the `device_metrics_write` capability, bypassing the produce_metrics path — this allows the frontend device panel to see each e-paper's battery and signal in real-time.
 
 **Frontend component DisplayEditorCard**: This is the key difference between uink-rms-bridge and [Case 4 onvif-bridge](./4-onvif-bridge.md) (which has no frontend). `DisplayEditorCard` is a 380x420px interactive card containing a Canvas editor (supporting text / image / rectangle element drag-and-drop layout), a Markdown editing modal, and real-time preview. The component is built with Vite into `uink-rms-bridge-components.umd.cjs` and dynamically loaded by NeoMind Runtime. After binding a device data source, the user edits content and clicks push, and the component calls the `push_content` command to send the Canvas-exported base64 image or Markdown text to the extension. Commit [`261d8e6`](https://github.com/camthink-ai/NeoMind-Extensions/commit/261d8e6) added flip support and data source binding to this component.
 
@@ -652,7 +683,7 @@ The complete manual verification flow:
 
 ### Platform .nep Distribution
 
-The extension declares 5 build targets in [`metadata.json`](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/metadata.json): darwin-aarch64 (macOS Apple Silicon), darwin-x86_64 (macOS Intel), linux-x86_64, linux-aarch64, windows-x86_64. Each platform compiles into a separate `.nep` file (native extension package), distributed via GitHub Releases (`https://github.com/camthink-ai/NeoMind-Extensions/releases/download/v2.7.6/uink-rms-bridge-2.7.6-{platform}.nep`). NeoMind Runtime auto-downloads the corresponding `.nep` based on the current platform at startup and loads it via `dlopen`.
+The extension declares 5 build targets in [`metadata.json`](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/uink-rms-bridge/metadata.json): darwin-aarch64 (macOS Apple Silicon), darwin-x86_64 (macOS Intel), linux-x86_64, linux-aarch64, windows-x86_64. Each platform compiles into a separate `.nep` file (native extension package), distributed via GitHub Releases (for example, the audit snapshot `https://github.com/camthink-ai/NeoMind-Extensions/releases/download/v2.7.6/uink-rms-bridge-2.7.6-{platform}.nep`; the source repo has since advanced to **v2.12.0**). NeoMind Runtime auto-downloads the corresponding `.nep` based on the current platform at startup and loads it inside an isolated `neomind-extension-runner` child process.
 
 ### Production Evolution History (highlight: this extension has the most "evolution traces")
 
@@ -667,7 +698,7 @@ The extension declares 5 build targets in [`metadata.json`](https://github.com/c
 | v2.7.2 | [`cd075d5`](https://github.com/camthink-ai/NeoMind-Extensions/commit/cd075d5) | Version bump |
 | v2.7.4 | [`8e81400`](https://github.com/camthink-ai/NeoMind-Extensions/commit/8e81400) | Version bump (OCR batch recognition optimization included) |
 | v2.7.5 | [`d2db401`](https://github.com/camthink-ai/NeoMind-Extensions/commit/d2db401) | release |
-| v2.7.6 | [`1e9a1f1`](https://github.com/camthink-ai/NeoMind-Extensions/commit/1e9a1f1) | Current version |
+| v2.7.6 | [`1e9a1f1`](https://github.com/camthink-ai/NeoMind-Extensions/commit/1e9a1f1) | Audit snapshot version (source repo now at v2.12.0) |
 
 ### Vendor Cloud Dependency Risk
 
@@ -709,7 +740,7 @@ Whether to split depends on coupling: uink-rms-bridge's auth / device / image ar
 | 2026-05-2x | [`39587eb`](https://github.com/camthink-ai/NeoMind-Extensions/commit/39587eb) | SDK 0.6.3 remote crate migration (decouple from workspace) |
 | 2026-05-2x | [`24b47d2`](https://github.com/camthink-ai/NeoMind-Extensions/commit/24b47d2) | v2.7.0 version bump |
 | 2026-06-xx | [`422ba8d`](https://github.com/camthink-ai/NeoMind-Extensions/commit/422ba8d) | Security hardening (JWT chain strengthening) |
-| 2026-06-xx | [`1e9a1f1`](https://github.com/camthink-ai/NeoMind-Extensions/commit/1e9a1f1) | v2.7.6 current version |
+| 2026-06-xx | [`1e9a1f1`](https://github.com/camthink-ai/NeoMind-Extensions/commit/1e9a1f1) | v2.7.6 (audit snapshot; source repo now at v2.12.0) |
 
 ### Full Comparison with 4 onvif-bridge (Bridge Twins)
 
@@ -761,4 +792,4 @@ Its engineering lesson: 2250 lines in a single file is the boundary of readabili
 
 ---
 
-*Source repo version: v2.7.6 | SDK: 0.6 | Last audit: 2026-06-23*
+*Source repo version: v2.12.0 | SDK: 0.7.1 (platform 0.8.1) | Last audit: 2026-06-23 | Last updated: 2026-12-12*

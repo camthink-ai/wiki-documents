@@ -278,13 +278,13 @@ graph LR
 
 ## 多扩展切换测试
 
-`AI_EXT_IDS`（[`bundle.js` L144`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L144-L144)）硬编码了 4 个白名单扩展，每个扩展有不同的 `responseType` 契约——也就是 AI 推理结果的 JSON 形状不同。
+`AI_EXT_IDS`（[`bundle.js` L144](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L144-L144)）硬编码了 4 个白名单扩展，每个扩展有不同的 `responseType` 契约——也就是 AI 推理结果的 JSON 形状不同。
 
 ```js
   var AI_EXT_IDS = ['locate-anything', 'image-analyzer', 'yolo-device-inference', 'ocr-device-inference'];
 ```
 
-Source: [`bundle.js` L144`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L144-L144)
+Source: [`bundle.js` L144](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L144-L144)
 
 当用户在 AdvancedPanel 的 `ExtDropdown`（[L1371-L1446](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1371-L1446)）里切换 `processingExtensionId` 时:
 
@@ -326,7 +326,7 @@ function ExtDropdown(props) {
         }
 ```
 
-Source: [`bundle.js` L1489-L1491`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1489-L1491)
+Source: [`bundle.js` L1489-L1491](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L1489-L1491)
 
 (b) 主组件的 effect 检测到 `processingExtId` 变化，重新调用 `generateTransformJsCode(pipe)` 生成新的 Transform JS（[L277-L278](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L277-L278)），新 JS 用新扩展的 `mode.command` / `mode.imageArg` / `mode.responseType` 调用 `extensions.invoke`；
 
@@ -335,7 +335,7 @@ Source: [`bundle.js` L1489-L1491`](https://github.com/camthink-ai/NeoMind-Dashbo
     L.push('  ' + imageArg + ': __imageData');
 ```
 
-Source: [`bundle.js` L277-L278`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L277-L278)
+Source: [`bundle.js` L277-L278](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L277-L278)
 
 (c) 检测结果的归一化器（normalizer）根据 `responseType` 切换：`boxes_x1y1x2y2` 走 `[x1,y1,x2,y2]` 到 bbox 对象的转换、`objects_bbox` / `detections_bbox` 已经是 bbox 对象形状直接用。
 
@@ -354,7 +354,7 @@ Source: [`bundle.js` L277-L278`](https://github.com/camthink-ai/NeoMind-Dashboar
     if (extensionId === 'locate-anything') L.push(',  nms_iou_threshold: 0.5');
 ```
 
-Source: [`bundle.js` L281-L282`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L281-L282)
+Source: [`bundle.js` L281-L282](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L281-L282)
 
 测试矩阵验证「切换到 locate-anything 时生成的 JS 包含 `nms_iou_threshold`、切换离开时这个字段消失」。
 
@@ -388,15 +388,15 @@ stateDiagram-v2
 
 ## `source_ts` 对齐验证
 
-**`source_ts`（source timestamp）是 ne101_camera 防「ghost detections」的核心机制**。摄像头每秒推 2-5 帧新图，AI 推理需要 200-800ms，这意味着**当推理结果返回时，画面上显示的可能已经是下一帧了**——如果把上一帧的检测结果直接画在当前帧上，就会出现「人已经走出了画面，但检测框还停在原位」的鬼影。
+**`source_ts`（source timestamp）是 ne101_camera 防「ghost detections」的核心机制**。NE101 正常处于低功耗事件触发或定时抓拍模式（但在高频测试或连拍场景下会连续上报新图），而 AI 推理需要 200-800ms，这意味着**当推理结果返回时，画面上显示的可能已经是下一张抓拍了**——如果把上一帧的检测结果直接画在当前帧上，就会出现「人已经走出了画面，但检测框还停在原位」的鬼影。
 
-`source_ts` 解决方案：Transform JS 在生成检测结果时同时输出 `source_ts`（取自输入图像的 `ts` / `timestamp` 字段，[`bundle.js` L436`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L436-L436)），主组件在收到 virtual data 时严格比对 `source_ts` 与当前图像的 `imgTs`，只有匹配才显示。
+`source_ts` 解决方案：Transform JS 在生成检测结果时同时输出 `source_ts`（取自输入图像的 `ts` / `timestamp` 字段，[`bundle.js` L436](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L436-L436)），主组件在收到 virtual data 时严格比对 `source_ts` 与当前图像的 `imgTs`，只有匹配才显示。
 
 ```js
     L.push('out[\'' + pfx + 'source_ts\'] = input_raw && (input_raw.ts || input_raw.timestamp) || null;');
 ```
 
-Source: [`bundle.js` L436`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L436-L436)
+Source: [`bundle.js` L436](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L436-L436)
 
 对齐逻辑是三态机，定义在 [`bundle.js` L858-L874](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L858-L874):
 
@@ -436,7 +436,7 @@ if (Array.isArray(vDet) && vDet.length > 0 && tsMatch) {
 工业视觉场景下「检测位置错位」比「暂时无检测」对用户的伤害更大——前者导致误判，后者只是 UI 闪烁。严格的 `source_ts` 匹配把正确性置于流畅性之上，宁可短暂无检测框也不能显示错位的检测。这是工业视觉系统的标准做法，也是「确定性优先」哲学的典型体现。
 :::
 
-commit [`e3a70be`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/commit/e3a70be) 还修了一个相关的坑：后端把检测结果序列化为 JSON 字符串存储，前端必须先 `JSON.parse` 再比对（L856-L857），否则 `typeof vDet === 'string'` 永远不等于 `imgTsVal`（数字）。
+commit [`e3a70be`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/commit/e3a70be) 还修了一个相关的坑：后端把检测结果序列化为 JSON 字符串存储，前端必须先 `JSON.parse`（L857），否则 `vDet` 仍是字符串（`typeof vDet === 'string'`），导致 `Array.isArray(vDet)` 永远返回 `false`，检测框直接被跳过。
 
 ```mermaid
 stateDiagram-v2
@@ -468,7 +468,7 @@ NeoMind 平台为每个设备组件提供两条数据通道：
 1. **WebSocket 推送**——高频小数据（电池、温度、ts），每秒多次
 2. **REST 轮询**——低频大数据（图像 base64 / URL、推理结果），秒级间隔。
 
-ne101_camera 在 [`bundle.js` L631`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L631-L631) 用一行 `Object.assign({}, wsValues, imageData || {}, virtualDataState[0] || {})` 合并三条流:
+ne101_camera 在 [`bundle.js` L631](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L631-L631) 用一行 `Object.assign({}, wsValues, imageData || {}, virtualDataState[0] || {})` 合并三条流:
 
 ```js
     // Merge: WS values as base (real-time small metrics), REST image data overlay, virtual metrics
@@ -480,7 +480,7 @@ ne101_camera 在 [`bundle.js` L631`](https://github.com/camthink-ai/NeoMind-Dash
     if (typeof rawImageSrc !== 'string') rawImageSrc = null;
 ```
 
-Source: [`bundle.js` L630-L636`](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L630-L636)
+Source: [`bundle.js` L630-L636](https://github.com/camthink-ai/NeoMind-Dashboard-Components/blob/main/components/ne101_camera/bundle.js#L630-L636)
 
 **合并顺序是严格的 WS-base → REST-overlay → virtual**——WS 提供实时小指标的基线，REST 用最新图像覆盖图像字段，virtual data（Transform 输出的检测结果）最后覆盖检测相关字段。
 
@@ -588,4 +588,4 @@ graph LR
 
 ---
 
-*最后更新: 2026-06-23*
+*最后更新：2026-12-12*

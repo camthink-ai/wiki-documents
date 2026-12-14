@@ -9,7 +9,7 @@ sidebar_label: "yolo-device-inference"
 
 :::note
 
-This audit reflects market **v2.7.6**; line numbers reflect the audit snapshot — defer to the [actual code in the repository](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/yolo-device-inference). Since 2026-09 the version advanced to 2.7.8 (`builds` gained jetson / cuda targets); line numbers have shifted accordingly.
+This walkthrough is anchored to the market **v2.7.6** audit snapshot; line numbers reflect the audit snapshot — defer to the [actual code in the repository](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/yolo-device-inference). The source repo has since advanced to **v2.12.0** (`Cargo.toml` pins `neomind-extension-sdk = "0.7.1"`, platform SDK is `0.8.1`; `builds` includes jetson / cuda targets), and line numbers have shifted accordingly.
 
 :::
 
@@ -119,7 +119,7 @@ This section walks through `src/lib.rs` in physical order. All code snippets inc
 
 ### Platform Conditional Compilation & Hardware Detection
 
-The extension gates all AI-related code behind `cfg(not(target_arch = "wasm32"))`, making it a no-op stub under WASM. This is the standard NeoMind pattern: let the same crate compile in a WASM sandbox (for metadata / command discovery) but defer heavy computation to native.
+All extensions build as native cdylibs (WASM support was removed in NeoMind v1.2.0, making `native` the only runtime type); AI inference code compiles directly for native targets without WASM stub branches (any remaining `cfg(not(target_arch = "wasm32"))` target dependency gating in `Cargo.toml` is legacy).
 
 See `auto_device()` and `with_device_fallback()`: [`src/lib.rs`](https://github.com/camthink-ai/NeoMind-Extensions/blob/main/extensions/yolo-device-inference/src/lib.rs#L37-L68) L37-68
 
@@ -378,7 +378,7 @@ This case made several key decisions during engineering evolution; each consider
 | Preloading (load in `new()`) | High (2-5 sec) | Always occupied | Low | Low |
 | Unload after each inference | Low | Minimal (zero between inferences) | High every time | High (must handle unload races) |
 
-**Why lazy loading**: Edge devices are memory-constrained (NE101 typically 2-4GB), and users may have loaded the extension without binding any device. Preloading makes "load = occupy 300MB" an unacceptable cost. Per-inference unloading, while memory-optimal, means ONNX Runtime's `dlopen` + model parsing takes 3-8 seconds on Raspberry Pi — paying that cost per frame is unrealistic. Lazy loading is the balance of "fast startup + stable after first inference."
+**Why lazy loading**: Edge hosts are memory-constrained (e.g., an NG4500 or Raspberry Pi Linux edge host with 2–4GB RAM), and users may have loaded the extension without binding any device. Preloading makes "load = occupy 300MB" an unacceptable cost. Per-inference unloading, while memory-optimal, means ONNX Runtime's `dlopen` + model parsing takes 3-8 seconds on Raspberry Pi — paying that cost per frame is unrealistic. Lazy loading is the balance of "fast startup + stable after first inference."
 
 ### Decision 2: Bundled ONNX Runtime vs System-Installed
 
@@ -454,7 +454,7 @@ Reasons for `{x, y, width, height}` are covered in the three points in 3.2.
 ```
 
 Key points:
-- `"type": "native"` — declares this extension cannot run in the WASM sandbox; NeoMind skips WASM load attempts.
+- `"type": "native"` — extension artifact type (WASM support was removed in NeoMind v1.2.0; `native` is the only runtime type).
 - `"version": "2.7.6"` — must be consistent across `Cargo.toml` and `ExtensionMetadata::new(..., "2.7.6")` in `lib.rs` (version triplet consistency). Note: the source hardcodes `"2.0.0"` at L1267; the build script overrides this with the `metadata.json` version at release time — a known inconsistency.
 - `"builds"` covers 5 target platforms — the standard matrix for AI inference extensions (macOS aarch64/x86_64, Linux x86_64/aarch64, Windows x86_64). Each `.nep` package bundles the platform-specific ONNX Runtime binary.
 
@@ -486,7 +486,7 @@ The CI pipeline must build natively on each target platform (no cross-compile), 
 
 ### Engineering Evolution 1: Introduction of Lazy Loading (commit `e8a8f28`)
 
-**Symptom**: Before `e8a8f28`, the extension loaded the YOLO model directly in `YoloDeviceInference::new()`. On memory-constrained edge devices (NE101, 2GB RAM), the extension loading phase would trigger OOM because ONNX Runtime initialization + model parsing occupied ~300MB, crashing the entire NeoMind host process.
+**Symptom**: Before `e8a8f28`, the extension loaded the YOLO model directly in `YoloDeviceInference::new()`. On memory-constrained Linux edge hosts (e.g., an NG4500 or Raspberry Pi with 2GB RAM), the extension loading phase would trigger OOM because ONNX Runtime initialization + model parsing occupied ~300MB, crashing the entire NeoMind host process.
 
 **Root cause**: Wrong model loading timing — binding "extension available" and "model loaded" to the same moment, when the user may have just installed the extension without binding a device.
 
@@ -545,4 +545,4 @@ The CI pipeline must build natively on each target platform (no cross-compile), 
 - [Extension Development API](../7-extension-development.md) — full reference for `Extension` trait, `ExtensionMetadata`, `CapabilityContext`
 - [Source Repository](https://github.com/camthink-ai/NeoMind-Extensions/tree/main/extensions/yolo-device-inference) — `extensions/yolo-device-inference/src/lib.rs` (all deep links in this document point to this file)
 
-*Source repo version: v2.7.6 | SDK: 0.6 | Last audit: 2026-06-24*
+*Source repo version: v2.12.0 | SDK: 0.7.1 (platform 0.8.1) | Last audit: 2026-06-24 | Last updated: 2026-12-12*

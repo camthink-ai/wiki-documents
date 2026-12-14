@@ -416,7 +416,7 @@
     "message": "Software"
   },
   "home.software.neomind.desc": {
-    "message": "Connect devices, manage data, and build intelligent applications."
+    "message": "Edge AI Agent platform (v1.5.0) with built-in local LLMs, device onboarding, dashboards, rules & Data Push, and reusable Skills."
   },
   "home.software.viewDocs": {
     "message": "View docs"
@@ -446,7 +446,7 @@
     "message": "NE302: Setup and first connection"
   },
   "home.latest.neomind": {
-    "message": "NeoMind: Installation guide"
+    "message": "NeoMind v1.5.0: Release notes & docs"
   },
   "home.latest.toolstack": {
     "message": "AI ToolStack: Model deployment"

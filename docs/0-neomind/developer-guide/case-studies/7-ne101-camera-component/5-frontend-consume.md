@@ -572,10 +572,10 @@ stateDiagram-v2
 
 ### 后续章节桥接
 
-- [6 组件构建](./6-component-build.md)（MVP）—— `NE101CameraPanel` 命名导出的写法、React hooks 在 IIFE 中的陷阱（commit `0601cd4`）、`AdvancedPanel` 的分层设计。本节的 callback ref 模式和三级 Transform 生命周期在 6 会有构建视角的复盘。
+- [6 组件构建](./6-component-build.md) —— `NE101CameraPanel` 命名导出的写法、React hooks 在 IIFE 中的陷阱（commit `0601cd4`）、`AdvancedPanel` 的分层设计。本节的 callback ref 模式和三级 Transform 生命周期在 6 会有构建视角的复盘。
 - 回到 [4 数据契约](./4-data-contract.md) —— 本节消费的 `detections` / `total_count` / `count_by_class` 等 virtual 指标的 schema 和输出前缀规则在 4.4 定义。
 - 回到 [2 架构总览](./2-architecture.md) —— 本节提到的 effect-driven 管线和五层架构的关系在 2.2 / 2.3 展开。
 
 ---
 
-*最后更新: 2026-06-23*
+*最后更新：2026-12-12*

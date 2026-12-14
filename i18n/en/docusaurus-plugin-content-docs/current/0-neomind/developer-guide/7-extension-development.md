@@ -1,4 +1,5 @@
 ---
+sidebar_label: "Extension Development"
 description: "End-to-end guide for building a NeoMind extension from scratch with neomind-extension-sdk: scaffolding, Cargo.toml, Extension trait implementation, neomind_export!, cross-platform compile, .nep packaging, install & debug."
 keywords: [NeoMind, extension development, hands-on, FFI, packaging]
 tags: [NeoMind, Developer Guide]
@@ -16,10 +17,14 @@ We'll build a **Counter extension**: maintains a counter, exposes an `increment`
 
 ## Step 1: Scaffold the Project
 
+Use the NeoMind CLI to scaffold the standard directory layout (`Cargo.toml`, `src/lib.rs`, `manifest.json`):
+
 ```bash
-cargo new --lib counter-extension
+neomind extension create counter-extension --extension-type tool
 cd counter-extension
 ```
+
+(Or create manually with `cargo new --lib counter-extension`.)
 
 ## Step 2: Configure Cargo.toml
 
@@ -60,13 +65,14 @@ use async_trait::async_trait;
 use neomind_extension_sdk::prelude::*;
 use std::sync::atomic::{AtomicI64, Ordering};
 
+#[derive(Default)]
 pub struct CounterExtension {
     counter: AtomicI64,
 }
 
 impl CounterExtension {
     pub fn new() -> Self {
-        Self { counter: AtomicI64::new(0) }
+        Self::default()
     }
 }
 
@@ -204,19 +210,25 @@ cross build --release --target x86_64-pc-windows-msvc
 # Apple Silicon macOS (arm64)
 cross build --release --target aarch64-apple-darwin
 
-# Package into .nep (a zip archive; platform dirs use underscores)
-mkdir -p nep/{linux_amd64,linux_arm64,windows_amd64,darwin_aarch64}
-cp target/x86_64-unknown-linux-gnu/release/libneomind_extension_counter.so nep/linux_amd64/
+# Package into .nep (a zip archive; binaries sit under binaries/<os>_<arch>/)
+mkdir -p nep/binaries/{linux_amd64,linux_arm64,windows_amd64,darwin_aarch64}
+cp target/x86_64-unknown-linux-gnu/release/libneomind_extension_counter.so nep/binaries/linux_amd64/
 # ... other platforms
 cat > nep/manifest.json <<EOF
 { "format": "neomind-extension-package", "format_version": "2.0", "abi_version": 3,
-  "id": "counter", "version": "1.0.0", "type": "native",
-  "binaries": { "linux_amd64": "binaries/linux_amd64/libneomind_extension_counter.so", ... } }
+  "id": "counter", "name": "Counter", "version": "1.0.0", "type": "native",
+  "binaries": { "linux_amd64": "binaries/linux_amd64/libneomind_extension_counter.so" } }
 EOF
 cd nep && zip -r ../counter-1.0.0.nep .
 ```
 
 `.nep` is the conventional archive format (see the NeoMind-Extensions repo's CI scripts for the reference). When a user installs via the Web UI one-click flow, the runner picks the binary matching the current platform.
+
+> **Hardware variant packaging note (CUDA / Jetson)**: Inside the `.nep`, `manifest.json` keys and `binaries/` folder names **always use plain OS+arch keys** (e.g. `linux_arm64`) — never append `-cuda` or `-jetson` inside `.nep`. Variant discrimination lives only in marketplace `metadata.json` `builds` keys (e.g. `linux-aarch64-jetson`) and release filenames.
+
+### Protocol-Level Unit Testing (`testkit`)
+
+Enable `neomind-extension-sdk = { version = "0.8.1", features = ["testkit"] }` in `[dev-dependencies]` to run `neomind_extension_sdk::testkit::TestKit` over in-memory IPC channels — verifying `execute_command`, recorded capability calls (`capability_calls`), and event injection without starting a full NeoMind server.
 
 ## Advanced Patterns
 
@@ -474,7 +486,6 @@ my-extension-1.0.0.nep (ZIP)
   "id": "my-extension",
   "name": "My Extension",
   "version": "1.0.0",
-  "sdk_version": "2.0.0",
   "type": "native",
   "binaries": {
     "darwin_aarch64": "binaries/darwin_aarch64/extension.dylib",
@@ -490,11 +501,11 @@ The runner automatically selects the binary matching the current platform on loa
 
 The [NeoMind-Extensions](https://github.com/camthink-ai/NeoMind-Extensions) repo has complete working examples for every pattern:
 
-- `weather-forecast` — a simple network extension (no ML model)
-- `image-analyzer` — ML-model lazy-load pattern (YOLOv11)
-- `yolo-video` — streaming video processing
+- `weather-forecast-v2` — a simple network extension (no ML model)
+- `image-analyzer-v2` — ML-model lazy-load pattern (YOLOv11)
+- `yolo-video-v2` — streaming video processing
 - `yolo-device-inference` — integration with NE301/NE101 cameras
-- `home-assistant-bridge` — third-party system integration
+- `homeassistant-bridge` — third-party system integration
 
 Reading one of these is more illuminating than any doc.
 
@@ -529,4 +540,4 @@ This page is the API reference. To see **how these APIs are used in real enginee
 
 ---
 
-*Last updated: 2026-09-08*
+*Last updated: 2026-12-12*

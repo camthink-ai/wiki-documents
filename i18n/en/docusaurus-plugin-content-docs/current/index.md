@@ -44,7 +44,7 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
     </a>
     <Link to="/docs/neomind/quick-start/five-minute-guide" className="build-step">
       <h3>NeoMind</h3>
-      <p>Install the platform, onboard devices, run local inference and integrate your business.</p>
+      <p>Built-in local LLMs — install the platform, onboard devices, and run AI Agents in 5 minutes.</p>
       <span className="step-link">NeoMind in 5 minutes →</span>
     </Link>
     <Link to="/docs/neolinker/quick-start" className="build-step">
@@ -57,31 +57,52 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
   {/* ================= Edge AI Solutions ================= */}
   <h2 className="docs-section-title" id="solutions">Edge AI Solutions</h2>
   <div className="solution-grid">
+    <Link to="/docs/edge-ai-solutions/waybill-field-extraction/solution-description" className="solution-card">
+      <img className="no-zoom" src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/waybill-field-extraction/solution-description/dashboard-overview.png" alt="Waybill Field Extraction solution" loading="lazy" />
+      <div className="sol-body">
+        <div className="sol-title">Waybill Field Extraction <span className="update-badge">NEW</span></div>
+        <div className="sol-desc">NE302 auto-capture + NeoMind Agent with MiniCPM-V: extract custom JSON fields locally into dashboards and Webhooks.</div>
+      </div>
+    </Link>
+    <Link to="/docs/edge-ai-solutions/document-recognition/solution-description" className="solution-card">
+      <img className="no-zoom" src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/document-recognition-solution/solution-description/dashboard-ocr-demo.png" alt="Document Recognition solution" loading="lazy" />
+      <div className="sol-body">
+        <div className="sol-title">Document Recognition <span className="update-badge">NEW</span></div>
+        <div className="sol-desc">NE302 drop-in doc detection + NeoMind local PP-OCR: extract full text & coordinates into time-series metrics.</div>
+      </div>
+    </Link>
+    <Link to="/docs/edge-ai-solutions/face-recognition/solution-description" className="solution-card">
+      <img className="no-zoom" src="/img/solutions/face-recognition/overview-demo.webp" alt="Edge Face Recognition solution" loading="lazy" />
+      <div className="sol-body">
+        <div className="sol-title">Edge Face Recognition <span className="update-badge">NEW</span></div>
+        <div className="sol-desc">NE302 on-device YuNet detection, tracking & mosaic privacy masking with cropped backend recognition overlay.</div>
+      </div>
+    </Link>
     <Link to="/docs/edge-ai-solutions/water-meter-recognition/solution-description" className="solution-card">
       <img className="no-zoom" src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/water-meter-recognition/index/water-meter-demo.webp" alt="Automated water meter reading" />
       <div className="sol-body">
-        <div className="sol-title">Water Meter Reading <span className="update-badge">NEW</span></div>
+        <div className="sol-title">Water Meter Reading</div>
         <div className="sol-desc">NE101 + NeoMind local OCR: keep existing meters, auto-ingest readings, full photo audit trail.</div>
       </div>
     </Link>
     <Link to="/docs/edge-ai-solutions/smart-gym/solution-description" className="solution-card">
       <img className="no-zoom" src="/img/solutions/smart-gym/dashboard-demo.webp" alt="Smart Gym solution" />
       <div className="sol-body">
-        <div className="sol-title">Smart Gym <span className="update-badge">NEW</span></div>
+        <div className="sol-title">Smart Gym</div>
         <div className="sol-desc">NE503 passive recognition + local analytics: equipment occupancy and training reports, data stays on-premises.</div>
       </div>
     </Link>
     <Link to="/docs/edge-ai-solutions/vision-scene-understanding/solution-description" className="solution-card">
       <img className="no-zoom" src="https://resources.camthink.ai/NeoMind/llm-image-solution/site-demo-v7.gif" alt="Vision LLM Scene Understanding" loading="lazy" />
       <div className="sol-body">
-        <div className="sol-title">Vision LLM Scene Understanding <span className="update-badge">NEW</span></div>
+        <div className="sol-title">Vision LLM Scene Understanding</div>
         <div className="sol-desc">NeoEyes cameras + a vision LLM + NeoMind Agents: define tasks by prompt, turn footage into structured metrics — data stays on-prem.</div>
       </div>
     </Link>
     <Link to="/docs/edge-ai-solutions/people-counting/solution-description" className="solution-card">
       <img className="no-zoom" src="https://resources.camthink.ai/wiki/img/edge-ai-solutions/people-counting/index/people-counting-card.png" alt="People Counting solution" />
       <div className="sol-body">
-        <div className="sol-title">People Counting <span className="update-badge">NEW</span></div>
+        <div className="sol-title">People Counting</div>
         <div className="sol-desc">NE301 line-crossing counting: draw a line to count bidirectional traffic, customizable detection models, results pushed straight to your business system via MQTT/Webhook.</div>
       </div>
     </Link>
@@ -275,6 +296,7 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
     <div className="oss-card">
       <h3>NeoMind <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></h3>
       <div className="oss-links">
+      <a href="https://github.com/camthink-ai/NeoMind" target="_blank" rel="noopener noreferrer" className="oss-link"><span className="repo">NeoMind</span><span className="repo-desc">edge AI Agent platform</span></a>
       <a href="https://github.com/camthink-ai/NeoMind-Extensions" target="_blank" rel="noopener noreferrer" className="oss-link"><span className="repo">NeoMind-Extensions</span><span className="repo-desc">official extensions</span></a>
       </div>
     </div>
@@ -292,13 +314,13 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
     <Link to="/docs/neomind/product-overview/what-is-neomind" className="platform-card">
       <img src="https://resources.camthink.ai/official-site/dev-center/neomind-edge-ai-agent.png" alt="NeoMind" />
       <div>
-        <h3>NeoMind Edge AI Platform</h3>
-        <p>Device onboarding, local inference (OCR / object detection), dashboards, rules engine and AI Agent — fully offline.</p>
+        <h3>NeoMind Edge AI Platform (v1.5.0)</h3>
+        <p>Built-in local LLMs &amp; vision extensions, device onboarding, dashboards, rules/transforms, Data Push, and AI Agents with Skills — fully offline.</p>
         <div className="chip-row">
-          <span className="chip">MQTT</span>
-          <span className="chip">Local OCR</span>
-          <span className="chip">Data Push</span>
-          <span className="chip">AI Agent</span>
+          <span className="chip">Built-in LLM</span>
+          <span className="chip">AI Agent &amp; Skills</span>
+          <span className="chip">Rules / Data Push</span>
+          <span className="chip">MQTT / BLE</span>
         </div>
       </div>
     </Link>
@@ -333,6 +355,11 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
   {/* ================= Latest Updates ================= */}
   <h2 className="docs-section-title">Latest Docs</h2>
   <div className="latest-docs-grid">
+    <Link to="/docs/neomind/product-overview/release-notes" className="update-card">
+      <span className="update-badge">NEW</span>
+      <div className="update-title">NeoMind v1.5.0 Release &amp; Docs</div>
+      <div className="update-meta"><span>Software Platform</span></div>
+    </Link>
     <Link to="/docs/edge-ai-solutions/waybill-field-extraction/solution-description" className="update-card">
       <span className="update-badge">NEW</span>
       <div className="update-title">Waybill Field Extraction Solution</div>
