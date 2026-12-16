@@ -21,7 +21,7 @@ PIR+IR 版把 PIR 版的补光灯换成了红外灯板，其余部分与 PIR 版
 | IR-CUT 双滤光片 | 白天滤掉红外光保证色彩准确，夜间移开让红外光进入 |
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/renders/ne301-pir-callouts.webp" alt="NE301 PIR 系列整机，编号标注：1 拍摄镜头、2 两个小圆窗、3 PIR 透镜、4 按键、5 雨罩" width="30%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-ir-version/ne301-pir-callouts.webp" alt="NE301 PIR 系列整机，编号标注：1 拍摄镜头、2 两个小圆窗、3 PIR 透镜、4 按键、5 雨罩" width="30%" />
 </div>
 
 > **① 拍摄镜头**　**② 两个小圆窗**：光敏、红外灯　**③ PIR 透镜**　**④ 按键**　**⑤ 雨罩**
@@ -68,7 +68,7 @@ PIR+IR 版的正面没有 PIR 版的蓝色指示灯，那个位置是光敏。
 4. 修改后立即生效，不需要保存，也不需要重启。
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/image-management-daynight.png" alt="图像管理页签：昼夜模式切换逻辑为根据亮度自适应，白天场景室外，当前亮度 95%，进入黑夜阈值 20，回到白天阈值 80" width="75%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-ir-version/image-management-daynight.png" alt="图像管理页签：昼夜模式切换逻辑为根据亮度自适应，白天场景室外，当前亮度 95%，进入黑夜阈值 20，回到白天阈值 80" width="75%" />
 </div>
 
 页面上方的 **当前亮度** 是光敏的实时读数，可以用来验证：用手遮住光敏，读数应下降到 20 以下，几秒后画面切到黑白。
@@ -128,7 +128,7 @@ PIR+IR 版的正面没有 PIR 版的蓝色指示灯，那个位置是光敏。
 页面上有四个按拍摄距离标注的预设：**4m、5.5m、6.5m、9m**。
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/light-management-ir.png" alt="灯光管理页签：IR Light 的快捷预设 4m、5.5m、6.5m、9m，当前选中 9m，红外灯强度 100" width="75%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-ir-version/light-management-ir.png" alt="灯光管理页签：IR Light 的快捷预设 4m、5.5m、6.5m、9m，当前选中 9m，红外灯强度 100" width="75%" />
 </div>
 
 | 预设 | 实际设置的强度 |

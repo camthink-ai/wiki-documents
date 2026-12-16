@@ -20,7 +20,7 @@ The PIR model adds two parts to the standard NE301; the main board and communica
 | Fresnel lens | Divides the detection area into zones at different distances — farthest straight ahead, shorter to the sides and directly below |
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/renders/ne301-pir-callouts.webp" alt="NeoEyes NE301 PIR series camera with numbered callouts: 1 capture lens, 2 two small windows, 3 PIR dome, 4 button, 5 rain shield" width="30%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-version/ne301-pir-callouts.webp" alt="NeoEyes NE301 PIR series camera with numbered callouts: 1 capture lens, 2 two small windows, 3 PIR dome, 4 button, 5 rain shield" width="30%" />
 </div>
 
 > **① Capture lens** (88° or 137°)　**② Two small windows**: blue indicator, fill light　**③ PIR dome**　**④ Button**　**⑤ Rain shield**
@@ -92,7 +92,7 @@ Motion detection decides when the device wakes up to capture.
 4. Click **save**.
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/motion-detection-config.png" alt="Motion Detection card in Wakeup Source Configuration: Device Type PIR, Quick Presets Outdoor Anti-jam, Sensitivity 40% (SENS register 77), Anti-interference 2 within 4 s, Ignore Time 4.0s" width="75%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-version/motion-detection-config.png" alt="Motion Detection card in Wakeup Source Configuration: Device Type PIR, Quick Presets Outdoor Anti-jam, Sensitivity 40% (SENS register 77), Anti-interference 2 within 4 s, Ignore Time 4.0s" width="75%" />
 </div>
 
 Saving writes the parameters to the PIR sensor immediately. If the page reports "configuration saved but writing to the PIR sensor failed", the sensor wiring has a problem — see section 7.

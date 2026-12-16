@@ -11,7 +11,7 @@ import SupportGrid from '@site/src/components/SupportGrid';
 NeoEyes NE301 PIR 系列是 **由现场决定什么时候拍** 的低功耗边缘 AI 相机。设备平时休眠，有人进入探测范围才唤醒抓拍，在设备上完成识别后把结果传出去；PIR+IR 版还带红外夜视，天黑后也能拍到清晰的画面。
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/renders/ne301-pir-close-up.webp" alt="NE301 PIR 系列整机" width="35%" />
+  <img src="https://resources.camthink.ai/wiki/wiki/img/neoeyes-ne301-pir-series/overview/ne301-pir-close-up.webp" alt="NE301 PIR 系列整机" width="35%" />
 </div>
 
 系列有两个型号：
@@ -74,7 +74,7 @@ PIR 负责发现人，IR 负责照亮人。光敏实时测量环境亮度，天�
 选配 Wi-Fi HaLow 或 Cat-1 通讯模块的机型带外置天线：
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/renders/ne301-pir-with-antenna.webp" alt="NE301 PIR 系列整机，Wi-Fi HaLow 或 Cat-1 机型的天线形态" width="36%" />
+  <img src="https://resources.camthink.ai/wiki/wiki/img/neoeyes-ne301-pir-series/overview/ne301-pir-with-antenna.webp" alt="NE301 PIR 系列整机，Wi-Fi HaLow 或 Cat-1 机型的天线形态" width="36%" />
 </div>
 
 ### PIR 版的两个镜头
@@ -98,7 +98,7 @@ PIR 的探测范围是水平 120°，比 88° 镜头的画面宽：两侧的目�
 | 不带 `IR` | PIR 版 |
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/device-information.png" alt="设备信息页的 Hardware Version 一栏显示 1.3-ir" width="60%" />
+  <img src="https://resources.camthink.ai/wiki/wiki/img/neoeyes-ne301-pir-series/overview/device-information.png" alt="设备信息页的 Hardware Version 一栏显示 1.3-ir" width="60%" />
 </div>
 
 进入网页的方法见 [快速入门](./1-quick-start.md)。

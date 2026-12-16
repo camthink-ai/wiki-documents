@@ -25,7 +25,7 @@ tags: [NE301 PIR, 快速入门, 运动检测]
 ## 1. 认识设备
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/renders/ne301-pir-callouts.webp" alt="NE301 PIR 系列整机，编号标注：1 拍摄镜头、2 两个小圆窗、3 PIR 透镜、4 按键、5 雨罩" width="30%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/ne301-pir-callouts.webp" alt="NE301 PIR 系列整机，编号标注：1 拍摄镜头、2 两个小圆窗、3 PIR 透镜、4 按键、5 雨罩" width="30%" />
 </div>
 
 | 号 | 部位 | 位置 | 说明 |
@@ -55,7 +55,7 @@ tags: [NE301 PIR, 快速入门, 运动检测]
 4. 用户名 `admin`，初始密码 `hicamthink`，点 **登录**。
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/login.png" alt="设备网页的登录页：username、password 输入框和 login 按钮" width="60%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/login.png" alt="设备网页的登录页：username、password 输入框和 login 按钮" width="60%" />
 </div>
 
 **通过标准**：登录后进入 **功能调试** 页，实时预览里能看到画面。
@@ -75,7 +75,7 @@ tags: [NE301 PIR, 快速入门, 运动检测]
 5. 点 **保存**。
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/motion-detection-config.png" alt="功能调试页的唤醒源配置：运动检测已打开，设备类型 PIR，快捷预设选中室外抗干扰，灵敏度 40%，忽略时间 4.0 秒" width="75%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/motion-detection-config.png" alt="功能调试页的唤醒源配置：运动检测已打开，设备类型 PIR，快捷预设选中室外抗干扰，灵敏度 40%，忽略时间 4.0 秒" width="75%" />
 </div>
 
 **通过标准**：保存后没有报错，**灵敏度** 显示 40%。
@@ -89,7 +89,7 @@ PIR 版跳过这一步。
 3. 其他保持默认。
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/image-management-daynight.png" alt="硬件管理的图像管理页签：昼夜模式切换逻辑选根据亮度自适应，白天场景室外，进入黑夜阈值 20，回到白天阈值 80" width="75%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/image-management-daynight.png" alt="硬件管理的图像管理页签：昼夜模式切换逻辑选根据亮度自适应，白天场景室外，进入黑夜阈值 20，回到白天阈值 80" width="75%" />
 </div>
 
 **通过标准**：改完后下拉框显示 `根据亮度自适应`。这个设置立即生效，不需要保存。
@@ -101,7 +101,7 @@ PIR 版跳过这一步。
 3. 等待 10 秒左右，刷新 **抓拍记录**。
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/capture-records.png" alt="抓拍设置的抓拍记录页签：Sent 列表里的记录带时间戳，Trigger 显示 pir" width="75%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/capture-records.png" alt="抓拍设置的抓拍记录页签：Sent 列表里的记录带时间戳，Trigger 显示 pir" width="75%" />
 </div>
 
 **通过标准**：记录数量增加，新记录是一张能看清画面的照片。

@@ -21,7 +21,7 @@ The PIR+IR model replaces the PIR model's fill light with an IR light board; eve
 | IR-CUT dual filter | Blocks infrared by day for accurate color; moves out of the way at night to let infrared in |
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/renders/ne301-pir-callouts.webp" alt="NeoEyes NE301 PIR series camera with numbered callouts: 1 capture lens, 2 two small windows, 3 PIR dome, 4 button, 5 rain shield" width="30%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-ir-version/ne301-pir-callouts.webp" alt="NeoEyes NE301 PIR series camera with numbered callouts: 1 capture lens, 2 two small windows, 3 PIR dome, 4 button, 5 rain shield" width="30%" />
 </div>
 
 > **① Capture lens**　**② Two small windows**: light sensor, IR light　**③ PIR dome**　**④ Button**　**⑤ Rain shield**
@@ -68,7 +68,7 @@ Out of the box the device stays in day mode and will not switch to infrared nigh
 4. Changes take effect immediately — nothing to save, no reboot needed.
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/image-management-daynight.png" alt="Image Management tab: Day/Night Switch Logic Adaptive by brightness, Daytime Scene Outdoor, Current brightness 95%, thresholds 20 and 80" width="75%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-ir-version/image-management-daynight.png" alt="Image Management tab: Day/Night Switch Logic Adaptive by brightness, Daytime Scene Outdoor, Current brightness 95%, thresholds 20 and 80" width="75%" />
 </div>
 
 **Current brightness** at the top of the page is the light sensor's live reading and can be used to verify: cover the sensor with your hand and the reading should drop below 20, with the image switching to black-and-white a few seconds later.
@@ -128,7 +128,7 @@ The IR light only turns on in night mode. Intensity changes apply immediately wh
 Four presets are labelled by capture distance: **4m, 5.5m, 6.5m, 9m**.
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/light-management-ir.png" alt="Lighting Management tab: IR Light quick presets 4m, 5.5m, 6.5m, 9m with 9m selected and IR Light Intensity 100" width="75%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-ir-version/light-management-ir.png" alt="Lighting Management tab: IR Light quick presets 4m, 5.5m, 6.5m, 9m with 9m selected and IR Light Intensity 100" width="75%" />
 </div>
 
 | Preset | Intensity actually set |

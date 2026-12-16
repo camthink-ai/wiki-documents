@@ -20,7 +20,7 @@ PIR 版在 NE301 标准版的基础上增加了两部分，主板和通讯模块
 | 菲涅尔透镜 | 把探测范围划分成多条远近不同的区域。镜头正前方最远，两侧和正下方较近 |
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/renders/ne301-pir-callouts.webp" alt="NE301 PIR 系列整机，编号标注：1 拍摄镜头、2 两个小圆窗、3 PIR 透镜、4 按键、5 雨罩" width="30%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-version/ne301-pir-callouts.webp" alt="NE301 PIR 系列整机，编号标注：1 拍摄镜头、2 两个小圆窗、3 PIR 透镜、4 按键、5 雨罩" width="30%" />
 </div>
 
 > **① 拍摄镜头**（88° 或 137°）　**② 两个小圆窗**：蓝色指示灯、补光灯　**③ PIR 透镜**　**④ 按键**　**⑤ 雨罩**
@@ -92,7 +92,7 @@ PIR 的探测范围由透镜决定，和拍摄镜头的视角无关：水平 120
 4. 点 **保存**。
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/motion-detection-config.png" alt="唤醒源配置的运动检测卡片：设备类型 PIR，快捷预设室外抗干扰，灵敏度 40%（SENS 寄存器 77），抗干扰 4 秒内 2 次，忽略时间 4.0 秒" width="75%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-version/motion-detection-config.png" alt="唤醒源配置的运动检测卡片：设备类型 PIR，快捷预设室外抗干扰，灵敏度 40%（SENS 寄存器 77），抗干扰 4 秒内 2 次，忽略时间 4.0 秒" width="75%" />
 </div>
 
 保存后设备会立刻把参数写入 PIR 传感器。如果提示「配置已保存，但写入 PIR 传感器失败」，说明传感器接线有问题，见第 7 节。

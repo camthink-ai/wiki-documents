@@ -25,7 +25,7 @@ This guide gets your **NE301 PIR or PIR+IR model** through its first successful 
 ## 1. Get to Know the Device
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/renders/ne301-pir-callouts.webp" alt="NeoEyes NE301 PIR series camera with numbered callouts: 1 capture lens, 2 two small windows, 3 PIR dome, 4 button, 5 rain shield" width="30%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/ne301-pir-callouts.webp" alt="NeoEyes NE301 PIR series camera with numbered callouts: 1 capture lens, 2 two small windows, 3 PIR dome, 4 button, 5 rain shield" width="30%" />
 </div>
 
 | # | Part | Location | Notes |
@@ -55,7 +55,7 @@ Holding the button for 10 seconds performs a factory reset.
 4. Sign in with username `admin` and the default password `hicamthink`.
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/login.png" alt="Device login page with username and password fields and a login button" width="60%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/login.png" alt="Device login page with username and password fields and a login button" width="60%" />
 </div>
 
 **Pass criterion**: after signing in you land on the **Feature Debugging** page and the live preview shows an image.
@@ -75,7 +75,7 @@ If you do not want the device falling asleep repeatedly while you configure it, 
 5. Click **save**.
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/motion-detection-config.png" alt="Wakeup Source Configuration with Motion Detection on, Device Type PIR, Quick Presets Outdoor Anti-jam, Sensitivity 40%, Ignore Time 4.0s" width="75%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/motion-detection-config.png" alt="Wakeup Source Configuration with Motion Detection on, Device Type PIR, Quick Presets Outdoor Anti-jam, Sensitivity 40%, Ignore Time 4.0s" width="75%" />
 </div>
 
 **Pass criterion**: saving reports no error and **Sensitivity** shows 40%.
@@ -89,7 +89,7 @@ Skip this step on the PIR model.
 3. Leave everything else at the defaults.
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/image-management-daynight.png" alt="Image Management tab: Day/Night Switch Logic set to Adaptive by brightness, Daytime Scene Outdoor, thresholds 20 and 80" width="75%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/image-management-daynight.png" alt="Image Management tab: Day/Night Switch Logic set to Adaptive by brightness, Daytime Scene Outdoor, thresholds 20 and 80" width="75%" />
 </div>
 
 **Pass criterion**: the dropdown now shows `Adaptive by brightness`. The change takes effect immediately; there is nothing to save.
@@ -101,7 +101,7 @@ Skip this step on the PIR model.
 3. Wait about 10 seconds, then refresh **Records**.
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/capture-records.png" alt="Capture Settings Records tab: Sent list entries with timestamps and Trigger: pir" width="75%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/capture-records.png" alt="Capture Settings Records tab: Sent list entries with timestamps and Trigger: pir" width="75%" />
 </div>
 
 **Pass criterion**: the record count increases and the new record is a photo with a visible image.

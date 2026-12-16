@@ -11,7 +11,7 @@ import SupportGrid from '@site/src/components/SupportGrid';
 The NeoEyes NE301 PIR series is a low-power edge AI camera that **lets the site decide when to capture**. The device sleeps by default and only wakes up to capture when someone enters the detection area; recognition runs on the device and only the result is sent out. The PIR+IR model adds infrared night vision, so it can still capture clear images after dark.
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/renders/ne301-pir-close-up.webp" alt="NeoEyes NE301 PIR series camera" width="35%" />
+  <img src="https://resources.camthink.ai/wiki/wiki/img/neoeyes-ne301-pir-series/overview/ne301-pir-close-up.webp" alt="NeoEyes NE301 PIR series camera" width="35%" />
 </div>
 
 The series has two models:
@@ -74,7 +74,7 @@ Answer three questions:
 Models with the Wi-Fi HaLow or Cat-1 communication module come with an external antenna:
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/renders/ne301-pir-with-antenna.webp" alt="NeoEyes NE301 PIR series camera, antenna form of the Wi-Fi HaLow / Cat-1 models" width="36%" />
+  <img src="https://resources.camthink.ai/wiki/wiki/img/neoeyes-ne301-pir-series/overview/ne301-pir-with-antenna.webp" alt="NeoEyes NE301 PIR series camera, antenna form of the Wi-Fi HaLow / Cat-1 models" width="36%" />
 </div>
 
 ### The two PIR lenses
@@ -100,7 +100,7 @@ Open the device web page, go to **Device Information**, and check the **Hardware
 See [Quick Start](./1-quick-start.md) for how to open the web page.
 
 <div align="center">
-  <img src="/img/neoeyes-ne301-pir-series/ui/device-information.png" alt="Device Information page showing Hardware Version 1.3-ir" width="60%" />
+  <img src="https://resources.camthink.ai/wiki/wiki/img/neoeyes-ne301-pir-series/overview/device-information.png" alt="Device Information page showing Hardware Version 1.3-ir" width="60%" />
 </div>
 
 ## Product Specifications
