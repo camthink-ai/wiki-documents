@@ -309,8 +309,12 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
   {/* ================= Latest Updates ================= */}
   <h2 className="docs-section-title">Latest Docs</h2>
   <div className="latest-docs-grid">
-    <Link to="/docs/edge-ai-solutions/waybill-field-extraction/solution-description" className="update-card">
+    <Link to="/docs/neoeyes-ne301-pir-series/overview" className="update-card">
       <span className="update-badge">NEW</span>
+      <div className="update-title">NeoEyes NE301 PIR Series</div>
+      <div className="update-meta"><span>Hardware</span></div>
+    </Link>
+    <Link to="/docs/edge-ai-solutions/waybill-field-extraction/solution-description" className="update-card">
       <div className="update-title">Waybill Field Extraction Solution</div>
       <div className="update-meta"><span>Solution</span></div>
     </Link>
@@ -321,10 +325,6 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
     <Link to="/docs/epaper-ek410-series/ek410-overview" className="update-card">
       <div className="update-title">E-Paper EK410 Series Docs</div>
       <div className="update-meta"><span>Hardware</span></div>
-    </Link>
-    <Link to="/docs/edge-ai-solutions/people-counting/solution-description" className="update-card">
-      <div className="update-title">People Counting Solution</div>
-      <div className="update-meta"><span>Solution</span></div>
     </Link>
   </div>
 

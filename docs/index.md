@@ -309,8 +309,12 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
   {/* ================= Latest Updates ================= */}
   <h2 className="docs-section-title">最新文档</h2>
   <div className="latest-docs-grid">
-    <Link to="/docs/edge-ai-solutions/waybill-field-extraction/solution-description" className="update-card">
+    <Link to="/docs/neoeyes-ne301-pir-series/overview" className="update-card">
       <span className="update-badge">NEW</span>
+      <div className="update-title">NeoEyes NE301 PIR 系列</div>
+      <div className="update-meta"><span>硬件产品</span></div>
+    </Link>
+    <Link to="/docs/edge-ai-solutions/waybill-field-extraction/solution-description" className="update-card">
       <div className="update-title">面单字段提取解决方案</div>
       <div className="update-meta"><span>解决方案</span></div>
     </Link>
@@ -321,10 +325,6 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
     <Link to="/docs/epaper-ek410-series/ek410-overview" className="update-card">
       <div className="update-title">E-Paper EK410 系列文档</div>
       <div className="update-meta"><span>硬件产品</span></div>
-    </Link>
-    <Link to="/docs/edge-ai-solutions/people-counting/solution-description" className="update-card">
-      <div className="update-title">人数统计解决方案</div>
-      <div className="update-meta"><span>解决方案</span></div>
     </Link>
   </div>
 
