@@ -355,6 +355,11 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
   {/* ================= Latest Updates ================= */}
   <h2 className="docs-section-title">Latest Docs</h2>
   <div className="latest-docs-grid">
+    <Link to="/docs/neoeyes-ne301-pir-series/overview" className="update-card">
+      <span className="update-badge">NEW</span>
+      <div className="update-title">NeoEyes NE301 PIR Series</div>
+      <div className="update-meta"><span>Hardware</span></div>
+    </Link>
     <Link to="/docs/neomind/product-overview/release-notes" className="update-card">
       <span className="update-badge">NEW</span>
       <div className="update-title">NeoMind v1.5.0 Release &amp; Docs</div>

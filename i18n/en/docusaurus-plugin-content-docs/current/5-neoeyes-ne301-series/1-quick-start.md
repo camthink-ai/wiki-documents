@@ -12,6 +12,8 @@ This tutorial walks you through the NeoEyes NE301 from scratch: device installat
 
 > This guide applies to firmware **v4.3.1** (Web frontend 1.5.0.8). Older firmware versions may differ in UI and features — see the [Release Notes](https://github.com/camthink-ai/ne301/releases) for change details.
 
+> If you are using the **NE301 PIR or PIR+IR model**, start from the [NE301 PIR Series Quick Start](../neoeyes-ne301-pir-series/quick-start). Networking, upload, and model configuration for those models are identical to this guide.
+
 ## Prerequisites
 
 - One NE301 main unit (mainboard, battery compartment, housing)
@@ -140,21 +142,25 @@ To balance performance against power draw, Feature Debugging exposes three perfo
 
 ### 1.7 Wakeup Source Configuration
 
-Wakeup sources control what events wake the device from low-power sleep to capture a frame. There are three — IO Trigger-PIR, Remote Control, and Scheduled Capture — each enabled by a switch that expands into detailed settings.
+Wakeup sources control what events wake the device from low-power sleep to capture a frame. There are three — Motion Detection, Remote Control, and Scheduled Capture — each enabled by a switch that expands into detailed settings.
 
-#### IO Trigger-PIR
+#### Motion Detection
 
-Triggers a capture via the PIR (passive infrared) sensor — suited for human-detection scenes like corridors and entrances. Configure after enabling:
+Triggers a capture via the PIR (passive infrared) sensor — suited for human-detection scenes like corridors and entrances. Configure after enabling; changes require clicking `save` to take effect:
 
-- **Usage**: `Rising Edge` or `Falling Edge`, matching the sensor signal edge.
-- **Sensitivity**: Range 0–255. Indoors 20–50 recommended; lower it outdoors to reduce false triggers from wind and motion.
-- **Ignore Time**: Time window after a trigger during which the sensor does not respond (0–15) — prevents rapid repeat triggers.
-- **Pulse Count**: Number of signal pulses required for a valid trigger (1–4); 2–3 filters out interference.
-- **Window Time**: Time window for evaluating a valid trigger (0–3).
+- **Device Type**: `PIR (passive infrared)` for PIR modules with a signal-processing chip — all parameters below are available; `IO (level signal)` for plain switch signals — only the trigger edge is selectable.
+- **Quick Presets**: fills in the three parameters below for a scenario with one click; the factory default is Outdoor Anti-jam.
+- **Sensitivity**: range 1–100%; higher values are more sensitive.
+- **Anti-jamming**: the required number of valid signals must be detected within the window before it triggers.
+- **Ignore Time**: time after a trigger during which new triggers are not answered, 0.5–8 s.
+
+> For the factory-built-in PIR on the NE301 PIR and PIR+IR models — mounting, tuning, and night settings — see the [NE301 PIR Series](../neoeyes-ne301-pir-series/pir-version).
 
 <div style={{ textAlign: 'center', margin: '12px 0' }}>
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-series/quick-start/pir-config.png" alt="PIR trigger config" style={{ maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
+
+> The screenshot above shows the v4.3.1 UI. From v4.3.2, sensitivity uses a percentage scale, and Device Type and Quick Presets are new.
 
 #### Remote Control
 

@@ -355,6 +355,11 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
   {/* ================= Latest Updates ================= */}
   <h2 className="docs-section-title">最新文档</h2>
   <div className="latest-docs-grid">
+    <Link to="/docs/neoeyes-ne301-pir-series/overview" className="update-card">
+      <span className="update-badge">NEW</span>
+      <div className="update-title">NeoEyes NE301 PIR 系列</div>
+      <div className="update-meta"><span>硬件产品</span></div>
+    </Link>
     <Link to="/docs/neomind/product-overview/release-notes" className="update-card">
       <span className="update-badge">NEW</span>
       <div className="update-title">NeoMind v1.5.0 发布说明与完整文档</div>

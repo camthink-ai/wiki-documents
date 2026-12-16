@@ -55,6 +55,10 @@
     "message": "NeoEyes NE301 Series",
     "description": "The label for category NeoEyes NE301 Series in sidebar tutorialSidebar"
   },
+  "sidebar.tutorialSidebar.category.NeoEyes NE301 PIR Series": {
+    "message": "NeoEyes NE301 PIR Series",
+    "description": "The label for category NeoEyes NE301 PIR Series in sidebar tutorialSidebar"
+  },
   "sidebar.tutorialSidebar.category.NE300-MB01 Development Board": {
     "message": "NE300-MB01 Development Board",
     "description": "The label for category NE300-MB01 Development Board in sidebar tutorialSidebar"

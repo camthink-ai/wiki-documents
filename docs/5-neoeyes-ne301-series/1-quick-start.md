@@ -12,6 +12,8 @@ tags: [快速入门, NE301, 使用教程, AI调试, 配置指南]
 
 > 本文内容对应固件 **v4.3.1**（Web 前端 1.5.0.8）；旧版本固件的界面与功能可能存在差异，变更明细以 [Release Notes](https://github.com/camthink-ai/ne301/releases) 为准。
 
+> 使用 **NE301 PIR 版或 PIR+IR 版** 的读者，请从 [NE301 PIR 系列快速入门](../neoeyes-ne301-pir-series/quick-start) 开始。两个型号的联网、上传与模型配置与本文相同。
+
 ## 产品准备
 
 - NE301 主机一套（含主板、电池仓、外壳）
@@ -59,7 +61,7 @@ NE301 内置 WiFi AP，提供 Web UI 交互方式，供用户对设备的模型�
 | **功能调试** Feature Debugging | `/device-tool` | 实时预览、模型管理、推理参数、电源模式、媒体流推送、唤醒源配置 |
 | **模型验证** Model Validation | `/model-verification` | 上传本地图片用当前模型离线推理，输出 JSON 结果 |
 | **应用管理** Application Management | `/application-management` | 数据上报通道配置：MQTT/MQTTS 与 Webhook |
-| **硬件管理** Hardware Management | `/hardware-management` | 图像参数（翻转、ISP、灰阶）与补光灯策略 |
+| **硬件管理** Hardware Management | `/hardware-management` | 图像参数（翻转、ISP）与补光灯策略 |
 | **抓拍设置** Capture Settings | `/capture-settings` | 抓拍上传管道：上传模式、存储位置与记录管理 |
 | **系统设置** System Settings | `/system-settings` | 通信方式、设备密码、固件升级 |
 | **存储管理** Storage Management | `/storage-management` | SD 卡状态、容量、文件管理与存储策略 |
@@ -140,21 +142,25 @@ NE301 内置 WiFi AP，提供 Web UI 交互方式，供用户对设备的模型�
 
 ### 1.7 唤醒源配置（Wakeup Source Configuration）
 
-唤醒源用于控制设备在低功耗状态下被何种事件唤醒并抓拍，包含 IO 触发-PIR、远程控制、排程采集三项，均通过开关启用，启用后展开详细配置。
+唤醒源用于控制设备在低功耗状态下被何种事件唤醒并抓拍，包含运动检测、远程控制、排程采集三项，均通过开关启用，启用后展开详细配置。
 
-#### IO 触发-PIR
+#### 运动检测（Motion Detection）
 
-通过 PIR（红外人体感应）传感器触发抓拍，适用于走廊、出入口等人体检测场景。启用后配置以下参数：
+通过 PIR（红外人体感应）传感器触发抓拍，适用于走廊、出入口等人体检测场景。启用后配置以下参数，修改后需点击 `save` 生效：
 
-- **Usage**（触发沿）：`Rising Edge`（上升沿）或 `Falling Edge`（下降沿），对应传感器信号电平变化方向。
-- **Sensitivity**（灵敏度）：范围 0–255。室内建议 20–50，室外适当调低以减少风吹草动误报。
-- **Ignore Time**（忽略时间）：触发后传感器不响应的时间窗口（0–15），用于防止短时间内重复触发。
-- **Pulse Count**（脉冲计数）：检测到多少个信号脉冲才视为一次有效触发（1–4），建议 2–3 以过滤干扰。
-- **Window Time**（窗口时间）：判定有效触发的时间窗口（0–3）。
+- **Device Type**（设备类型）：`PIR（人体红外）` 接带信号处理芯片的 PIR 模块，下列参数可用；`IO（电平信号）` 接普通开关量信号，只选触发沿。
+- **Quick Presets**（快捷预设）：按场景一键填入下面三项，出厂默认值为「室外抗干扰」。
+- **Sensitivity**（灵敏度）：范围 1–100%，数值越大越灵敏。
+- **Anti-jamming**（抗干扰）：在设定的窗口时间内检测到设定次数的有效信号才触发。
+- **Ignore Time**（忽略时间）：触发后多久之内不再响应新的触发，0.5–8 秒。
+
+> 设备出厂自带 PIR（NE301 PIR 版、PIR+IR 版）的安装位置、参数调法与夜间设置，见 [NE301 PIR 系列](../neoeyes-ne301-pir-series/pir-version)。
 
 <div style={{ textAlign: 'center', margin: '12px 0' }}>
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-series/quick-start/pir-config.png" alt="PIR 触发配置" style={{ maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
+
+> 上图对应固件 v4.3.1 的界面。v4.3.2 起灵敏度改为百分比标尺，并新增设备类型与快捷预设。
 
 #### 远程控制（Remote Control）
 
@@ -275,8 +281,9 @@ NE301 的通讯模块（Wi-Fi / 蜂窝 / MQTT / Webhook）也可以在电脑上�
   - **Flip Horizontal**：水平翻转画面，适用于安装后成像需要水平翻转的场景。
   - **Flip Vertical**：垂直翻转画面。
   - **ISP mode**（图像信号处理模式）：根据环境光照优化成像质量，默认 `Outdoor / bright light`（户外 / 强光），可按实际安装环境切换。
-  - **Grayscale mode**（灰阶模式）：黑白成像模式，低光或纹理敏感的识别场景可开启，切换即时生效。
 - **Capture configuration**（抓拍参数）已迁移至「抓拍设置」（见第 5 节），含跳帧数 / 分辨率 / JPEG 质量与上传参数。
+
+> 固件 v4.3.2 起，「Grayscale mode」（灰阶模式）开关已移除；带红外灯板的型号改用「昼夜模式切换逻辑」切换彩色与黑白。
 
 <div style={{ textAlign: 'center', margin: '12px 0' }}>
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-series/quick-start/image-management.png" alt="图像管理" style={{ maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
