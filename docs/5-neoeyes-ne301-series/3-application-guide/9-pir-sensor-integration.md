@@ -12,7 +12,7 @@ import SupportGrid from '@site/src/components/SupportGrid';
 
 本指南介绍如何将 PIR 人体感应传感器接入 [NE301](https://www.camthink.ai/store/ne301/)，结合 MQTT 数据转发和 NeoMind 平台，搭建一套高效精准按需抓拍的解决方案。
 
-> 本指南适用于 **外接 PIR 模块** 的 NE301 标准版。设备出厂已内置 PIR 的型号（NE301 PIR 版、PIR+IR 版）不需要接线，配置方法见 [NE301 PIR 系列](../../neoeyes-ne301-pir-series/pir-version)。
+> 本指南适用于 **外接 PIR 模块** 的 NE301 标准版。出厂已内置 PIR 的 **NE301 PIR 系列** 不需要接线，配置方法见 [NE301 PIR 使用指南](../../neoeyes-ne301-pir-series/user-guide)。
 
 ---
 

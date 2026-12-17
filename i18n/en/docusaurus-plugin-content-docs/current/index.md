@@ -164,7 +164,7 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
       </Link>
       <div className="cat-body">
         <div className="cat-title">NeoEyes NE301 PIR</div>
-        <div className="cat-desc">Low-power edge AI camera with built-in PIR motion sensing and optional 850nm infrared night vision for event-triggered capture.</div>
+        <div className="cat-desc">Low-power edge AI camera with built-in PIR motion sensing and standard 850nm infrared night vision for event-triggered capture.</div>
         <div className="chip-row">
           <span className="chip">Built-in PIR</span>
           <span className="chip">850nm IR</span>
@@ -174,8 +174,7 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
         <div className="cat-links">
           <Link to="/docs/neoeyes-ne301-pir-series/overview" className="cat-link-item">Overview</Link>
           <Link to="/docs/neoeyes-ne301-pir-series/quick-start" className="cat-link-item">Quick Start</Link>
-          <Link to="/docs/neoeyes-ne301-pir-series/pir-version" className="cat-link-item">PIR Version</Link>
-          <Link to="/docs/neoeyes-ne301-pir-series/pir-ir-version" className="cat-link-item">PIR+IR Version</Link>
+          <Link to="/docs/neoeyes-ne301-pir-series/user-guide" className="cat-link-item">User Guide</Link>
         </div>
       </div>
     </div>

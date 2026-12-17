@@ -12,7 +12,7 @@ tags: [快速入门, NE301, 使用教程, AI调试, 配置指南]
 
 > 本文内容对应固件 **v4.3.2**（Web 前端 1.5.1.0）；旧版本固件的界面与功能可能存在差异，变更明细以 [Release Notes](https://github.com/camthink-ai/ne301/releases) 为准。
 
-> 使用 **NE301 PIR 版或 PIR+IR 版** 的读者，请从 [NE301 PIR 系列快速入门](../neoeyes-ne301-pir-series/quick-start) 开始。两个型号的联网、上传与模型配置与本文相同。
+> 使用 **NE301 PIR 系列** 的读者，请从 [NE301 PIR 系列快速入门](../neoeyes-ne301-pir-series/quick-start) 开始。联网、上传与模型配置与本文相同。
 
 ## 产品准备
 
@@ -160,7 +160,7 @@ NE301 内置 WiFi AP，提供 Web UI 交互方式，供用户对设备的模型�
 - **Anti-jamming**（抗干扰）：在设定的窗口时间内检测到设定次数的有效信号才触发。
 - **Ignore Time**（忽略时间）：触发后多久之内不再响应新的触发，0.5–8 秒。
 
-> 设备出厂自带 PIR（NE301 PIR 版、PIR+IR 版）的安装位置、参数调法与夜间设置，见 [NE301 PIR 系列](../neoeyes-ne301-pir-series/pir-version)。
+> 设备出厂自带 PIR 的 **NE301 PIR 系列** 安装位置、参数调法与夜间红外设置，见 [NE301 PIR 使用指南](../neoeyes-ne301-pir-series/user-guide)。
 
 <div style={{ textAlign: 'center', margin: '12px 0' }}>
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-series/quick-start/pir-config.png" alt="PIR 触发配置" style={{ maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />

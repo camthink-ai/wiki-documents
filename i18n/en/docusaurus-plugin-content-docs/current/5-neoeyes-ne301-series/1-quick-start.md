@@ -12,7 +12,7 @@ This tutorial walks you through the NeoEyes NE301 from scratch: device installat
 
 > This guide applies to firmware **v4.3.2** (Web frontend 1.5.1.0). Older firmware versions may differ in UI and features — see the [Release Notes](https://github.com/camthink-ai/ne301/releases) for change details.
 
-> If you are using the **NE301 PIR or PIR+IR model**, start from the [NE301 PIR Series Quick Start](../neoeyes-ne301-pir-series/quick-start). Networking, upload, and model configuration for those models are identical to this guide.
+> If you are using the **NE301 PIR series**, start from the [NE301 PIR Series Quick Start](../neoeyes-ne301-pir-series/quick-start). Networking, upload, and model configuration are identical to this guide.
 
 ## Prerequisites
 
@@ -160,7 +160,7 @@ Triggers a capture via the PIR (passive infrared) sensor — suited for human-de
 - **Anti-jamming**: the required number of valid signals must be detected within the window before it triggers.
 - **Ignore Time**: time after a trigger during which new triggers are not answered, 0.5–8 s.
 
-> For the factory-built-in PIR on the NE301 PIR and PIR+IR models — mounting, tuning, and night settings — see the [NE301 PIR Series](../neoeyes-ne301-pir-series/pir-version).
+> For the factory-built-in PIR on the **NE301 PIR series** — mounting, tuning, and night IR settings — see the [NE301 PIR User Guide](../neoeyes-ne301-pir-series/user-guide).
 
 <div style={{ textAlign: 'center', margin: '12px 0' }}>
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-series/quick-start/pir-config.png" alt="PIR trigger config" style={{ maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />

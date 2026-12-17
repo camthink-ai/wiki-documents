@@ -1,6 +1,6 @@
 ---
-description: "NeoEyes NE301 PIR series edge AI camera built on STM32N6 with built-in PIR human sensing and optional 850nm infrared night vision. Covers capabilities, model series, grouped specifications, SKU matrix, and applications."
-keywords: [NeoEyes NE301 PIR, NE301 PIR+IR, edge AI camera, STM32N6, low power camera, PIR wake-up, infrared night vision, SKU selection]
+description: "NeoEyes NE301 PIR edge AI camera built on STM32N6 with built-in PIR motion sensing and standard 850nm infrared night vision. Covers capabilities, specifications, 8-SKU selection matrix, and applications."
+keywords: [NeoEyes NE301 PIR, edge AI camera, STM32N6, low power camera, PIR wake-up, infrared night vision, Type-C power tail, SKU selection]
 tags: [NE301 PIR, AI Camera, Edge Computing, Product Overview, Model Selection]
 ---
 
@@ -12,106 +12,96 @@ import SupportGrid from '@site/src/components/SupportGrid';
 ## Overview
 
 <div align="center">
-  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/product/ne301-pir-with-antenna.webp" alt="NeoEyes NE301 PIR series camera (shown with external antenna)" width="24%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/product/ne301-pir-with-antenna.webp" alt="NeoEyes NE301 PIR camera (shown with external antenna)" width="24%" />
+  <p style={{ marginTop: "6px", color: "#888", fontSize: "0.9em" }}>Shown with external antenna; 4G LTE Cat-1 and Wi-Fi HaLow ship with different antenna designs—actual shipment prevails.</p>
 </div>
 
-The NeoEyes NE301 PIR series is a dual-MCU edge AI camera built on the STM32N6 processor and STM32U0 low-power controller, delivering 0.6 TOPS of on-device AI compute. Compared with the standard NE301, this series integrates a passive infrared (PIR) sensor and a black waterproof Fresnel lens directly into the front enclosure, targeting **motion-triggered wake-up capture** and **close-range night illumination (with optional 850nm infrared night vision)**. All variants ship with a standard **rain shield**, support Wi-Fi, 4G LTE Cat-1, and Wi-Fi HaLow connectivity, and offer battery-bay or USB-C power-tail (solar-ready) power options while sharing the same mainboard platform, firmware, and web console as the standard NE301.
+The NeoEyes NE301 PIR is a dual-MCU edge AI camera built on the STM32N6 processor and STM32U0 low-power controller, delivering 0.6 TOPS of on-device AI compute. Compared with the standard NE301, NE301 PIR comes standard with a front-integrated passive infrared (PIR) sensor, black waterproof Fresnel lens, and **850nm infrared night vision**, targeting **motion-triggered wake-up capture** and **close-range night monitoring** (a white fill-light variant is available on custom request only). All SKUs ship with a standard **rain shield**, support Wi-Fi, 4G LTE Cat-1, and Wi-Fi HaLow connectivity, and offer battery-bay or Type-C power-tail (solar-ready) power options while sharing the same mainboard platform, firmware, and web console as the standard NE301.
 
 ### Key Capabilities
 
 - **Low-power PIR wake-up**: Stays in deep sleep with only the built-in PIR sensor active; wakes the main controller upon human entry to capture, infer, report, and return to sleep.
 - **On-device AI inference and filtering**: Powered by a 0.6 TOPS Neural-ART™ NPU running local object detection, pose estimation, and instance segmentation models so only matching frames are retained and uploaded.
-- **Optional infrared night vision and auto day/night switch (PIR+IR)**: Integrates an ambient light sensor, IR-CUT dual filter, and 850nm IR LED to switch automatically to monochrome infrared imaging in the dark.
-- **Flexible connectivity, power, and IP67 protection**: Sealed to IP67 with a standard rain shield, pairing Wi-Fi, 4G LTE Cat-1, or Wi-Fi HaLow with a battery bay or USB-C power tail (solar-ready).
+- **Standard 850nm IR night vision & multi-mode day/night switching**: Integrates an ambient light sensor, IR-CUT dual filter, and 850nm IR LED with light-sensor adaptive switching, custom schedules, fixed day/night modes, and multi-level IR intensity control.
+- **Flexible connectivity, power, and IP67 protection**: Sealed to IP67 with a standard rain shield, pairing Wi-Fi, 4G LTE Cat-1, or Wi-Fi HaLow with a battery bay or Type-C power tail (solar-ready).
 - **Web UI management and open ecosystem**: Browser-based preview, motion tuning, day/night configuration, MQTT/Webhook reporting, and hot-swappable models compatible with the standard NE301 toolchain.
-
-### Model Series
-
-The NE301 PIR series offers the **NE301 PIR** and **NE301 PIR+IR** models, sharing the same SoC, firmware architecture, and web console:
-
-| Model | Human Sensing | Night Imaging | Documentation |
-|:---|:---|:---|:---|
-| **NE301 PIR** | Built-in PIR sensor (120° Fresnel lens) | White fill-light flash | [PIR Version Guide](./2-pir-version.md) |
-| **NE301 PIR+IR** | Built-in PIR sensor (120° Fresnel lens) | 850nm infrared night vision (auto day/night switch) | [PIR+IR Version Guide](./3-pir-ir-version.md) |
 
 ## System Specifications
 
-Key specifications of the NE301 PIR series are grouped below with shared specifications merged across both models. For full mainboard pinout and interface details, see the [NE301 series overview](../neoeyes-ne301-series/overview).
+Key specifications of the NeoEyes NE301 PIR are listed below. For full mainboard pinout and interface details, see the [NE301 series overview](../neoeyes-ne301-series/overview).
 
 <table>
   <thead>
     <tr>
       <th>Category</th>
       <th>Item</th>
-      <th>NE301 PIR</th>
-      <th>NE301 PIR+IR</th>
+      <th>Specification</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <td rowSpan="5">Core Platform</td>
       <td>MCU</td>
-      <td colSpan="2">STM32N6 (Cortex-M55 @ 800 MHz, Arm Helium) + STM32U0 low-power controller</td>
+      <td>STM32N6 (Cortex-M55 @ 800 MHz, Arm Helium) + STM32U0 low-power controller</td>
     </tr>
     <tr>
       <td>AI Compute</td>
-      <td colSpan="2">Neural-ART™ accelerator @ 1 GHz, 600 GOPS (0.6 TOPS), 3 TOPS/W efficiency</td>
+      <td>Neural-ART™ accelerator @ 1 GHz, 600 GOPS (0.6 TOPS), 3 TOPS/W efficiency</td>
     </tr>
     <tr>
       <td>Memory &amp; Storage</td>
-      <td colSpan="2">4.2 MB SRAM / 64 MB PSRAM / 128 MB HyperFlash; Micro SD (TF) card expansion</td>
+      <td>4.2 MB SRAM / 64 MB PSRAM / 128 MB HyperFlash; Micro SD (TF) card expansion</td>
     </tr>
     <tr>
       <td>Video Codec</td>
-      <td colSpan="2">Hardware H.264 and JPEG encoders, up to 1080p@30 fps</td>
+      <td>Hardware H.264 and JPEG encoders, up to 1080p@30 fps</td>
     </tr>
     <tr>
       <td>Firmware Requirement</td>
-      <td colSpan="2">v4.3.2 or later (factory preinstalled)</td>
+      <td>v4.3.2 or later (factory preinstalled)</td>
     </tr>
     <tr>
       <td rowSpan="4">Sensing &amp; Imaging</td>
       <td>Human Sensing (PIR)</td>
-      <td colSpan="2">Built-in anti-interference passive infrared sensor + black waterproof Fresnel lens; sensitivity 1–100%, 4 scene presets</td>
+      <td>Built-in anti-interference passive infrared sensor + black waterproof Fresnel lens; sensitivity 1–100%, 4 scene presets</td>
     </tr>
     <tr>
       <td>PIR Detection Range</td>
-      <td colSpan="2">120° horizontal; approx. 10 m straight ahead at 2 m wall mount, approx. 5 m radius at 3 m ceiling mount (see <a href="./pir-version">PIR Version Guide</a>)</td>
+      <td>120° horizontal; approx. 10 m straight ahead at 2 m wall mount, approx. 5 m radius at 3 m ceiling mount (see <a href="./user-guide">User Guide</a>)</td>
     </tr>
     <tr>
       <td>Sensor &amp; Lens</td>
-      <td colSpan="2">OS04C10 (4MP); 137° (Wi-Fi) / 88° (4G LTE Cat-1, Wi-Fi HaLow)</td>
+      <td>OS04C10 (4MP); 137° (Wi-Fi) / 88° (4G LTE Cat-1, Wi-Fi HaLow)</td>
     </tr>
     <tr>
       <td>Night Imaging</td>
-      <td>White fill-light flash (Always off / Always on / Custom schedule; brightness 0–100)</td>
-      <td>850nm infrared night vision + IR-CUT dual filter + light-sensor auto day/night switch (IR intensity 0–100, default 50; 1–3 m dark / 5 m+ low light)</td>
+      <td>Standard 850nm IR night vision (IR-CUT dual filter + ambient light sensor); supports light-sensor adaptive, custom schedule, always-day, and always-night modes; IR intensity 0–100 (default 50; 1–3 m dark / 5 m+ low light); white fill-light variant available on custom request</td>
     </tr>
     <tr>
       <td rowSpan="2">Connectivity &amp; Power</td>
       <td>Wireless</td>
-      <td colSpan="2">Wi-Fi 6 / BLE; optional 4G LTE Cat-1 (Global / North America) or Wi-Fi HaLow (802.11ah)</td>
+      <td>Wi-Fi 6 / BLE; optional 4G LTE Cat-1 (Global / North America) or Wi-Fi HaLow (802.11ah)</td>
     </tr>
     <tr>
       <td>Power Options</td>
-      <td colSpan="2">Battery bay (4× AA batteries, no cable) or USB-C power tail (DC 5 V; solar panel recommended for high-frequency outdoor use)</td>
+      <td>Battery bay (4× AA batteries, no cable) or Type-C power tail (Type-C 5 V; solar panel recommended for high-frequency outdoor use)</td>
     </tr>
     <tr>
       <td rowSpan="4">Hardware &amp; Environmental</td>
       <td>Form Factor</td>
-      <td colSpan="2">Rain shield included across all SKUs; external antenna included on 4G LTE Cat-1 and Wi-Fi HaLow SKUs</td>
+      <td>Rain shield included across all SKUs; external antenna included on 4G LTE Cat-1 and Wi-Fi HaLow SKUs (antenna appearance differs between modules—actual shipment prevails)</td>
     </tr>
     <tr>
       <td>Audio</td>
-      <td colSpan="2">Not supported (no microphone or speaker)</td>
+      <td>Not supported (no microphone or speaker)</td>
     </tr>
     <tr>
       <td>Ingress Protection</td>
-      <td colSpan="2">IP67</td>
+      <td>IP67</td>
     </tr>
     <tr>
       <td>Dimensions / Weight / Temp</td>
-      <td colSpan="2">Subject to final datasheet</td>
+      <td>Subject to final datasheet</td>
     </tr>
   </tbody>
 </table>
@@ -122,7 +112,7 @@ Key specifications of the NE301 PIR series are grouped below with shared specifi
 
 ### Low-Power PIR Wake-Up
 
-During idle periods, the main controller, camera sensor, and wireless radio stay powered down while only the STM32U0 low-power domain and built-in PIR sensor monitor for thermal motion; IO level, scheduled, and remote wake-up triggers are also supported. For complex outdoor sites, the sensor offers configurable anti-interference pulse windows (2–8 s / 1–4 pulses) and ignore time (0.5–8 s), and firmware v4.3.2 allows triggers during live preview by default; see the [PIR Version Guide](./2-pir-version.md) for tuning details.
+During idle periods, the main controller, camera sensor, and wireless radio stay powered down while only the STM32U0 low-power domain and built-in PIR sensor monitor for thermal motion; IO level, scheduled, and remote wake-up triggers are also supported. For complex outdoor sites, the sensor offers configurable anti-interference pulse windows (2–8 s / 1–4 pulses) and ignore time (0.5–8 s), and firmware v4.3.2 allows triggers during live preview by default; see the [User Guide](./2-user-guide.md) for tuning details.
 
 ### Edge AI Compute & Filtering
 
@@ -130,11 +120,11 @@ The device ships with YOLOv8 Nano (COCO 80 classes) preloaded and supports hot-s
 
 ## Hardware & Selection
 
-The NE301 PIR series inherits the compact housing and modular communication platform of the standard NE301, adding factory-sealed front PIR optics and a standard rain shield across all configurations.
+The NE301 PIR inherits the compact housing and modular communication platform of the standard NE301, adding factory-sealed front PIR + 850nm IR optics and a standard rain shield across all configurations.
 
 ### SKU Selection Matrix
 
-Both **NE301 PIR** and **NE301 PIR+IR** share the same **8 SKU configurations** (4 connectivity options × 2 power configurations), all with a **standard rain shield**:
+NE301 PIR ships in **8 standard SKU configurations** (4 connectivity options × 2 power configurations), all with built-in **PIR + 850nm infrared night vision** and a **standard rain shield** (a white fill-light variant is available on custom request only):
 
 <table>
   <thead>
@@ -150,13 +140,13 @@ Both **NE301 PIR** and **NE301 PIR+IR** share the same **8 SKU configurations** 
       <td>Indoor &amp; Near-Field</td>
       <td>Wi-Fi</td>
       <td>137° · Internal antenna</td>
-      <td>Battery bay (low/medium, wire-free)<br />USB-C power tail (high frequency)</td>
+      <td>Battery bay (low/medium, wire-free)<br />Type-C power tail (high frequency)</td>
     </tr>
     <tr>
       <td rowSpan="3">Outdoor &amp; Mid/Far-Field</td>
       <td>4G LTE Cat-1 (Global)</td>
       <td rowSpan="3">88° · External antenna</td>
-      <td rowSpan="3">Battery bay (low/medium)<br />USB-C power tail (high frequency, solar-ready)</td>
+      <td rowSpan="3">Battery bay (low/medium)<br />Type-C power tail (high frequency, solar-ready)</td>
     </tr>
     <tr>
       <td>4G LTE Cat-1 (North America)</td>
@@ -168,18 +158,18 @@ Both **NE301 PIR** and **NE301 PIR+IR** share the same **8 SKU configurations** 
 </table>
 
 - **Lens & FOV**: The 88° lens (4G LTE Cat-1 / Wi-Fi HaLow) delivers sharper mid- and far-field detail, though it is narrower than the 120° PIR cone (triggers at the far edges may fall outside the camera frame); the 137° lens (Wi-Fi) covers the entire 120° PIR zone.
-- **Connectivity & power**: 4G LTE Cat-1 omits the internal PCB antenna in favor of the external antenna, while Wi-Fi HaLow requires a HaLow gateway. The **USB-C power tail is exclusive to the NE301 PIR series**; pairing it with an optional solar panel is recommended for high-frequency outdoor sites.
+- **Connectivity & power**: 4G LTE Cat-1 omits the internal PCB antenna in favor of the external antenna, while Wi-Fi HaLow requires a HaLow gateway (antenna appearance differs between the two modules—actual shipment prevails). The **Type-C power tail is exclusive to the NE301 PIR series**; pairing it with an optional solar panel is recommended for high-frequency outdoor sites.
 
 ## Applications
 
-Combining low-power PIR sensing with on-device AI filtering, the NeoEyes NE301 PIR series fits event-driven visual monitoring in off-grid and bandwidth-constrained environments.
+Combining low-power PIR sensing, standard 850nm infrared night vision, and on-device AI filtering, the NeoEyes NE301 PIR fits event-driven visual monitoring in off-grid and bandwidth-constrained environments.
 
 ### Outdoor Security & Field Monitoring
 
 <div className="scenario-overview" style={{ display: "flex", gap: "16px", alignItems: "center", marginBottom: "20px", flexWrap: "wrap" }}>
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/applications/app-outdoor-overview.webp" alt="Outdoor security and field monitoring overview" style={{ width: "260px", maxWidth: "100%", borderRadius: "8px" }} />
   <p style={{ flex: "1", margin: 0, lineHeight: 1.6 }}>
-    Built for off-grid outdoor sites without AC power or wired backhaul, the camera remains in deep sleep until motion triggers capture, pairing optional IR night vision with cellular or HaLow uplink for unattended operation.
+    Built for off-grid outdoor sites without AC power or wired backhaul, the camera remains in deep sleep until motion triggers capture, pairing standard 850nm IR night vision with cellular or HaLow uplink for unattended operation.
   </p>
 </div>
 
@@ -244,11 +234,10 @@ Combining low-power PIR sensing with on-device AI filtering, the NeoEyes NE301 P
 
 ### Tutorials
 
-- [Quick Start](./1-quick-start.md): Power-up, web console login, motion detection setup, and first capture verification in ~20 minutes.
-- [PIR Version Guide](./2-pir-version.md): Mounting rules, detection range tables, motion tuning, fill light, IO triggering, and AI capture filtering.
-- [PIR+IR Version Guide](./3-pir-ir-version.md): Infrared night-vision hardware, light-sensor day/night switching, IR presets, and effective night range.
+- [Quick Start](./1-quick-start.md): Power-up, web console login, motion detection setup, day/night mode, and first capture verification.
+- [User Guide](./2-user-guide.md): Mounting rules, detection range tables, motion tuning, day/night switching and IR firmware modes, IO triggering, AI capture filtering, and FAQ.
 - [NE301 series overview](../neoeyes-ne301-series/overview): Mainboard specifications, swappable modules, mounting brackets, and developer resources.
-- [NE301 Quick Start](../neoeyes-ne301-series/quick-start): Full walkthrough of the eight Web UI modules, MQTT/Webhook reporting, and OTA upgrades.
+- [NE301 Quick Start](../neoeyes-ne301-series/quick-start): Full walkthrough of Web UI modules, MQTT/Webhook reporting, and OTA upgrades.
 
 ## Technical Support
 

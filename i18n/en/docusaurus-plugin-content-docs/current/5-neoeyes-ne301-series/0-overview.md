@@ -36,8 +36,7 @@ The NE301 comes in two forms — the standard model and the PIR series. They sha
 | Model | Human sensing | Night imaging | Documentation |
 |:---|:---|:---|:---|
 | **NE301 Standard** | External PIR module required | Fill light | This section |
-| **NE301 PIR** | Built-in PIR, captures when someone approaches | Fill-light flash | [NE301 PIR Series](../neoeyes-ne301-pir-series/overview) |
-| **NE301 PIR+IR** | Built-in PIR, captures when someone approaches | Infrared night vision | [NE301 PIR Series](../neoeyes-ne301-pir-series/overview) |
+| **NE301 PIR** | Built-in PIR, captures when someone approaches | Standard 850nm IR night vision (custom white fill optional) | [NE301 PIR Series](../neoeyes-ne301-pir-series/overview) |
 
 ## System Specifications
 

@@ -164,7 +164,7 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
       </Link>
       <div className="cat-body">
         <div className="cat-title">NeoEyes NE301 PIR</div>
-        <div className="cat-desc">内置 PIR 人体感应与可选 850nm 红外夜视的低功耗边缘 AI 相机，事件触发抓拍。</div>
+        <div className="cat-desc">标配内置 PIR 人体感应与 850nm 红外夜视的低功耗边缘 AI 相机，事件触发抓拍。</div>
         <div className="chip-row">
           <span className="chip">内置 PIR</span>
           <span className="chip">850nm IR</span>
@@ -174,8 +174,7 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
         <div className="cat-links">
           <Link to="/docs/neoeyes-ne301-pir-series/overview" className="cat-link-item">产品概述</Link>
           <Link to="/docs/neoeyes-ne301-pir-series/quick-start" className="cat-link-item">快速入门</Link>
-          <Link to="/docs/neoeyes-ne301-pir-series/pir-version" className="cat-link-item">PIR 版</Link>
-          <Link to="/docs/neoeyes-ne301-pir-series/pir-ir-version" className="cat-link-item">PIR+IR 版</Link>
+          <Link to="/docs/neoeyes-ne301-pir-series/user-guide" className="cat-link-item">使用指南</Link>
         </div>
       </div>
     </div>

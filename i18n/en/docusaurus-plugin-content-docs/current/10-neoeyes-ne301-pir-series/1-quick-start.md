@@ -1,32 +1,32 @@
 ---
-description: "Quick start for the NeoEyes NE301 PIR and PIR+IR models: hardware setup, powering on, signing in to the web console, enabling motion detection, configuring day/night mode, and verifying the first capture."
-keywords: [NE301 PIR, quick start, PIR+IR, motion detection, wake-up capture, Web console]
+description: "Quick start for the NeoEyes NE301 PIR camera: hardware setup, powering on, signing in to the web console, configuring motion detection, configuring day/night mode, and verifying the first capture."
+keywords: [NE301 PIR, quick start, motion detection, infrared night vision, day/night mode, wake-up capture, Type-C power tail]
 tags: [NE301 PIR, quick start, motion detection]
 ---
 
 # Quick Start
 
-Follow this workflow to complete the initial deployment verification for the NE301 PIR or PIR+IR camera: prepare hardware → power on → sign in to the web console → configure motion detection → configure day/night mode (PIR+IR only) → verify a motion-triggered capture. For field tuning and advanced configuration, see the [PIR Version Guide](./2-pir-version.md) and [PIR+IR Version Guide](./3-pir-ir-version.md).
+Follow this workflow to complete the initial deployment verification for NeoEyes NE301 PIR: prepare hardware → power on → sign in to the web console → configure motion detection → configure day/night mode → verify a motion-triggered capture. For field tuning and advanced configuration, see the [User Guide](./2-user-guide.md).
 
 ## 1. Prepare Hardware
 
-- One NE301 PIR or PIR+IR camera
-- 4 AA batteries (battery-bay variant) or a 5 V DC power supply (USB-C power-tail variant)
+- One NE301 PIR camera (ships standard with built-in PIR + 850nm infrared night vision)
+- 4 AA batteries (battery-bay variant) or a Type-C 5 V power adapter (Type-C power-tail variant)
 - A Wi-Fi-enabled PC or mobile device
 - A Phillips screwdriver (for removing and securing the rear battery cover on battery-bay units)
 
 <div align="center">
-  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/ne301-pir-antenna-callouts.webp" alt="NeoEyes NE301 PIR series camera with numbered callouts: 1 capture lens, 2 ambient light sensor and fill/IR LED, 3 PIR dome, 4 button, 5 rain shield, 6 external antenna" width="28%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/ne301-pir-antenna-callouts.webp" alt="NeoEyes NE301 PIR camera with numbered callouts: 1 capture lens, 2 ambient light sensor and 850nm IR illuminator, 3 PIR dome, 4 button, 5 rain shield, 6 external antenna" width="28%" />
 </div>
 
 | # | Part | Location | Notes |
 |:---:|:---|:---|:---|
 | ① | Capture lens | Upper-left of front panel | 88° or 137°, factory-installed |
-| ② | Light sensor & illuminator | Below capture lens | Left: ambient light sensor; right: white fill LED (PIR) or 850nm IR LED (PIR+IR). **Keep unobstructed** |
+| ② | Light sensor &amp; IR illuminator | Below capture lens | Left: ambient light sensor; right: 850nm IR LED (white fill LED on custom variants). **Keep unobstructed** |
 | ③ | PIR dome | Black hemisphere on lower front panel | Passive infrared sensing window. **Keep unobstructed** |
 | ④ | Button | Side of enclosure (camera icon) | Short press for manual capture; press and hold ~2 s to wake the device and enable the configuration hotspot |
 | ⑤ | Rain shield | Top of enclosure | Rain and sun shield, factory-installed |
-| ⑥ | External antenna | Top of enclosure | Included on 4G LTE Cat-1 / Wi-Fi HaLow models only; Wi-Fi models have no external antenna |
+| ⑥ | External antenna | Top of enclosure | Included on 4G LTE Cat-1 / Wi-Fi HaLow models only (antenna appearance differs between modules—actual shipment prevails); Wi-Fi models have no external antenna |
 
 ## 2. Power On
 
@@ -34,7 +34,11 @@ Follow this workflow to complete the initial deployment verification for the NE3
   1. Remove the rear cover with a Phillips screwdriver.
   2. Insert 4 AA batteries following the polarity markings in the battery bay; the device boots automatically.
   3. Reattach the rear cover and tighten the screws evenly to maintain IP67 waterproof sealing.
-- **USB-C power-tail variant**: Connect a 5 V DC power supply directly to boot the device automatically (no cover disassembly required).
+- **Type-C power-tail variant**: Connect a Type-C 5 V power supply directly to boot the device automatically (no cover disassembly required).
+
+:::tip Audible Status Cue (IR-CUT Click)
+The front panel has no status indicator LED. During power-on boot or IR-CUT day/night switching, the filter actuator emits a faint, crisp mechanical click. This is normal hardware operation and serves as a practical audible cue confirming the device is powered and active.
+:::
 
 ## 3. Sign In to the Web Console
 
@@ -53,7 +57,7 @@ In low-power mode, the device enters deep sleep and closes the hotspot connectio
 
 ### Hardware Version Identification
 
-To verify the hardware variant after signing in, open **Device Information** and inspect **Hardware Version**: strings containing `IR` (such as `1.3-ir`) identify the **PIR+IR model** (requires Section 5 for day/night setup), while strings without `IR` indicate the **PIR model**.
+To verify the hardware variant after signing in, open **Device Information** and inspect **Hardware Version**: standard IR night-vision units carry an `IR` suffix (such as `1.3-ir`), while custom white fill-light units omit `-ir`.
 
 ![Device Information page showing Hardware Version 1.3-ir](https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/device-information.png)
 
@@ -87,15 +91,13 @@ At the bottom of **Function Debugging**, **Wakeup Source Configuration** provide
 | **Ignore Time** | 0.5–8.0 s | Applies only while awake or streaming live preview to set the cooldown between consecutive triggers; **does not affect sleep-wakeup captures** |
 | **Advanced Options** | — | Includes options such as disabling PIR triggers during live preview (off by default in v4.3.2, allowing triggers during live preview); leave at default for initial verification |
 
-For field distance tuning, false-trigger suppression, IO level triggering, and AI capture filtering, see the [PIR Version Guide](./2-pir-version.md).
+For field distance tuning, false-trigger suppression, IO level triggering, and AI capture filtering, see the [User Guide](./2-user-guide.md).
 
-## 5. Configure Day/Night Mode (PIR+IR Only)
-
-The PIR model does not require day/night configuration; proceed directly to Section 6.
+## 5. Configure Day/Night Mode
 
 1. Open **Hardware Management** from the top navigation bar and select the **Image Management** tab.
 2. Change **Day/Night Switch Logic** from `Always Day (Color)` to `Adaptive by brightness`.
-3. Leave remaining parameters at default. This mode samples ambient illuminance directly from the front-left **light sensor** for both live preview and sleep-wakeup captures and takes effect immediately without manual saving. Choose `Custom time range` for schedule-based switching.
+3. Leave remaining parameters at default. This mode samples ambient illuminance directly from the front-left **light sensor** for both live preview and sleep-wakeup captures and takes effect immediately without manual saving. The firmware also supports `Custom time range`, `Always day (color)`, and `Always night (grayscale)`; see the [User Guide](./2-user-guide.md) for all modes and IR intensity settings.
 
 ![Day/Night Mode setting in Image Management](https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/image-management-daynight.png)
 
@@ -115,12 +117,11 @@ A newly added, clearly exposed entry with a timestamp and `pir` trigger tag conf
 |:---|:---|
 | Configuration hotspot unavailable or console unreachable | Press and hold the side button for ~2 s to wake the device, ensure Wi-Fi is connected to `NE301` + the last 6 MAC characters (open network, no password), and open `http://192.168.10.10` |
 | No capture record generated after motion event | Verify the PIR dome and capture lens are unobstructed and **save** was clicked in Section 4; if AI capture filtering is enabled under **Capture Settings → Inference Configuration**, temporarily disable **Enable Filter** to verify raw PIR triggering |
-| Night captures appear completely black | On PIR, set **Fill Light** to `Custom` or `Always on` under **Hardware Management → Lighting Management**; on PIR+IR, set **Day/Night Switch Logic** to `Adaptive by brightness` (with the front-left light sensor unobstructed) or `Custom time range` under **Hardware Management → Image Management** |
+| Night captures appear completely black | Set **Day/Night Switch Logic** to `Adaptive by brightness` (with the front-left light sensor unobstructed) or `Custom time range` under **Hardware Management → Image Management**, and verify **IR Light Intensity** is above `0` under **Lighting Management** (for custom white fill-light variants, enable Fill Light instead) |
 
 ## 7. Next Steps
 
-- [PIR Version Guide](./2-pir-version.md): Mounting rules, detection range, motion tuning, night fill light, IO triggering, and AI capture filtering.
-- [PIR+IR Version Guide](./3-pir-ir-version.md): Infrared hardware, day/night switching details, IR intensity presets, and effective night range.
+- [User Guide](./2-user-guide.md): Mounting rules, detection range, motion tuning, day/night switching and IR firmware modes, IO triggering, AI capture filtering, and FAQ.
 - [NE301 series documentation](../neoeyes-ne301-series/overview): Network upload (MQTT / Webhook), firmware upgrades, and model training/deployment.
 
 <!-- Author notes (not published): see the Chinese page for full provenance. Key points: confirmed front windows are left=light sensor, right=fill light (PIR) or 850nm IR light (PIR+IR), with no front indicator; Adaptive by brightness uses the light sensor directly in Web UI; updated AI filter path to Capture Settings -> Inference Configuration; UI screenshots taken from PIR+IR unit (App 4.3.2.47), re-shoot after firmware finalization. -->

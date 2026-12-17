@@ -12,7 +12,7 @@ import SupportGrid from '@site/src/components/SupportGrid';
 
 This guide describes how to connect a PIR (Passive Infrared) motion sensor to the [NE301](https://www.camthink.ai/store/ne301/) and set up an on-demand capture pipeline using MQTT data forwarding and the NeoMind platform.
 
-> This guide applies to the **standard NE301 with an external PIR module**. Models with a factory-built-in PIR (NE301 PIR, PIR+IR) need no wiring — see the [NE301 PIR Series](../../neoeyes-ne301-pir-series/pir-version) for configuration.
+> This guide applies to the **standard NE301 with an external PIR module**. **NE301 PIR series** units with a factory-built-in PIR need no wiring — see the [NE301 PIR User Guide](../../neoeyes-ne301-pir-series/user-guide) for configuration.
 
 ---
 

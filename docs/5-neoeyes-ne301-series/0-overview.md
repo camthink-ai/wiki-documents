@@ -36,8 +36,7 @@ NE301 有标准版和 PIR 系列两种形态，主控、固件和网页控制台
 | 型号 | 人体感应 | 夜间成像 | 文档 |
 |:---|:---|:---|:---|
 | **NE301 标准版** | 需外接 PIR 模块 | 补光灯 | 本章节 |
-| **NE301 PIR 版** | 内置 PIR，人来才拍 | 补光灯闪光 | [NE301 PIR 系列](../neoeyes-ne301-pir-series/overview) |
-| **NE301 PIR+IR 版** | 内置 PIR，人来才拍 | 红外夜视 | [NE301 PIR 系列](../neoeyes-ne301-pir-series/overview) |
+| **NE301 PIR 系列** | 内置 PIR，人来才拍 | 标配 850nm 红外夜视（白光补光可定制） | [NE301 PIR 系列](../neoeyes-ne301-pir-series/overview) |
 
 ## 产品规格
 
