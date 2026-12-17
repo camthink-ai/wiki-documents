@@ -48,7 +48,7 @@ CT-Prov/1 定义了七类配置节。设备实际出现哪些，取决于机型�
 - 右栏的**下发预览**实时显示即将下发的 JSON 原文，密钥默认掩码，可切换显示明文；
 - 同一次会话里切换模块时**已填内容保留**；退出会话会丢弃还没下发的填写，退出前应用会先确认。
 
-<img src="/img/neolinker/config-modules-zh.webp" alt="配置页——配置模块列表与下发预览" />
+<img src="https://resources.camthink.ai/wiki/img/neolinker/user-guide/provision-device/config-modules-zh.webp" alt="配置页——配置模块列表与下发预览" />
 
 ## 4. 下发
 

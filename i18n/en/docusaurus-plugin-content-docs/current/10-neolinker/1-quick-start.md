@@ -21,7 +21,7 @@ Take one NE101 from configuration mode to a finished receipt over the **BLE chan
 
 Download the latest `NeoLinker_v*_windows_x64.zip` from [GitHub Releases](https://github.com/camthink-ai/NeoLinker/releases/latest), unzip it anywhere, and double-click `NeoLinker.exe`. No installer.
 
-<img src="/img/neolinker/selfcheck-en.webp" alt="Self-check page" />
+<img src="https://resources.camthink.ai/wiki/img/neolinker/quick-start/selfcheck-en.webp" alt="Self-check page" />
 
 ✓ **Checkpoint**: the app opens in English or 中文 (switch language and light/dark theme in the top-right corner).
 
@@ -46,7 +46,7 @@ On the **scan page** the app scans all three channels (BLE advertisements / soft
 - Filter by **model / channel**; the list is paginated;
 - Or use **QR entry**: scan the code shipped with the device with your camera, or upload a photo of it.
 
-<img src="/img/neolinker/scan-en.webp" alt="Scan page with device list and filters" />
+<img src="https://resources.camthink.ai/wiki/img/neolinker/quick-start/scan-en.webp" alt="Scan page with device list and filters" />
 
 ✓ **Checkpoint**: your NE101 shows up (BLE channel) with a reasonable signal.
 
@@ -78,7 +78,7 @@ On the config page, open the **Wi-Fi network** module under **Configuration**:
 
 Sections the device does not support simply do not appear — forms are generated entirely from the device's capability report.
 
-<img src="/img/neolinker/config-wifi-en.webp" alt="Config page Wi-Fi form + delivery preview" />
+<img src="https://resources.camthink.ai/wiki/img/neolinker/quick-start/config-wifi-en.webp" alt="Config page Wi-Fi form + delivery preview" />
 
 ✓ **Checkpoint**: the Wi-Fi form is complete with no red validation errors.
 

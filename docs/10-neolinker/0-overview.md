@@ -11,7 +11,7 @@ NeoLinker 是一款**免费开源**（Apache-2.0）的桌面配置工具，面�
 
 它是**配套工具而非固件**：把设备置于配置模式，在 NeoLinker 中选中它——蓝牙通道由向导带着走完，热点通道则直接打开设备的配置网页。界面中英双语，支持亮 / 暗双主题。
 
-<img src="/img/neolinker/overview-zh.webp" alt="NeoLinker 主界面：扫描设备页（深色主题）" />
+<img src="https://resources.camthink.ai/wiki/img/neolinker/overview/overview-zh.webp" alt="NeoLinker 主界面：扫描设备页（深色主题）" />
 
 ## 核心特性
 
