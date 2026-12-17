@@ -13,7 +13,6 @@ import SupportGrid from '@site/src/components/SupportGrid';
 
 <div align="center">
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/product/ne301-pir-with-antenna.webp" alt="NeoEyes NE301 PIR camera (shown with external antenna)" width="24%" />
-  <p style={{ marginTop: "6px", color: "#888", fontSize: "0.9em" }}>Shown with external antenna; 4G LTE Cat-1 and Wi-Fi HaLow ship with different antenna designs—actual shipment prevails.</p>
 </div>
 
 The NeoEyes NE301 PIR is a dual-MCU edge AI camera built on the STM32N6 processor and STM32U0 low-power controller, delivering 0.6 TOPS of on-device AI compute. Compared with the standard NE301, NE301 PIR comes standard with a front-integrated passive infrared (PIR) sensor, black waterproof Fresnel lens, and **850nm infrared night vision**, targeting **motion-triggered wake-up capture** and **close-range night monitoring** (a white fill-light variant is available on custom request only). All SKUs ship with a standard **rain shield**, support Wi-Fi, 4G LTE Cat-1, and Wi-Fi HaLow connectivity, and offer battery-bay or Type-C power-tail (solar-ready) power options while sharing the same mainboard platform, firmware, and web console as the standard NE301.
@@ -71,7 +70,7 @@ Key specifications of the NeoEyes NE301 PIR are listed below. For full mainboard
     </tr>
     <tr>
       <td>Sensor &amp; Lens</td>
-      <td>OS04C10 (4MP); 137° (Wi-Fi) / 88° (4G LTE Cat-1, Wi-Fi HaLow)</td>
+      <td>4 MP image sensor; 137° (Wi-Fi) / 88° (4G LTE Cat-1, Wi-Fi HaLow)</td>
     </tr>
     <tr>
       <td>Night Imaging</td>
@@ -106,7 +105,7 @@ Key specifications of the NeoEyes NE301 PIR are listed below. For full mainboard
   </tbody>
 </table>
 
-> Check the firmware version in the web console under **System Settings → Firmware Upgrade**. For complete mainboard headers and peripheral interfaces, see the [NE301 series overview](../neoeyes-ne301-series/overview).
+> Check the firmware version in the web console under **System Settings → Firmware Upgrade**. For PIR/IR board specifications and connector pinouts, see [Components Overview](./3-hardware-guide/0-components-overview.md) and [Hardware Connection](./3-hardware-guide/1-hardware-connection.md); for complete mainboard headers and peripheral interfaces, see the [NE301 series overview](../neoeyes-ne301-series/overview).
 
 ## Performance & Edge AI
 
@@ -236,6 +235,9 @@ Combining low-power PIR sensing, standard 850nm infrared night vision, and on-de
 
 - [Quick Start](./1-quick-start.md): Power-up, web console login, motion detection setup, day/night mode, and first capture verification.
 - [User Guide](./2-user-guide.md): Mounting rules, detection range tables, motion tuning, day/night switching and IR firmware modes, IO triggering, AI capture filtering, and FAQ.
+- Hardware Guide:
+  - [Components Overview](./3-hardware-guide/0-components-overview.md)
+  - [Hardware Connection](./3-hardware-guide/1-hardware-connection.md)
 - [NE301 series overview](../neoeyes-ne301-series/overview): Mainboard specifications, swappable modules, mounting brackets, and developer resources.
 - [NE301 Quick Start](../neoeyes-ne301-series/quick-start): Full walkthrough of Web UI modules, MQTT/Webhook reporting, and OTA upgrades.
 

@@ -10,24 +10,25 @@ This guide covers the hardware overview, mounting and detection range, motion de
 
 ## 1. Hardware Overview
 
-Built on the standard NE301 mainboard and modular communication platform, NE301 PIR integrates human-presence sensing and infrared night-vision optics into the front enclosure with **IP67** ingress protection (a white fill-light variant is available on custom request only).
-
-| Component | Role |
-|:---|:---|
-| PIR sensor | Anti-interference passive infrared sensor that detects human thermal motion and outputs a wake-up signal |
-| Fresnel lens | Black waterproof lens (IP67 sealed) dividing the field into detection zones—farthest straight ahead, shorter to the sides and directly below |
-| 850nm IR illuminator | Emits 850nm infrared light for close-range night illumination |
-| Ambient light sensor | Samples real-time ambient illuminance for automatic day/night switching |
-| IR-CUT dual filter | Blocks infrared during the day for accurate color and retracts at night to pass infrared light |
+Built on the standard NE301 mainboard and modular communication platform, NE301 PIR integrates human-presence sensing and 850nm infrared night-vision optics into the front enclosure with **IP67** ingress protection (a white fill-light variant is available on custom request only). For board specifications, pinouts, and optical constraints, see [Components Overview](./3-hardware-guide/0-components-overview.md) and [Hardware Connection](./3-hardware-guide/1-hardware-connection.md).
 
 <div align="center">
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-version/ne301-pir-antenna-callouts.webp" alt="NeoEyes NE301 PIR camera with numbered callouts: 1 capture lens, 2 ambient light sensor and 850nm IR illuminator, 3 PIR dome, 4 button, 5 rain shield, 6 external antenna" width="28%" />
 </div>
 
-> **① Capture lens** (88° or 137°)　**② Light sensor & IR illuminator** (left: ambient light sensor, right: 850nm IR LED)　**③ PIR dome**　**④ Button**　**⑤ Rain shield**　**⑥ External antenna** (4G LTE Cat-1 / Wi-Fi HaLow SKUs; antenna appearance differs between the two modules—actual shipment prevails)
+| No. | Component | Description |
+|:---:|:---|:---|
+| **①** | **Capture lens & IR-CUT** | Ships with an `88°` or `137°` lens (see [Product Information](./0-overview.md) for selection); paired with an IR-CUT dual filter that blocks infrared by day for accurate color and retracts at night for IR imaging |
+| **②** | **Light sensor & IR illuminator** | Left: ambient light sensor (samples real-time illuminance for auto day/night switching); right: `850nm` IR LED (close-range night illumination) |
+| **③** | **PIR dome & sensor** | Black IP67 waterproof Fresnel lens paired with an anti-interference PIR sensor, dividing the field into detection zones (farthest straight ahead, shorter to the sides and below) to wake the camera on thermal motion |
+| **④** | **Side button** | Short press triggers a manual capture; press and hold for ~2 s to wake the camera and enable the configuration Wi-Fi hotspot |
+| **⑤** | **Rain shield** | Standard top weather shield |
+| **⑥** | **External antenna** | Fitted on 4G LTE Cat-1 / Wi-Fi HaLow SKUs (antenna appearance differs between the two modules; actual shipment prevails) |
 
-- **Keep optical windows unobstructed**: Never block the black PIR dome, front-left light sensor, or front-right 850nm IR LED. Dirt or obstacles over the PIR dome shorten detection reach; blocking the light sensor disables auto day/night switching; blocking the IR LED causes black night captures. See [Product Information](./0-overview.md) for capture lens selection (88° vs. 137°); PIR detection coverage is identical across both lenses.
-- **No front LED & audible mechanical cue**: The front panel has no status indicator LED. **During power-on boot or IR-CUT day/night switching, the filter actuator produces a faint, crisp mechanical click. This is normal hardware operation and serves as a practical audible cue confirming the device has booted or switched modes.**
+:::note Usage Notes
+- **Keep front optical windows clear**: Never block the black PIR dome, front-left light sensor, or front-right `850nm` IR LED. Dirt or obstacles over the PIR dome shorten detection reach, blocking the light sensor disables auto day/night switching, and blocking the IR LED results in black night images. PIR detection coverage is identical across `88°` and `137°` lenses.
+- **No front LED & audible mechanical cue**: The front panel has no status indicator LED. The faint, crisp mechanical click produced by the IR-CUT actuator during boot or day/night switching is normal hardware operation and serves as a practical audible status cue.
+:::
 
 ## 2. Mounting and Detection Range
 
@@ -70,6 +71,8 @@ Avoid mounting in the following locations to prevent false triggers or missed de
 
 **Entry**: Top navigation **Function Debugging** → bottom of page **Wakeup Source Configuration** → **Motion Detection**. See [Quick Start](./1-quick-start.md) for initial setup and all four Quick Presets.
 
+![Motion Detection tuning panel showing Quick Presets, Sensitivity SENS register, Anti-interference, and Ignore Time](https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-version/motion-detection-config.png)
+
 Below the Sensitivity slider, the UI displays the matched preset name and raw `SENS register` value (range `10–120`; **lower values mean higher sensitivity**). If you adjust parameters away from a preset, the preset label hides automatically. If saving reports a failure writing to the PIR sensor, see Section 8.
 
 ### 3.1 Too Many False Triggers
@@ -103,6 +106,8 @@ In sleep-wakeup operation, the camera returns to sleep immediately after each ca
 
 > New devices ship set to `Always day (color)` and do not switch to infrared night vision after dark; follow Section 4.1 or Section 4.2 to enable night vision.
 
+![Day/Night Switch Logic dropdown showing all four modes](https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-ir-version/image-management-daynight-modes.png)
+
 ### 4.1 Adaptive by Brightness (Recommended)
 
 1. Set **Day/Night Switch Logic** to `Adaptive by brightness`.
@@ -116,6 +121,8 @@ The gap between the two thresholds provides hysteresis (**Enter night threshold*
 ### 4.2 Custom Time Range
 
 The default window is `18:00–06:00` and supports overnight ranges (e.g., `20:00–06:00`); if start and end times are equal, the device never enters night mode.
+
+![Custom time range settings in Image Management (18:00 to 06:00)](https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-ir-version/image-management-custom-time.png)
 
 :::note Clock synchronization
 Custom time ranges rely on the device clock. If the device lacks internet access for **System Settings → Device Configuration → NTP Time Sync**, sign in from a browser to sync the local clock so switch times stay accurate.
