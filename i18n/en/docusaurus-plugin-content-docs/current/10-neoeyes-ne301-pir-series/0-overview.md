@@ -80,8 +80,7 @@ Key specifications of the NE301 PIR series are grouped below with shared specifi
     </tr>
     <tr>
       <td>Capture Lens</td>
-      <td>137° (WiFi) / 88° (4G LTE Cat-1, Wi-Fi HaLow)</td>
-      <td>To be confirmed</td>
+      <td colSpan="2">137° (WiFi) / 88° (4G LTE Cat-1, Wi-Fi HaLow)</td>
     </tr>
     <tr>
       <td>Night Imaging</td>
@@ -133,9 +132,9 @@ The device ships with YOLOv8 Nano (COCO 80 classes) preloaded and supports hot-s
 
 The NE301 PIR series inherits the compact housing and modular communication platform of the standard NE301, adding factory-sealed front PIR optics and a standard rain shield across all configurations.
 
-### SKU Selection Matrix (NE301 PIR)
+### SKU Selection Matrix
 
-The NE301 PIR model ships in **8 SKUs** (4 connectivity options × 2 power configurations), all with a **standard rain shield**:
+Both **NE301 PIR** and **NE301 PIR+IR** share the same **8 SKU configurations** (4 connectivity options × 2 power configurations), all with a **standard rain shield**:
 
 <table>
   <thead>
@@ -169,8 +168,7 @@ The NE301 PIR model ships in **8 SKUs** (4 connectivity options × 2 power confi
 </table>
 
 - **Lens & FOV**: The 88° lens (4G LTE Cat-1 / Wi-Fi HaLow) delivers sharper mid- and far-field detail, though it is narrower than the 120° PIR cone (triggers at the far edges may fall outside the camera frame); the 137° lens (WiFi) covers the entire 120° PIR zone.
-- **Connectivity & power**: 4G LTE Cat-1 omits the internal PCB antenna in favor of the external antenna, while Wi-Fi HaLow requires a HaLow gateway. The **USB-C power tail is exclusive to NE301 PIR**; pairing it with an optional solar panel is recommended for high-frequency outdoor sites.
-- **Model scope**: The matrix above covers the NE301 PIR model; official SKU combinations for the PIR+IR model will be added once finalized.
+- **Connectivity & power**: 4G LTE Cat-1 omits the internal PCB antenna in favor of the external antenna, while Wi-Fi HaLow requires a HaLow gateway. The **USB-C power tail is exclusive to the NE301 PIR series**; pairing it with an optional solar panel is recommended for high-frequency outdoor sites.
 
 ## Applications
 
@@ -256,4 +254,4 @@ Combining low-power PIR sensing with on-device AI filtering, the NeoEyes NE301 P
 
 <SupportGrid />
 
-<!-- Author notes (not published): see the Chinese page for full provenance. Key points: restructured on 2026-12-17 to match docs/5-neoeyes-ne301-series/0-overview.md layout and engineering tone, with grouped HTML tables using rowSpan/colSpan to merge identical cells across models and SKUs; 8-SKU matrix sourced from user's SKU optimization doc; PIR+IR lens FOV, SKUs, and dimensions/weight/temp remain pending final datasheet. -->
+<!-- Author notes (not published): see the Chinese page for full provenance. Key points: restructured on 2026-12-17 to match docs/5-neoeyes-ne301-series/0-overview.md layout and engineering tone, with grouped HTML tables using rowSpan/colSpan to merge identical cells across models and SKUs; capture lens (137°/88°) and 8-SKU matrix apply to both PIR and PIR+IR per user confirmation on 2026-12-17; dimensions/weight/temp remain subject to final datasheet. -->
