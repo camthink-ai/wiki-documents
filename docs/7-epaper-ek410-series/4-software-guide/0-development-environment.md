@@ -69,15 +69,15 @@ UI 设计基线（视觉 Token、页面信息架构、量化算法）见仓库 `
 ```bash
 python3 tools/bump_version.py --show
 python3 tools/bump_version.py --check
-python3 tools/bump_version.py 1.3.11
+python3 tools/bump_version.py 1.3.15
 # 编辑 CHANGELOG.md 并提交后：
-git tag -a v1.3.11 -m "EK410 v1.3.11"
+git tag -a v1.3.15 -m "EK410 v1.3.15"
 ```
 
 发布镜像也可：
 
 ```bash
-bash tools/build_release.sh        # fullclean + build → dist/ek410.bin
+bash tools/build_release.sh        # fullclean + 宿主测试 + build → dist/ek410.bin 与 dist/ek410-v<VERSION>.zip
 bash tools/flash_release.sh PORT   # 烧 bootloader + 分区表 + 双槽同镜像
 ```
 
@@ -96,10 +96,10 @@ bash tools/flash_release.sh PORT   # 烧 bootloader + 分区表 + 双槽同镜�
 | `gen_www.py` | 将 `main/www/index.html` 嵌入为 `main/www_html.h` |
 | `bump_version.py` | `VERSION` ↔ `main/version.h` 同步 |
 | `build_release.sh` / `flash_release.sh` | 发布构建与烧录 |
-| `run_host_tests.py` | 主机回归（无需设备 / IDF；`build_release.sh` 会先跑） |
+| `run_host_tests.py` | 20 项宿主回归（无需设备 / IDF；`build_release.sh` 会先跑） |
 | `fix_verification.py` | 真机 HTTP 核对本版修复（相对上一版应失败的用例）；可用 `--verify-url` / `--firmware` / `--power` |
-| `frame_convert.py` | 任意图片 → 960000 字节 4bpp 原生帧（真实 CS0/CS1 + 90° 布局） |
-| `gen_font.py` / `gen_font_hz.py` | 生成 ASCII / CJK 字库头文件（CJK 使用 Noto Sans CJK SC） |
+| `frame_convert.py` | 任意图片 → 960000 字节 4bpp 原生帧（真实 CS0/CS1 + 90° 布局，OKLab 抖动） |
+| `gen_font_latin.py` / `gen_font_hz.py` | 生成拉丁比例字体（Inter Medium OFL，点阵 + SDF）与 CJK 字库（Noto Sans CJK SC） |
 | `gen_splash_logo.py` | 品牌 PNG → 开机 splash 头文件 |
 | `qa_gate.py` | 单镜像 QA 门禁（`smoke` / `candidate` / `soak`；绑定 `fwVersion`）；改 broker / 下行需 `--mqtt-password` |
 | `stability_stress.py` | 串口 / HTTP 长稳压测 |

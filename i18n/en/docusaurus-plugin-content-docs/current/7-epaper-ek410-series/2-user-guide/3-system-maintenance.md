@@ -9,10 +9,10 @@ tags: [EK410, user guide, maintenance]
 
 # System Maintenance
 
-The **System** page covers: preferences, device info, event log, dangerous actions, work mode, name & upgrade. Work mode details: [Power management](./2-power-management.md).
+The **System** page covers: preferences, device info, security, event log, dangerous actions, work mode, name & upgrade. Work mode details: [Power management](./2-power-management.md).
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/power-management/system.png" alt="System page" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/system.png" alt="System page" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ---
@@ -24,10 +24,25 @@ In **Device information**:
 | UI item | Meaning |
 | :--- | :--- |
 | MAC | STA MAC |
-| Firmware | Current version (this wiki targets **1.3.11**) |
+| Firmware | Current version (this wiki targets **1.3.15**) |
 | Partition | Active OTA slot (`ota_0` / `ota_1`) |
 
-More from `getDevInfo` (Overview uses it): `deviceId`, IP, Wi‑Fi/MQTT state, `batteryPercent`, `uptime_s`, `otaState`, `powerMode` / `sleepMin` / `wakeSec`, `softapUp` / `bleProvUp`, etc.
+More from `getDevInfo` (Overview uses it): `deviceId`, line-burned `sn` / `hwVer` / `hwModel` / `country`, IP, Wi‑Fi/MQTT state, `authConfigured` / `lanHttpEnabled`, `batteryPercent`, `uptime_s`, `otaState`, `powerMode` / `sleepMin` / `wakeSec`, `softapUp` / `bleProvUp`, etc.
+
+---
+
+## Security: Admin Auth and LAN HTTP Toggle
+
+From firmware **1.3.15**, the Web console and HTTP API enforce authentication (no universal factory default password is shipped):
+
+1. **First-time setup (SoftAP only)**: out of the box or after a factory reset, you must connect to SoftAP `http://192.168.4.1` to set the admin username and password (password 8–64 printable ASCII; username 1–32 chars, no spaces or `:`). Until configured, business routes over the STA LAN IP return `403`.
+2. **Changing credentials**: in **System → Security**, enter the current password (`currentPassword`) and new credentials. Five consecutive auth failures trigger a 10 s `429` lockout.
+3. **LAN HTTP toggle (`lanHttpEnabled`)**: enabled by default; turning it off closes port 80 HTTP on the STA LAN IP while **leaving MQTT unaffected**. If turned off during an active SoftAP window, SoftAP remains reachable until closed; you can always long-press **MAIN** (~2.5 s) later to reopen SoftAP for maintenance or to re-enable LAN HTTP.
+
+<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px', justifyContent: 'center' }}>
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/auth-setup.png" alt="First-time admin account setup over SoftAP" style={{ width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/auth-login.png" alt="LAN Web console sign-in gate" style={{ width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+</div>
 
 ---
 
@@ -91,7 +106,7 @@ Do not post passwords or sensitive data in public tickets—redact before sharin
 
 ## Factory reset: steps and impact
 
-Clears Wi‑Fi, MQTT, power settings, **BLE pairing**, and event log; **keeps `deviceId`** (NeoMind identity unchanged), then reboots. Re-provision required.
+Clears Wi‑Fi, MQTT, power settings, **HTTP admin credentials** (and restores `lanHttpEnabled = true`), **BLE pairing**, and event log; **keeps `deviceId` and factory-burned `sn`/hardware metadata** (NeoMind identity unchanged), then reboots. SoftAP credential setup and re-provisioning are required afterward.
 
 ### Web
 

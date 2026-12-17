@@ -55,9 +55,9 @@ A full-white fill is therefore `0x11`; any byte is a combination of two codes fr
 ## Image Adaptation Tips
 
 - Firmware / MQTT / URL paths use a **1600 × 1200** landscape logical canvas; the SoftAP page can also switch to **1200 × 1600** portrait (browser-side; push via `uploadFrame`).
-- Let the Web console's Floyd–Steinberg dithering handle photos and gradients — avoid manual posterization.
-- Prefer the editor mode for text and thin lines (vector compositing is sharper than scaled bitmaps).
-- Device-side fetching supports **baseline colour** JPEG / PNG / native frames only; progressive → `progressive JPEG not supported`, grayscale → `grayscale JPEG not supported`; JPEG EXIF Orientation is applied. Convert WebP on the platform beforehand. Size and redirect limits: [Displaying content](../2-user-guide/1-display-content.md).
+- Let the Web console handle photos and gradients (OKLab perceptual palette, selectable Floyd–Steinberg / Atkinson dithering, and Natural / Vivid / Crisp tone presets) — avoid manual posterization.
+- Prefer the editor mode for text and thin lines (embedded proportional **Inter Medium** Western European font + GB2312 CJK: native bitmaps for small sizes, anti-aliased SDF for large headings).
+- Device-side fetching supports **≤ 700 KB** **baseline colour** JPEG / PNG and 960000 B native frames; progressive → `progressive JPEG not supported`, grayscale → `grayscale JPEG not supported`; JPEG EXIF Orientation is applied. Convert WebP on the platform beforehand. Size and redirect limits: [Displaying content](../2-user-guide/1-display-content.md).
 
 ## Related Pages
 

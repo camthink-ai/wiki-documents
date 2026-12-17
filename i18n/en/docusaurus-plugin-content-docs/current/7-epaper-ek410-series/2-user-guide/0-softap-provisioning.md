@@ -20,13 +20,13 @@ Click **Network** on the left. Three sections: **Wi‑Fi**, **MQTT**, **Provisio
 By default the nearby list is **collapsed** (only **Show networks** / **Refresh**):
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network.png" alt="Network page default (list collapsed)" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/network.png" alt="Network page default (list collapsed)" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 Click **Show networks** (or **Refresh** after a successful scan) to expand; **tap a row to fill SSID**:
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network-scan-expanded.png" alt="Show networks expanded nearby AP list" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/network-scan-expanded.png" alt="Show networks expanded nearby AP list" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ---
@@ -58,6 +58,11 @@ Click **Show networks** (or **Refresh** after a successful scan) to expand; **ta
 
 While provisioning the device is **APSTA**: hotspot and home Wi‑Fi can coexist, so you see **Save and connect** try results in the browser.
 
+### First-time credential setup and LAN HTTP toggle (1.3.15+)
+
+- **First-time admin setup**: no default password is shipped; out of the box or after a factory reset, credentials must be initialized over physical SoftAP (`http://192.168.4.1`). Until configured, business routes over the STA LAN IP return `403`.
+- **Disabling LAN HTTP (`lanHttpEnabled`)**: if STA/LAN HTTP is disabled in **System → Security** or via MQTT `set_security`, port 80 HTTP opens only during physical SoftAP windows (**MQTT messaging and panel refreshes stay unaffected**); long-pressing **MAIN** still opens SoftAP anytime for maintenance.
+
 ### Panel after hotspot closes
 
 - If the user never pushed a frame: CamThink logo returns;
@@ -78,7 +83,7 @@ For provisioning with NeoLinker on a computer, without manually joining the hots
 | 4 | Complete the CT-Prov/1 configuration as NeoLinker prompts |
 | 5 | Exit: **short-press MAIN**, long-press PAGE again, ~2 min idle, `session.close`, or long-press MAIN for SoftAP |
 
-`openBleProv` may pass `{idleSec}` (CI). Max window same as SoftAP, ~15 minutes. Protocol: [`docs/ct_prov.md`](https://github.com/camthink-ai/EK410/blob/main/docs/ct_prov.md); HTTP can POST JSON to `/api/v1/ctprov` on STA IP too.
+`openBleProv` may pass `{idleSec}` (CI). Max window same as SoftAP, ~15 minutes. From firmware **1.3.15**, BLE CT-Prov uses dedicated model code `0x04` (distinct from NE503) and **non-bonding ephemeral LE Secure Connections** — preserving GATT link encryption while eliminating OS Bluetooth bond out-of-sync errors after factory reset or switching hosts. Protocol: [`docs/ct_prov.md`](https://github.com/camthink-ai/EK410/blob/main/docs/ct_prov.md); HTTP can also POST JSON to `/api/v1/ctprov` (open on SoftAP for NeoLinker compatibility; requires Basic Auth on STA IP once configured).
 
 :::tip Using NeoLinker over SoftAP
 After long-pressing MAIN to open SoftAP, NeoLinker can also join the `EK410_<MAC6>` hotspot automatically and open the device's configuration page, where the same Wi-Fi / MQTT configuration is done, so there is no need to type the hotspot password. See the [NeoLinker docs](/docs/neolinker/overview).

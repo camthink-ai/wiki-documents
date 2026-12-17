@@ -42,7 +42,7 @@ tags: [EK410, 硬件指南, 规格]
 | :--- | :--- | :--- |
 | MAIN | GPIO2 | 长按约 2.5 秒开启 SoftAP；配网开着时短按退出；深睡唤醒 → **只联网**（不自动 SoftAP） |
 | PAGE | GPIO3 | 长按约 2.5 秒进入 / 退出 BLE CT-Prov；深睡唤醒 → **只联网**（不自动 BLE） |
-| MAIN + PAGE | — | 按住约 2.5 秒松手 → 关机（深睡，仅 MAIN 可唤醒）；按住约 6 秒及以上 → 恢复出厂（覆盖关机；保留 `deviceId`） |
+| MAIN + PAGE | — | 按住约 2.5 秒松手 → 关机（深睡，仅 MAIN 可唤醒）；按住约 6 秒及以上 → 恢复出厂（清除网络/HTTP 凭据与 BLE 配对；保留 `deviceId` 与产线 `sn`） |
 | BOOT | GPIO9 | 开机约 50 ms 读到低电平 → 恢复出厂（检修）。复位全程按住会进入 ROM 下载模式 |
 | RESET | EN | 硬件复位；退出 SoftAP / BLE handoff 并恢复上次画面 |
 
@@ -66,7 +66,7 @@ RGB 状态灯由 AW9523B（I2C 0x59，SDA GPIO22 / SCL GPIO28）驱动：
 
 | 分区 | 大小 | 用途 |
 | :--- | :--- | :--- |
-| `nvs` | 24 KB | 配置存储（Wi-Fi、MQTT、电源等） |
+| `nvs` | 24 KB | 配置与产线存储（Wi-Fi、MQTT、电源、HTTP 鉴权凭据，及恢复出厂保留的 `factory` 产线 `sn`/硬件信息） |
 | `phy_init` | 4 KB | RF 校准数据 |
 | `otadata` | 8 KB | OTA 分区选择 |
 | `ota_0` | 4 MB | 应用分区 A |

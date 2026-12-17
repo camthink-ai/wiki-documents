@@ -55,9 +55,9 @@ tags: [EK410, 硬件指南, 显示]
 ## 图片适配建议
 
 - 固件 / MQTT / URL 路径按 **1600 × 1200** 横向逻辑画布；SoftAP 网页还可切到 **1200 × 1600** 竖屏（浏览器侧，推屏走 `uploadFrame`）。
-- 照片 / 渐变交给 Web 控制台的 Floyd–Steinberg 抖动量化处理，避免手工做色块化。
-- 文字与细线条建议使用编辑器模式（矢量合成），比位图缩放更锐利。
-- 设备侧拉图仅支持 **baseline 彩色** JPEG / PNG / 原生帧；渐进式拒绝为 `progressive JPEG not supported`，灰度拒绝为 `grayscale JPEG not supported`；JPEG EXIF Orientation 会转正。WebP 需在平台侧预先转换。体积与跳转限制见[内容显示](../2-user-guide/1-display-content.md)。
+- 照片 / 渐变交给 Web 控制台（支持 OKLab 感知色板、Floyd–Steinberg / Atkinson 抖动与 Natural / Vivid / Crisp 色调预设），避免手工做色块化。
+- 文字与细线条建议使用编辑器模式（设备内嵌比例 **Inter Medium** 西欧字库 + GB2312 中文，小字用原生点阵、大字用 SDF 插值），比位图缩放更锐利。
+- 设备侧拉图支持 **≤ 700 KB** 的 **baseline 彩色** JPEG / PNG 与 960000 B 原生帧；渐进式拒绝为 `progressive JPEG not supported`，灰度拒绝为 `grayscale JPEG not supported`；JPEG EXIF Orientation 会转正。WebP 需在平台侧预先转换。体积与跳转限制见[内容显示](../2-user-guide/1-display-content.md)。
 
 ## 相关资料
 
