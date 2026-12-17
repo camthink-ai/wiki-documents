@@ -29,7 +29,7 @@ Screenshots and control names below follow the **English** UI (**System → Pref
 | :--- | :--- | :--- |
 | **Land / Port** | Canvas orientation; shared by all three modes and Overview | Default landscape; stored in browser `localStorage` |
 | **Original** | Source / design colors — **not** final ink look | Compare only |
-| **E-ink 6** | Browser Floyd–Steinberg + Spectra 6 preview | **Always check before Push** |
+| **E-ink 6** | Browser OKLab perceptual palette + Spectra 6 preview (Floyd–Steinberg / Atkinson) | **Always check before Push** |
 | **Layout guides** | Safe area, midlines, resolution badge | Use while composing |
 | **Push to screen** | Refresh the panel with the **current** mode’s preview; shows **Pushing…** and stays disabled until done | No power-off mid-refresh; wait for this push to finish |
 
@@ -50,7 +50,7 @@ Top tab **Image**. Center: **Content preview**. Right: **Image source**.
 First open may show a sample gradient (*Sample · replace by upload*) — it is **not** pushed until you upload / load preview and Push.
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-image.png" alt="Display · Image: Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/display-image.png" alt="Display · Image: Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ### Controls
@@ -63,6 +63,7 @@ First open may show a sample gradient (*Sample · replace by upload*) — it is 
 | **Fit → Cover** | Fill the current canvas (1600×1200 land / 1200×1600 port), may crop |
 | **Fit → Contain** | Entire image, may letterbox — **best first choice** |
 | **Fit → Stretch** | Force fill, may distort |
+| **Dither / Tone** | Algorithm (**Floyd–Steinberg** / **Atkinson**) and tone preset (**Natural / Vivid / Crisp**) |
 | **Load from panel** | Pull Flash `lastfrm` into the preview for edit-and-push |
 
 ### Steps
@@ -98,7 +99,7 @@ Layered layouts on a solid background: titles, body text, color bars, QR codes, 
 Top tab **Editor**. Center: **Layout preview** (draggable). Left tool strip; right **Quick add / Canvas / Layers / Properties**.
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-editor.png" alt="Display · Editor: tools + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/display-editor-v2.png" alt="Display · Editor: tools + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 On phones, **Add / Layers** bottom sheets replace the right rail — same concepts.
@@ -120,7 +121,7 @@ On phones, **Add / Layers** bottom sheets replace the right rail — same concep
 | **Text** | **T** / **Text** | **Content**, **Color**, **X / Y**, **Scale** (size multiplier; ZH UI may say 字号) |
 | **Box** | **Box** | **Color**, **X / Y**, size sliders (bars / dividers) |
 | **QR code** | **QR** | **URL** (link or text), **X / Y**, **Scale / Size** |
-| **Image** (layer) | **Image** | Upload / **Replace image**, position / size — a **partial** paste, not Image-mode full-screen |
+| **Image** (layer) | **Image** | Upload / **Replace image**, **Cover / Contain / Fill**, per-layer Dither/Tone (keeps overlaid text/QR/shapes crisp) — a **partial** paste, not Image-mode full-screen |
 
 Starter sample layers (*CamThink EK410*, *Hello, world*, swatch, QR) can be edited or deleted.
 
@@ -142,7 +143,7 @@ Starter sample layers (*CamThink EK410*, *Hello, world*, swatch, QR) can be edit
 | :--- | :--- |
 | Canvas | Follows top-bar **Land / Port** (default 1600×1200); WYSIWYG after quantize. Portrait push uses `uploadFrame` |
 | Elements | Prefer **≤ 48**; QR prefer **≤ 2** |
-| Font | No color emoji in panel font — replaced with text symbols |
+| Font | Proportional **Inter Medium** (ASCII + Latin-1 Western European `á é í ó ú ñ ¡ ¿ ° € ± × ÷ ·` + `– — ‘ ’ “ ” • … ™ ← ↑ → ↓`; native bitmaps for `scale` 1–4, anti-aliased SDF for 5–13) + GB2312 CJK; no color emoji (replaced with text symbols) |
 | Push path | Layer JSON → device `renderCanvas` → full refresh |
 | vs Image mode | Switching tabs does **not** convert a full-screen photo into layers; mode state is independent |
 
@@ -159,7 +160,7 @@ Notices, agendas, bullet lists. Mapped to a canvas layout then pushed. Not for p
 Top tab **Markdown**. Left: **Write Markdown**. Right: **Layout preview** (badge like *Markdown → canvas · E-ink 6*).
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-markdown.png" alt="Display · Markdown: editor + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/display-markdown.png" alt="Display · Markdown: editor + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 :::important Not Word-style live WYSIWYG
@@ -227,17 +228,18 @@ MQTT `display_url` and power **Wake image** (`wakeUrl`) decode on-device — **n
 
 | Format | Notes |
 | :--- | :--- |
-| Native frame | 960000-byte 4bpp; can stream in chunks (more resilient to PSRAM fragmentation) |
-| JPEG / PNG | On-device decode; **baseline colour JPEG only**. Progressive → `progressive JPEG not supported`; grayscale → `grayscale JPEG not supported`. Phone portraits with EXIF Orientation are upright before dither. Huge images may downscale in **Speed** mode |
+| Native frame | 960000-byte `image/x-ek410-raw` 4bpp; streamed in chunks on both `displayUrl` and `proxyImage` (resilient to PSRAM fragmentation) |
+| JPEG / PNG | On-device decode + OKLab dither; **max 700 KB**; **baseline colour JPEG only**. Progressive → `progressive JPEG not supported`; grayscale → `grayscale JPEG not supported`. Phone portraits with EXIF Orientation are upright before dither. Huge images may downscale in **Speed** mode |
 | WebP | **Unsupported** (2MB PSRAM) — convert to JPEG / PNG first |
 
 **System → Preferences → URL image: Quality / Speed** affects only this path — **not** browser Image-mode local upload.
 
-Other on-device URL limits (`displayUrl` / `proxyImage` / `wakeUrl`, firmware **1.3.11**):
+Other on-device URL limits (`displayUrl` / `proxyImage` / `wakeUrl`, firmware **1.3.15**):
 
-- Nominal size cap ~**1280 KB**; acceptance depends on the largest free **PSRAM block** (`need …KB, max block …KB`).
+- JPEG / PNG limit **700 KB** (`image >700KB limit` above that); 960000-byte native frames bypass decode memory overhead; acceptance still depends on the largest free **PSRAM block**.
 - Chunked / length-less transfers shrink the reservation to the bytes received before decode (avoids a smeared tiny decode).
-- HTTP(S) follows at most **5 redirects**; https never downgrades to http.
+- Intranet/LAN URLs (RFC1918 / CGNAT / IPv6 ULA, e.g. self-hosted NeoMind `format=ek410-frame` snapshots) are allowed, while loopback, link-local, and cloud metadata addresses stay blocked. HTTP(S) follows at most **5 redirects**; https never downgrades to http.
+- If a URL fetch fails **before writing to the EPD panel** while valid user art is on screen, the existing bistable image is kept without burning a redundant ~46 s `lastfrm` replay.
 - Frequent `getDevInfo` polls can leave TCP control blocks that shrink the free block — wait and retry, or use a native frame / smaller image.
 - `GET /api/v1/system/getDiag` reports `heap` / `stackMin` — use for debugging, not as a status poll.
 

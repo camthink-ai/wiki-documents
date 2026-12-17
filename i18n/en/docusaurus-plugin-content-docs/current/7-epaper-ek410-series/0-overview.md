@@ -69,8 +69,8 @@ The E Ink Spectra 6 panel renders black / white / yellow / red / blue / green. T
 
 - **Six-color e-paper**: E Ink Spectra 6, 1200 × 1600 / 282 PPI, black / white / red / yellow / blue / green; reflective paper-like display that holds without power.
 - **Battery install, wireless updates**: built-in 5000 mAh Li-polymer, USB Type-C charging; push content from the browser Web UI and reuse one unit across events and spaces.
-- **Dual provisioning**: long-press MAIN for SoftAP + Web console; long-press PAGE for BLE CT-Prov (NeoLinker). Mutually exclusive in-process; short-press MAIN leaves whichever is up. MAIN+PAGE ~2.5 s then release powers off; ~6 s factory-resets. Deep-sleep wake reconnects only.
-- **Multiple content sources**: local upload, image URL, canvas editor and Markdown, previewed in the browser before push; web canvas supports Land / Port (default landscape).
+- **Dual provisioning & local security**: long-press MAIN for SoftAP + Web console; long-press PAGE for BLE CT-Prov (NeoLinker, dedicated model code & non-bonding encryption). First-time admin credentials are initialized on SoftAP, LAN routes use HTTP Basic Auth, and LAN HTTP can be toggled off (`lanHttpEnabled`, leaving MQTT unaffected). MAIN+PAGE ~2.5 s then release powers off; ~6 s factory-resets. Deep-sleep wake keeps the bistable image and reconnects only.
+- **Multiple content sources & typography**: local upload, image URL (OKLab six-color dither / 960 KB native frames), canvas editor and Markdown; firmware embeds proportional **Inter Medium** (Western European Latin-1 + symbols) + GB2312 CJK; web canvas supports Land / Port (default landscape, English-first UI).
 - **NeoMind / open source**: device type `ek410_Eink`; works with open-source NeoMind; firmware and Web UI at [github.com/camthink-ai/EK410](https://github.com/camthink-ai/EK410).
 - **Power policy and OTA**: always-on / scheduled refresh / hibernate; HTTPS OTA with dual-partition rollback.
 

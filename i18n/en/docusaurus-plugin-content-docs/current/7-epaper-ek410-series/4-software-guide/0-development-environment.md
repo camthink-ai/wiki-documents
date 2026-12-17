@@ -69,15 +69,15 @@ Firmware versions follow Semantic Versioning and are maintained across these fil
 ```bash
 python3 tools/bump_version.py --show
 python3 tools/bump_version.py --check
-python3 tools/bump_version.py 1.3.11
+python3 tools/bump_version.py 1.3.15
 # edit CHANGELOG.md, commit, then:
-git tag -a v1.3.11 -m "EK410 v1.3.11"
+git tag -a v1.3.15 -m "EK410 v1.3.15"
 ```
 
 Release image helpers:
 
 ```bash
-bash tools/build_release.sh        # fullclean + build → dist/ek410.bin
+bash tools/build_release.sh        # fullclean + host tests + build → dist/ek410.bin and dist/ek410-v<VERSION>.zip
 bash tools/flash_release.sh PORT   # flash bootloader + partition table + dual-slot image
 ```
 
@@ -96,10 +96,10 @@ The repository `tools/` directory provides these helper scripts:
 | `gen_www.py` | Embed `main/www/index.html` into `main/www_html.h` |
 | `bump_version.py` | Sync `VERSION` ↔ `main/version.h` |
 | `build_release.sh` / `flash_release.sh` | Release build and flash |
-| `run_host_tests.py` | Host regressions (no device / IDF; `build_release.sh` runs these first) |
+| `run_host_tests.py` | 20 host regressions (no device / IDF; `build_release.sh` runs these first) |
 | `fix_verification.py` | On-device HTTP checks for this release’s fixes; `--verify-url` / `--firmware` / `--power` |
-| `frame_convert.py` | Arbitrary image → 960000-byte 4bpp native frame (real CS0/CS1 + 90° layout) |
-| `gen_font.py` / `gen_font_hz.py` | Generate ASCII / CJK font headers (CJK from Noto Sans CJK SC) |
+| `frame_convert.py` | Arbitrary image → 960000-byte 4bpp native frame (real CS0/CS1 + 90° layout, OKLab dither) |
+| `gen_font_latin.py` / `gen_font_hz.py` | Generate proportional Inter Medium (OFL, bitmaps + SDF) / Noto Sans CJK SC font sources |
 | `gen_splash_logo.py` | Brand PNG → boot splash header |
 | `qa_gate.py` | Single-image QA gate (`smoke` / `candidate` / `soak`; binds `fwVersion`); broker/downlink cases need `--mqtt-password` |
 | `stability_stress.py` | Longevity / stress testing over serial or HTTP |

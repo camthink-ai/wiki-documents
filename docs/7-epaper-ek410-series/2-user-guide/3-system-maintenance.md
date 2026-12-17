@@ -9,10 +9,10 @@ tags: [EK410, 用户指南, 系统维护]
 
 # System Maintenance
 
-「系统」页集中：偏好、设备信息、事件日志、危险操作、工作模式、名称与升级。工作模式详见[电源管理](./2-power-management.md)。
+「系统」页集中：偏好、设备信息、安全配置、事件日志、危险操作、工作模式、名称与升级。工作模式详见[电源管理](./2-power-management.md)。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/power-management/system.png" alt="系统页" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/system.png" alt="系统页" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ---
@@ -24,10 +24,25 @@ tags: [EK410, 用户指南, 系统维护]
 | 界面项 | 含义 |
 | :--- | :--- |
 | MAC | STA MAC |
-| 固件 | 当前版本（本文档对应 **1.3.11**） |
+| 固件 | 当前版本（本文档对应 **1.3.15**） |
 | 分区 | 正在运行的 OTA 槽（`ota_0` / `ota_1`） |
 
-更全的字段来自 `getDevInfo`（概览也会用）：`deviceId`、IP、Wi‑Fi/MQTT 状态、`batteryPercent`、`uptime_s`、`otaState`、`powerMode` / `sleepMin` / `wakeSec`、`softapUp` / `bleProvUp` 等。
+更全的字段来自 `getDevInfo`（概览也会用）：`deviceId`、产线 `sn` / `hwVer` / `hwModel` / `country`、IP、Wi‑Fi/MQTT 状态、`authConfigured` / `lanHttpEnabled`、`batteryPercent`、`uptime_s`、`otaState`、`powerMode` / `sleepMin` / `wakeSec`、`softapUp` / `bleProvUp` 等。
+
+---
+
+## 安全配置：首次设密、改密与局域网 HTTP 开关
+
+自固件 **1.3.15** 起，Web 控制台与 HTTP API 启用鉴权（不设默认出厂密码）：
+
+1. **首次初始化账号密码（仅 SoftAP）**：出厂或恢复出厂后，必须连接设备热点 `http://192.168.4.1` 才能设置管理员用户名与密码（密码 8–64 位可打印 ASCII；用户名 1–32 位且不含空格与冒号）。未设密前通过 STA 局域网 IP 访问业务接口会返回 `403`。
+2. **修改账号密码**：在 **System → Security**（系统 → 安全）中填写当前密码（`currentPassword`）及新用户名/密码保存即可。连续输错 5 次凭据会触发 10 秒 `429` 冷却。
+3. **局域网 HTTP 开关（`lanHttpEnabled`）**：默认开启；关闭后设备将停止 STA 局域网 80 端口 HTTP 服务（**MQTT 不受任何影响**）。即使在 SoftAP 开启期间操作关闭，热点本身仍保持可用直至关闭热点；日后随时可长按 **MAIN** 约 2.5 秒重开 SoftAP 进行维护或重新开启局域网访问。
+
+<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px', justifyContent: 'center' }}>
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/auth-setup.png" alt="SoftAP 首次初始化管理员账号密码" style={{ width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/auth-login.png" alt="局域网日常访问登录页" style={{ width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+</div>
 
 ---
 
@@ -91,7 +106,7 @@ tags: [EK410, 用户指南, 系统维护]
 
 ## 恢复出厂：步骤与后果
 
-恢复出厂会清除 Wi‑Fi、MQTT、电源等配置、**BLE 配对**与事件日志；**保留 `deviceId`**（NeoMind 身份不变），然后重启。之后需重新配网。
+恢复出厂会清除 Wi‑Fi、MQTT、电源等配置、**HTTP 管理员账号密码**（并将 `lanHttpEnabled` 恢复为开启）、**BLE 配对**与事件日志；**保留 `deviceId` 与产线烧录的 `sn`/硬件信息**（NeoMind 身份不变），然后重启。之后需重新在 SoftAP 设密并配网。
 
 ### 网页
 

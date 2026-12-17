@@ -17,7 +17,10 @@ The same HTTP API is served on SoftAP and on the STA IP:
 Conventions:
 
 - Most handlers return a flat JSON object; errors are `{"code":1,"msg":"..."}`.
-- **No authentication**: anyone who can reach the device may call every route (~32 open handlers on SoftAP and STA). Isolate the network or add an outer auth layer before mass deployment — see [`docs/security.md`](https://github.com/camthink-ai/EK410/blob/main/docs/security.md).
+- **Authentication and LAN toggle (1.3.15+)**:
+  - First-time admin credential setup (`POST /api/v1/system/setAuth`) is restricted to the physical SoftAP interface (`192.168.4.1`, verified via socket interface address). Before credentials are set, STA/LAN business routes return `403`, while SoftAP permits `authStatus`, `setAuth`, `/api/v1/ctprov`, `getDevInfo`, and line `setFactoryInfo`.
+  - Once configured, every route except `GET /`, `GET /api/v1/system/authStatus`, and SoftAP `POST /api/v1/ctprov` requires HTTP `Authorization: Basic <base64(user:password)>`; 5 consecutive failures trigger a 10 s `429` lockout.
+  - `lanHttpEnabled` (default `true`) controls whether port 80 HTTP is exposed on STA/LAN; when `false`, HTTP runs only during physical SoftAP windows (**MQTT is unaffected**). See [`docs/security.md`](https://github.com/camthink-ai/EK410/blob/main/docs/security.md).
 - JSON bodies ≤ 16 KB and ≤ 8 nesting levels (rejected before parse); CT-Prov bodies ≤ 4 KB.
 - `GET /` serves the embedded Web console.
 
@@ -34,12 +37,14 @@ Full device status used by the Overview page:
 | `devName` | string | Device name (≤ 32 bytes UTF‑8) |
 | `deviceId` | string | 8-hex id |
 | `devMac` | string | **STA** MAC (may differ from SoftAP SSID suffix — see provisioning note) |
+| `sn` / `hwVer` / `hwModel` / `country` | string | Line-burned factory info (survives factory reset; empty string when unset) |
 | `softApSsid` / `softApPass` | string | Hotspot SSID / password while SoftAP is up (SSID from SoftAP MAC) |
 | `fwVersion` / `panel` | string | Firmware / panel |
 | `ip` | string | STA IP |
 | `wifiConnected` / `wifiState` / `wifiSsid` | bool / string / string | Wi-Fi |
 | `mqttConnected` / `mqttStarted` / `mqttReason` / `mqttLastError` | bool / … | MQTT |
 | `httpServerUp` / `softapUp` / `bleProvUp` / `provisioned` | bool | HTTP / SoftAP / BLE / provisioned |
+| `authConfigured` / `lanHttpEnabled` | bool | Admin credentials configured / STA LAN HTTP enabled |
 | `panelOk` / `displayBusy` | bool | Panel probe / refresh busy |
 | `uptime_s` | number | Uptime seconds |
 | `batterySense` / `batteryMv` / `batteryPercent` | number | Battery |
@@ -51,9 +56,13 @@ Full device status used by the Overview page:
 
 | Method | Path | Notes |
 | :--- | :--- | :--- |
+| GET | `/api/v1/system/authStatus` | Open probe: `{configured,authenticated,softap,lanHttpEnabled,rateLimited,username?}` |
+| POST | `/api/v1/system/setAuth` | First-time setup (SoftAP only) or change password: `{username?,password,currentPassword?}` (password 8–64 printable ASCII; username 1–32 chars, no spaces/`:`) |
+| GET / POST | `/api/v1/system/getSecurityParam` / `setSecurityParam` | Query or toggle `{lanHttpEnabled}`; disabling STA HTTP while SoftAP is up takes effect after SoftAP closes |
 | POST | `/api/v1/system/setDevInfo` | `{"devName":"..."}` (1–32 bytes UTF‑8) |
+| POST | `/api/v1/system/setFactoryInfo` | Line-burned `sn` / `hwVer` / `hwModel` / `country` (survives factory reset); `sn` is write-once unless `overwrite:true` on SoftAP |
 | POST | `/api/v1/system/setDevReset` | Reboot |
-| POST | `/api/v1/system/setDevFactory` | Factory reset (config, BLE bonds, event log; keep `deviceId`) then reboot |
+| POST | `/api/v1/system/setDevFactory` | Factory reset (clears Wi‑Fi, MQTT, power, BLE bonds, event log, and HTTP credentials; resets `lanHttpEnabled=true`; keeps `deviceId` and factory info) then reboot |
 | POST | `/api/v1/system/setDevUpgrade` | HTTPS OTA `{"url":"https://..."}`; returns before download — poll `otaState` |
 | POST | `/api/v1/system/uploadFirmware` | Raw `application/octet-stream` app image, 200 KB–4 MB, `Content-Length` required |
 | GET / POST | `/api/v1/system/getEventLogMeta` / `eventLog` / `clearEventLog` | Event log meta, download, clear |
@@ -77,7 +86,7 @@ Overview uses `getDevInfo`. Frequent polls leave TCP control blocks that fragmen
 | POST | `/api/v1/network/testMqtt` | Connect probe (`connected` needs STA) |
 | POST | `/api/v1/network/openSoftAp` / `closeSoftAp` | SoftAP; poll `softapUp` |
 | POST | `/api/v1/network/openBleProv` / `closeBleProv` | BLE CT-Prov; optional `{idleSec}` |
-| POST | `/api/v1/ctprov` | NeoLinker **CT-Prov/1** JSON envelope; also on STA IP |
+| POST | `/api/v1/ctprov` | NeoLinker **CT-Prov/1** JSON envelope (open on SoftAP for NeoLinker compatibility; on STA IP requires Basic Auth once configured) |
 
 See [Provisioning and Connectivity](../2-user-guide/0-softap-provisioning.md).
 
@@ -85,19 +94,19 @@ See [Provisioning and Connectivity](../2-user-guide/0-softap-provisioning.md).
 
 | Method | Path | Notes |
 | :--- | :--- | :--- |
-| POST | `/api/v1/display/renderText` | Full-screen text `{text,color,bg,scale}` |
-| POST | `/api/v1/display/renderCanvas` | Canvas `{bg,items[]}` (≤ 48 items, ≤ 2 QR) |
+| POST | `/api/v1/display/renderText` | Full-screen text `{text,color,bg,scale}` (`scale` 1–13; proportional **Inter Medium** Western European Latin-1 + GB2312 CJK) |
+| POST | `/api/v1/display/renderCanvas` | Canvas `{bg,items[]}` (≤ 48 items, ≤ 2 QR; proportional Inter + GB2312 CJK) |
 | POST | `/api/v1/display/uploadFrame` | 960000-byte native 4bpp frame + full refresh; immediate `panel busy` (body discarded) if the panel is busy |
-| POST | `/api/v1/display/displayUrl` | Device fetch URL (native / JPEG / PNG; http and https; EXIF applied; progressive / grayscale refused by name) |
-| POST | `/api/v1/display/proxyImage` | Device fetch image bytes for browser preview |
+| POST | `/api/v1/display/displayUrl` | Device fetch URL (960000 B native frame / ≤ 700 KB JPEG / PNG; http and https; LAN URLs allowed; EXIF applied; progressive / grayscale refused by name) |
+| POST | `/api/v1/display/proxyImage` | Device fetch image bytes for browser preview (JPEG / PNG ≤ 700 KB, 960000 B raw frames, LAN URLs allowed) |
 | GET | `/api/v1/display/getLastFrameMeta` | Snapshot meta |
 | GET | `/api/v1/display/lastFrame` | Raw 960000-byte native frame |
 | POST | `/api/v1/display/testPattern` | Six-color test pattern |
 
 ### Recommended Push Paths
 
-- **Web console (SoftAP)**: `proxyImage` (or local / `lastFrame`) → browser Spectra 6 quantize → `uploadFrame`.
-- **Platform / wake**: MQTT `display_url` or power `wakeUrl` → device `displayUrl`. No WebP on-device; **baseline colour JPEG only** (EXIF Orientation applied); ≤5 redirects; size limited by largest PSRAM block — see [Displaying content](../2-user-guide/1-display-content.md).
+- **Web console (SoftAP / browser)**: `proxyImage` (or local / `lastFrame`) → browser OKLab + Spectra 6 quantize → `uploadFrame`.
+- **Platform / wake**: MQTT `display_url` or power `wakeUrl` → device `displayUrl`. No WebP on-device; JPEG / PNG max **700 KB**, **baseline colour JPEG only** (EXIF Orientation applied); 960000 B `image/x-ek410-raw` native frames stream in chunks; intranet/LAN URLs (RFC1918 / CGNAT / IPv6 ULA) are allowed while loopback, link-local, metadata, and HTTP OTA remain blocked; ≤5 redirects — see [Displaying content](../2-user-guide/1-display-content.md).
 
 ### Snapshot and Concurrency
 
@@ -106,13 +115,26 @@ Successful user refreshes write `lastfrm` (erase skipped if unchanged). Full ref
 ## Examples
 
 ```bash
-curl http://192.168.4.1/api/v1/system/getDevInfo
+# Open auth probe (no credentials needed)
+curl http://192.168.4.1/api/v1/system/authStatus
 
-curl -X POST http://192.168.4.1/api/v1/display/renderText \
+# First-time admin setup on SoftAP
+curl -X POST http://192.168.4.1/api/v1/system/setAuth \
   -H 'Content-Type: application/json' \
-  -d '{"text":"Hello EK410","scale":3}'
+  -d '{"username":"admin","password":"your-strong-password"}'
 
-curl -X POST http://192.168.4.1/api/v1/display/testPattern
+# Device info (with Basic Auth once configured)
+curl -u admin:your-strong-password http://192.168.4.1/api/v1/system/getDevInfo
+
+# Full-screen text (proportional Inter Medium + European / CJK glyphs)
+curl -u admin:your-strong-password -X POST http://192.168.4.1/api/v1/display/renderText \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"Sala Ágora · 24.5°C","scale":4}'
+
+# Disable STA/LAN HTTP access (SoftAP & MQTT unaffected)
+curl -u admin:your-strong-password -X POST http://192.168.4.1/api/v1/system/setSecurityParam \
+  -H 'Content-Type: application/json' \
+  -d '{"lanHttpEnabled":false}'
 ```
 
 ## Related Pages

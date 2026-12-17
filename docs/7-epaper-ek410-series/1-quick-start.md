@@ -17,7 +17,7 @@ tags: [EK410, 快速入门, 配网]
 
 也可用电脑端配网工具 [NeoLinker](/docs/neolinker/overview)：长按 **PAGE** 走 BLE，广播名 **`EK410-XXXXXX`**（连字符）；或长按 **MAIN** 开启 SoftAP 后由 NeoLinker 自动连接设备热点。详见[配网与连接](./2-user-guide/0-softap-provisioning.md)。
 
-下文截图为 Web 控制台**英文界面**（系统页可将语言切到中文）。SoftAP 下打开 `http://192.168.4.1`，与入网后用 STA IP 打开，是同一套页面。
+下文截图为 Web 控制台**英文界面**（默认英文首屏，系统页可将语言切到中文）。SoftAP 下打开 `http://192.168.4.1`，与入网后用 STA IP 打开，是同一套页面；**1.3.15 起首次开箱或恢复出厂后，需先在 SoftAP（`192.168.4.1`）设置管理员用户名与密码**（无预设默认密码），之后访问需登录认证。
 
 ## 你将完成什么
 
@@ -145,14 +145,18 @@ tags: [EK410, 快速入门, 配网]
    - 在系统提示里选 **保持使用此 WLAN / 不切换**。  
    否则浏览器打不开 `192.168.4.1`。
 3. 打开浏览器，地址栏输入：`http://192.168.4.1` → 回车。
-4. 应进入 CamThink EK410 控制台。桌面端左侧栏、手机端底部可见：**Overview / Network / Display / System**。
+4. 若为首次使用或刚恢复出厂，页面会先引导设置**管理员账号与密码**（仅 SoftAP `192.168.4.1` 可初始化，密码 8–64 位；设好前通过局域网 IP 访问业务接口会返回 `403`）。完成后用该账号登录，即可看到 CamThink EK410 控制台（桌面左侧、手机底部）：**Overview / Network / Display / System**。
+
+<div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/auth-setup.png" alt="SoftAP 首次设置管理员账号密码" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+</div>
 
 ### 先看一眼 Overview（概览）
 
 点 **Overview**（默认就在这页）：
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/quick-start/overview.png" alt="Overview 页" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/overview-v2.png" alt="Overview 页" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 对照检查：
@@ -176,7 +180,7 @@ tags: [EK410, 快速入门, 配网]
 | **Overview** | 状态徽章、快捷按钮、Current panel 快照 | 步骤 3 |
 | **Network** | 左 **Wi‑Fi**、右 **MQTT**、底 **Provisioning** | 步骤 4–5 |
 | **Display** | 顶栏三个 Tab：**Image / Editor / Markdown** + 共用预览工具 | 步骤 6 |
-| **System** | Preferences、Device info、Event log、Danger zone、Work mode、Name & update | 步骤 8 |
+| **System** | Preferences、Security、Device info、Event log、Danger zone、Work mode、Name & update | 步骤 8 |
 
 **成功标准：** 浏览器里能稳定打开 Overview，不是超时空白页。
 
@@ -187,7 +191,7 @@ tags: [EK410, 快速入门, 配网]
 点 **Network**（或 Overview 的 **Configure network**）后，桌面大致是三块：
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network.png" alt="Network 页默认：列表收起，可见 Show networks" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/network.png" alt="Network 页默认：列表收起，可见 Show networks" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 | 区域 | 英文界面上的名字 | 作用 |
@@ -211,7 +215,7 @@ Wi‑Fi 卡片常用控件：
 默认列表是**收起**的（上图）。点 **Show networks**（或先点 **Refresh**，扫描成功后列表也会展开），才会看到可点选的附近网络：
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network-scan-expanded.png" alt="Show networks 展开：附近 SSID 列表，点选后填入 SSID" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/network-scan-expanded.png" alt="Show networks 展开：附近 SSID 列表，点选后填入 SSID" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 | 你在展开态会看到 | 含义 |
@@ -259,7 +263,7 @@ Wi‑Fi 卡片常用控件：
 点开 **MQTT topics** 后：
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/quick-start/network-mqtt-topics.png" alt="MQTT topics 展开：Uplink / Downlink 只读主题" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/network-mqtt-topics.png" alt="MQTT topics 展开：Uplink / Downlink 只读主题" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 **操作：**
@@ -284,8 +288,8 @@ Wi‑Fi 卡片常用控件：
 
 | Tab | 一句话 | 本教程 |
 | :--- | :--- | :--- |
-| **Image** | 整屏换一张 JPG / PNG / WebP | **必做**（6.1） |
-| **Editor** | 文字 + 色块 + 二维码 + 局部贴图叠图层 | 建议试一次（6.2） |
+| **Image** | 整屏换一张 JPG / PNG / WebP（可选 Floyd–Steinberg / Atkinson 抖动与 Natural / Vivid / Crisp 色调） | **必做**（6.1） |
+| **Editor** | 文字（比例 **Inter Medium** + 中文）+ 色块 + 二维码 + 局部贴图叠图层（支持图层独立抖动） | 建议试一次（6.2） |
 | **Markdown** | 写 Markdown → 生成布局预览 → 推屏 | 建议试一次（6.3） |
 
 ### 共用顶栏（三个模式都有）
@@ -308,7 +312,7 @@ Wi‑Fi 卡片常用控件：
 准备一张 **JPG / PNG / WebP**（竖图、横图均可）。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-image.png" alt="Display · Image：Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/display-image.png" alt="Display · Image：Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 **你会看到：**
@@ -349,7 +353,7 @@ Wi‑Fi 卡片常用控件：
 **适合：** 会议室门牌、工位牌 — 叠**文字 / 色块 / 二维码 / 小图**，不是整屏换照片（整屏换图请回 Image）。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-editor.png" alt="Display · Editor：工具 + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/display-editor-v2.png" alt="Display · Editor：工具 + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 **页面分区：**
@@ -391,7 +395,7 @@ Wi‑Fi 卡片常用控件：
 **适合：** 公告、日程、条目列表。左边写 Markdown，右边是**布局映射预览**，不是 Word 边写边排版。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-markdown.png" alt="Display · Markdown：Write Markdown + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/display-markdown.png" alt="Display · Markdown：Write Markdown + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 :::important
@@ -443,15 +447,16 @@ Wi‑Fi 卡片常用控件：
 点侧栏 **System**。页面自上而下是多张卡片：
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/power-management/system.png" alt="System 页卡片总览" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/system.png" alt="System 页卡片总览" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 | 卡片 | 你能改什么 |
 | :--- | :--- |
-| **Preferences** | 界面 **Language**（中文 / English）；**URL image：Quality / Speed**（只影响设备侧 URL 解码，本地上传仍全分辨率） |
-| **Device info** | 只读：MAC、Firmware、Partition（`ota_0` / `ota_1`） |
+| **Preferences** | 界面 **Language**（English / 中文，默认英文）；**URL image：Quality / Speed**（只影响设备侧 URL 解码，本地上传仍全分辨率） |
+| **Security** | 修改管理员密码（需校验当前密码）；开关 **LAN HTTP access**（关闭后停用 STA 局域网网页，**不影响 MQTT**，仍可长按 MAIN 开 SoftAP 维护） |
+| **Device info** | 只读：MAC、Firmware、Partition（`ota_0` / `ota_1`）及产线序列号（如有） |
 | **Event log** | **Download log** / **Clear**（约 48KB / 7 天上限） |
-| **Danger zone** | **Reboot**、**Factory reset**（保留 `deviceId`） |
+| **Danger zone** | **Reboot**、**Factory reset**（保留 `deviceId`；会清除管理员密码与网络配置） |
 | **Work mode** | **Always on** / **Timed refresh** / **Hibernate**；**Save work mode**、**Sleep now** |
 | **Name & update**（继续下滚） | 改 Device name（最长 32 字节）；本地 `.bin` 上传或 HTTPS OTA URL |
 

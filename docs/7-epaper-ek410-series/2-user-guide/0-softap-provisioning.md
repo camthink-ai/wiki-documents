@@ -20,13 +20,13 @@ SoftAP 与 BLE 配网窗口**同一固件、运行时互斥**：开一个会关�
 默认附近网络列表是**收起**的（只见 **Show networks** / **Refresh**）：
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network.png" alt="网络页默认（列表收起）" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/network.png" alt="网络页默认（列表收起）" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 点 **Show networks**（或 **Refresh** 扫描成功后）展开列表，**点选一行即可填入 SSID**：
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network-scan-expanded.png" alt="Show networks 展开后的附近网络列表" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/network-scan-expanded.png" alt="Show networks 展开后的附近网络列表" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ---
@@ -58,6 +58,11 @@ SoftAP 与 BLE 配网窗口**同一固件、运行时互斥**：开一个会关�
 
 配网时设备为 **APSTA**：热点与家里 Wi‑Fi 可同时存在，所以你能在网页上直接看到「保存并连接」的试连结果。
 
+### 首次设密与局域网 HTTP 安全开关（1.3.15+）
+
+- **首次初始化管理员账号密码**：设备不带预设默认密码；首次开机或恢复出厂后，必须通过物理 SoftAP（`http://192.168.4.1`）设置用户名与密码。未设密前通过 STA 局域网 IP 调用业务接口返回 `403`。
+- **关闭局域网 HTTP（`lanHttpEnabled`）**：若在 **System → Security** 或通过 MQTT `set_security` 关闭 STA 局域网 HTTP，80 端口仅在物理开启 SoftAP 期间开放（**MQTT 收发与刷屏不受任何影响**）；长按 **MAIN** 仍可随时进入 SoftAP 维护。
+
 ### 关热点后屏幕会怎样
 
 - 若还没有用户推过图：恢复 CamThink logo；
@@ -78,7 +83,7 @@ SoftAP 与 BLE 配网窗口**同一固件、运行时互斥**：开一个会关�
 | 4 | 按 NeoLinker 提示完成 CT-Prov/1 配置 |
 | 5 | 退出：**短按 MAIN**、再长按 PAGE、空闲约 2 分钟、`session.close`，或长按 MAIN 切回 SoftAP |
 
-`openBleProv` 可带 `{idleSec}`（CI 用）。最长窗口与 SoftAP 一样约 15 分钟。协议细节见固件仓 [`docs/ct_prov.md`](https://github.com/camthink-ai/EK410/blob/main/docs/ct_prov.md)；HTTP 侧也可对 `POST /api/v1/ctprov` 发 JSON 信封（STA IP 同样可达）。
+`openBleProv` 可带 `{idleSec}`（CI 用）。最长窗口与 SoftAP 一样约 15 分钟。固件 1.3.15 起使用专用机型码 `0x04`（与 NE503 区分），并采用**无持久绑定的临时 LE Secure Connections 加密**——既保证 GATT 配网数据链路加密，又彻底避免恢复出厂或更换主机后系统蓝牙缓存失步报错；协议细节见固件仓 [`docs/ct_prov.md`](https://github.com/camthink-ai/EK410/blob/main/docs/ct_prov.md)；HTTP 侧也可对 `POST /api/v1/ctprov` 发 JSON 信封（SoftAP 下免鉴权以兼容 NeoLinker，STA IP 上设密后需 Basic Auth）。
 
 :::tip 用 NeoLinker 走 SoftAP
 长按 MAIN 开启 SoftAP 后，NeoLinker 也能自动连接 `EK410_<MAC6>` 热点并打开设备的配置网页，在网页里完成同样的 Wi-Fi / MQTT 配置，无需手动输入热点密码。详见 [NeoLinker 文档](/docs/neolinker/overview)。
