@@ -10,7 +10,7 @@ tags: [Quick Start, NE301, User Guide, AI Debugging, Configuration]
 
 This tutorial walks you through the NeoEyes NE301 from scratch: device installation, basic usage, configuration and debugging across the eight Web UI modules, model deployment, and data reporting.
 
-> This guide applies to firmware **v4.3.1** (Web frontend 1.5.0.8). Older firmware versions may differ in UI and features — see the [Release Notes](https://github.com/camthink-ai/ne301/releases) for change details.
+> This guide applies to firmware **v4.3.2** (Web frontend 1.5.1.0). Older firmware versions may differ in UI and features — see the [Release Notes](https://github.com/camthink-ai/ne301/releases) for change details.
 
 > If you are using the **NE301 PIR or PIR+IR model**, start from the [NE301 PIR Series Quick Start](../neoeyes-ne301-pir-series/quick-start). Networking, upload, and model configuration for those models are identical to this guide.
 
@@ -137,6 +137,12 @@ To balance performance against power draw, Feature Debugging exposes three perfo
 - **Secret Key**: Stream key (max 128 chars, show/hide toggle).
 - **Status / Connection Duration**: Live connection state (disconnected / connected) and duration.
 - With the switch on, click `connect` to start pushing immediately — status turns connected when successful; with it off, streaming waits for the next power-on.
+
+**Stream Parameters and RTSP over TCP (v4.3.2)**
+
+- **Stream Parameters** (Feature Debugging → Stream Parameters): Configure resolution (`Sub-stream` / `Main stream 720P` default / `Main stream 1080P`, where sub-stream matches the AI model input size, e.g. `256×256` on default YOLOv8n), bitrate (`256–8192 kbps`, default `2000 kbps`, VBR at 30 fps), and keyframe interval (`1 / 2 / 4 s`, default `1 s`). Settings apply across web preview, RTSP, and RTMP, with a brief 1–2 s reconnect after saving.
+- **RTSP over TCP**: RTSP clients can pull streams over TCP (for example VLC with `--rtsp-tcp` or FFmpeg with `-rtsp_transport tcp`), avoiding the need to open UDP ports.
+- **Runtime Capture Parameters** (Feature Debugging → Runtime Capture Parameters): Independent from sleep-wakeup capture parameters; configure skip frames (`0–30`, default `0`), JPEG quality (`1–100`, default `60`), and resolution (`720P` / `1080P` / `4MP`). Note that runtime resolution is tied to the video stream—selecting `4MP` switches the live stream to the sub-stream; to capture 4MP without degrading live preview or streaming, configure `4MP` under Capture Settings → Sleep-Wakeup Capture Parameters instead.
 
 > Advanced debugging can still use the CLI `rtmp_url <url> [stream_key]`. For a full live-streaming recipe, see [RTMP Video Streaming](./3-application-guide/8-rtmp-video-streaming.md).
 
@@ -281,7 +287,8 @@ Configures frame orientation and capture parameters:
   - **Flip Horizontal**: Mirror the frame horizontally — for installations that need a flipped image.
   - **Flip Vertical**: Flip the frame vertically.
   - **ISP mode**: Image Signal Processing mode — optimizes image quality for the lighting environment. Default `Outdoor / bright light`; switch based on your installation environment.
-  - **Grayscale mode**: Black-and-white imaging — useful in low light or for texture-sensitive recognition; takes effect immediately.
+  - **Motion Blur Suppression** (v4.3.2): Off by default. When enabled, caps auto-exposure at `10 ms` to reduce smear on fast-moving targets (at the cost of higher dark-scene noise and file size); applies to both live preview and sleep-wakeup captures.
+  - **Grayscale mode**: Black-and-white imaging — useful in low light or for texture-sensitive recognition; takes effect immediately. (Removed in v4.3.2 on IR-board variants in favor of Day/Night Switch Logic.)
 - **Capture configuration** has moved to **Capture Settings** (see section 5), including skip frames / resolution / JPEG quality and upload parameters.
 
 <div style={{ textAlign: 'center', margin: '12px 0' }}>
@@ -315,11 +322,13 @@ Capture Settings manages the full "capture → storage → reporting" pipeline, 
 - **Storage Policy**: Wrap (oldest first) or Stop when full.
 - **Upload Protocol / Upload Network**: Deliver via MQTT or Webhook; the upload network defaults to following the current communication type and only applies to low-power wake captures — configure the reporting channel under Application Management first.
 - **Retry**: Failed uploads retry automatically; the max attempt count is adjustable (0 = unlimited).
-- **Keep Uploaded Files**: Default 72000 hours (≈ keep permanently; records are only removed when storage is full or the record limit is reached); 0 deletes files immediately after a successful upload.
+- **Keep Uploaded Files**: From v4.3.2, uses preset retention tiers: `Do not keep (0)`, `12 hours`, `1 day`, `7 days`, `1 month`, `3 months`, `6 months`, `1 year`, `3 years`, and `Keep permanently (72000 hours)`; `0` deletes files immediately after a successful upload.
+- **Sleep-Wakeup Capture Parameters** (v4.3.2): Independent from Runtime Capture Parameters; configure resolution (`720P` default / `1080P` / `4MP` without affecting the video stream), skip frames (`0–300`, default `10`), and JPEG quality (`1–100`, default `60`). v4.3.2 also switches wake-up capture to adaptive exposure readiness (~200 ms under stable lighting).
+- **Inference Configuration / AI Capture Filtering** (Capture Settings → Inference Configuration, v4.3.2): Toggle **Save Result Image** and **Enable Filter** (both off by default), and set **Confidence Threshold** (`1–100%`, default `50%`) and **Allowed Result Labels** (empty allows all classes). Note: unmatched captures are discarded and **produce no record**; the effective threshold is the higher of this setting and the Function Debugging inference threshold; applies only to object detection, pose estimation, and instance segmentation models.
 
 **Records**
 
-Manage capture records by date: time-range filtering, batch delete and retry, image download (original / inference overlay). The captures directory is read-only in Storage Management → File Manager — manage records on this page.
+Manage capture records by date: time-range filtering, multi-select batch download (added in v4.3.2), batch delete and retry, image download (original / inference overlay). The captures directory is read-only in Storage Management → File Manager — manage records on this page.
 
 <div style={{ textAlign: 'center', margin: '12px 0' }}>
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-series/quick-start/capture-settings.png" alt="Capture Settings" style={{ maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
@@ -329,7 +338,7 @@ Manage capture records by date: time-range filtering, batch delete and retry, im
 
 ## 6. System Settings
 
-System Settings contains three sub-modules: **Communications**, **Device Password**, and **Firmware Upgrade**.
+System Settings contains four sub-modules: **Communications**, **Device Password**, **Firmware Upgrade**, and **Device Configuration (USB & NTP, added in v4.3.2)**.
 
 ### 6.1 Communications
 
@@ -357,7 +366,7 @@ The NE301 supports WiFi, Cat-1, POE, and Wi-Fi HaLow communication options (depe
 
 - **POE** (Power over Ethernet): After plugging in the cable, the page shows "cable connected" and the power status (e.g. `POE_ONLINE`). IP acquisition supports DHCP (default, automatic) and Static (manual IP / mask / gateway / DNS). Network issues surface as specific error codes (e.g. `POE_STATUS_DHCP_FAILED`, `POE_STATUS_IP_CONFLICT`).
 
-> Note: Switching communication methods or connecting to an external WiFi network may close the local WiFi AP and disconnect the current configuration page. After confirming the device has joined the target network, access it via the new network.
+> Note: Switching communication methods or connecting to an external WiFi network may close the local WiFi AP and disconnect the current configuration page. After confirming the device has joined the target network, access it via the new network. Starting in v4.3.2, **auto-reconnect** restores unexpected disconnects (WiFi drop, router reboot, PoE unplug, or cellular drop) automatically; manually disabled interfaces do not reconnect.
 
 ### 6.2 Device Password
 
@@ -387,17 +396,24 @@ The page top shows **Firmware Information** with six component versions (App / W
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-series/quick-start/firmware-import-advanced.png" alt="Import Firmware dialog and advanced options" style={{ maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
-> **Upgrading from v2.1.0**: The partition table was redesigned — follow the official sequence or the Web interface becomes inaccessible; **MQTTS certificates / private keys are lost**, back them up first. See the [OTA Update Guide](https://github.com/camthink-ai/ne301/blob/main/Docs/NE301_v4.3.1_OTA_Update_Guide.md). Keep power stable during upgrades; a failed upgrade keeps the old version — the device will not brick.
+> **Upgrading from v4.3.1 to v4.3.2**: The partition table is unchanged; upgrade App, Web (`1.5.1.0`), and WiFi firmware (`2.17.5.42`) individually under Firmware Upgrade (FSBL, model, and WakeCore need no update). **Upgrading from v2.1.0**: The partition table was redesigned — follow the official sequence or the Web interface becomes inaccessible; **MQTTS certificates / private keys are lost**, back them up first. See the [OTA Update Guide](https://github.com/camthink-ai/ne301/blob/main/Docs/NE301_v4.3.1_OTA_Update_Guide.md). Keep power stable during upgrades; a failed upgrade keeps the old version — the device will not brick.
 
 <div style={{ textAlign: 'center', margin: '12px 0' }}>
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-series/quick-start/firmware-upgrade.png" alt="Firmware Upgrade" style={{ maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
+### 6.4 Device Configuration: USB & NTP Time Sync
+
+Added in v4.3.2 under **System Settings → Device Configuration**:
+
+- **USB Function (RNDIS NIC + CDC Virtual Serial)**: Off by default (enabling increases power consumption). Connect using a data-capable USB cable. In configuration mode (cold boot or 2 s long-press wake), the device exposes both an **RNDIS network adapter** (supports `Follow Hotspot` `192.168.10.10` or `Custom IP` default `192.168.20.1`, allowing web console access without joining the hotspot) and a **CDC virtual serial port** (device logs). During sleep-wakeup captures, only the virtual serial port is available. Windows 10/11 and standard Linux kernels include built-in RNDIS drivers; **macOS requires installing a third-party RNDIS driver**.
+- **NTP Time Sync**: Enabled by default with `time.windows.com`, `pool.ntp.org`, and `time1.google.com`. Supports up to 4 domain or IPv4 servers (saving replaces the whole list; at least 1 server is required when enabled) and requires outbound internet access with UDP port 123 open; syncs immediately on save and hourly thereafter.
+
 ## 7. Storage Management
 
 Storage Management handles the device's storage media — captures and inference results can be written to a local SD card so data is retained locally when the network is down.
 
-- **Internal Flash**: Shows capacity and usage of the internal Flash, with a **File Manager** entry — browse, upload, delete and format files on the internal Flash and SD card from the browser; the `captures` directory is read-only there — manage records under Capture Settings → Records.
+- **Internal Flash**: Shows capacity and usage of the internal Flash, with a **File Manager** entry — browse, upload, multi-select batch download (added in v4.3.2), delete and format files on the internal Flash and SD card from the browser; the `captures` directory is read-only there — manage records under Capture Settings → Records.
 - **SD Card Status**: Whether an SD card is detected (Not Detected means none is inserted or recognized).
 - **Capacity**: Used / total capacity (e.g. Used 0 GB / 0.00 GB).
 - **Storage Policy**: Currently supports `Loop Coverage` — when the SD card fills up, the oldest data is overwritten automatically so recording continues uninterrupted.

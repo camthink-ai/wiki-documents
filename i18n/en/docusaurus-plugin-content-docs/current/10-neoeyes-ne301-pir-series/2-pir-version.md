@@ -1,236 +1,153 @@
 ---
-description: "Guide for the NeoEyes NE301 PIR model: hardware makeup, mounting and detection area, motion detection configuration and tuning, fill-light settings for night capture, IO signal triggering, and troubleshooting."
-keywords: [NE301 PIR, motion detection, sensitivity, anti-jamming, detection area, Fresnel lens, wake-up capture, fill light, IO trigger]
+description: "Guide for the NeoEyes NE301 PIR model: hardware overview, mounting and detection range, motion detection setup and tuning, night fill-light settings, IO signal triggering, AI capture filtering, sleep-wakeup capture parameters, and troubleshooting."
+keywords: [NE301 PIR, motion detection, detection range, AI capture filtering, fill light, IO trigger, sleep-wakeup capture]
 tags: [NE301 PIR, motion detection, installation, configuration guide]
 ---
 
 # PIR Version
 
-This page applies to the **NE301 PIR model** on firmware v4.3.2 or later. The PIR model has a built-in passive-infrared (PIR) sensor: the device sleeps by default and wakes up to capture only when someone enters the detection area.
+This guide covers the hardware overview, mounting and detection range, motion detection tuning, night fill light, IO signal triggering, AI capture filtering, and troubleshooting for the **NE301 PIR model** (firmware v4.3.2 or later). Networking, MQTT/Webhook upload, and model training follow the same workflows as the standard NE301; see the [NE301 series documentation](../neoeyes-ne301-series/overview).
 
-This page covers what the PIR model adds over the standard NE301: where to mount it, how to configure motion detection, and how night capture works. Networking, upload, and model operations are the same as on the standard NE301.
+## 1. Hardware Overview
 
-## 1. Hardware Makeup
+The NE301 PIR model integrates human-presence sensing components onto the standard NE301 mainboard and communication architecture, with **IP67** ingress protection.
 
-The PIR model adds two parts to the standard NE301; the main board and communication modules are unchanged:
-
-| Part | Role |
+| Component | Role |
 |:---|:---|
-| PIR sensor | Senses infrared radiation from the human body and outputs one trigger signal when someone enters the detection area |
-| Fresnel lens | Divides the detection area into zones at different distances — farthest straight ahead, shorter to the sides and directly below |
+| PIR sensor | Anti-interference passive infrared sensor that detects human thermal changes and outputs a wake-up signal |
+| Fresnel lens | Black waterproof lens (IP67 sealed) dividing the field into detection zones—farthest straight ahead, shorter to the sides and directly below |
 
 <div align="center">
-  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-version/ne301-pir-callouts.webp" alt="NeoEyes NE301 PIR series camera with numbered callouts: 1 capture lens, 2 two small windows, 3 PIR dome, 4 button, 5 rain shield" width="30%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-version/ne301-pir-antenna-callouts.webp" alt="NeoEyes NE301 PIR series camera with numbered callouts: 1 capture lens, 2 ambient light sensor and white fill LED, 3 PIR dome, 4 button, 5 rain shield, 6 external antenna" width="28%" />
 </div>
 
-> **① Capture lens** (88° or 137°)　**② Two small windows**: blue indicator, fill light　**③ PIR dome**　**④ Button**　**⑤ Rain shield**
+> **① Capture lens** (88° or 137°)　**② Light sensor & fill LED** (left: ambient light sensor, right: white fill LED)　**③ PIR dome**　**④ Button**　**⑤ Rain shield**　**⑥ External antenna** (4G LTE Cat-1 / Wi-Fi HaLow models)
 
-The lens sits in the lower part of the front panel as a black hemispherical window. **This window must not be blocked** — rain shields, brackets, tape, insects, or dirt will shorten the detection distance or disable it entirely.
+**Keep the black PIR dome unobstructed**—brackets, tape, dirt, or insects reduce detection distance or prevent triggering. For capture lens selection (88° vs. 137°), see [Product Information](./0-overview.md); the PIR detection area is identical across both lenses.
 
-The capture lens comes in 88° and 137° variants; see the [Overview](./0-overview.md) for how to choose. The PIR detection area is identical for both lenses.
+## 2. Mounting and Detection Range
 
-A full trigger-to-capture cycle works like this:
+### 2.1 Detection Range
 
-1. The device sleeps while the PIR sensor keeps watch on its own, drawing very little power.
-2. Someone enters the detection area; the sensor outputs a trigger signal and wakes the main controller.
-3. The device boots and captures; the photo is recognized on the device by the AI model.
-4. Results that match the target are uploaded to the platform, and the device goes back to sleep.
+The values below are nominal lens specifications. Actual range depends on ambient temperature, clothing, and direction of movement; range decreases in high ambient temperatures or when a person stands still.
 
-The whole cycle runs automatically; nothing starts until somebody comes.
+![PIR detection range diagram (2 m wall mount and 3 m ceiling mount)](https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-version/pir-detection-range.webp)
 
-## 2. Mounting Position and Detection Area
+**Wall-mounted (2 m above ground)**
 
-The PIR detection area is set by the Fresnel lens, independent of the capture lens's field of view: 120° horizontal, up to 10 m straight ahead when wall-mounted at 2 m.
-
-### 2.1 Detection area
-
-The table below gives the nominal values from the lens datasheet. Actual distances vary with ambient temperature, clothing, and walking direction; distances shorten in cold conditions or when a person stands still.
-
-**Wall-mounted, 2 m above the ground**
-
-| Direction | Detection distance |
+| Direction | Nominal Detection Distance |
 |:---|:---|
-| Straight ahead (±17°) | About 10 m |
-| 17°–37° to either side | About 9 m |
-| 37°–55° to either side | About 8 m |
-| 55°–60° to either side | About 5 m |
-| Directly below, within 1.4 m of the wall | Not detected |
+| Straight ahead (±17°) | Approx. 10 m |
+| 17°–37° to either side | Approx. 9 m |
+| 37°–55° to either side | Approx. 8 m |
+| 55°–60° to either side | Approx. 5 m |
+| Directly below (within 1.4 m of wall) | Detection blind zone |
 
-**Ceiling-mounted, 3 m above the ground**
+**Ceiling-mounted (3 m above ground)**
 
-The floor directly below the mounting point is covered, with a detection radius of about 5 m.
+Covers the area directly beneath the mounting point with a detection radius of approximately 5 m.
 
-### 2.2 Two mounting rules
+### 2.2 Mounting Guidelines and Locations to Avoid
 
-- **Face the direction people walk through.** PIR senses changes in infrared radiation: the signal is strongest when someone crosses the frame sideways, and noticeably weaker — with much shorter range — when someone walks straight toward or away from the device.
-- **Keep targets within 10 m.** Above 2 m mounting height the detection area pushes farther out and leaves a blind zone nearby, so test on site.
+- **Orientation and crossing direction**: PIR sensing responds most strongly to lateral movement across the detection zone; walking straight toward or away from the lens produces a weaker signal and shorter range.
+- **Mounting height**: Mount at 2 m above ground and keep targets within 10 m. Mounting higher pushes the detection zone outward and enlarges the blind zone directly below; verify coverage on site before final fixing.
 
-### 2.3 Do not mount here
+Avoid mounting in the following locations to prevent false triggers or missed detections:
 
-The following positions cause false triggers or failures:
-
-| Position | Consequence | Fix |
+| Location | Effect | Mitigation |
 |:---|:---|:---|
-| Opposite AC outlets, radiators, or heaters | Rapid temperature changes cause false triggers | Move the device |
-| Where sunlight hits the lens directly | False triggers | Shade it or move it |
-| Where car headlights or streetlights sweep the lens | False triggers | Change the facing |
-| Glass, fog, or water film in front of the lens | Infrared is blocked; nothing is detected | Keep the lens clean, never mount behind glass |
-| Strong vibration (thin sheet-metal walls, next to fans) | False triggers | Add damping or move the device |
-| Corrosive gas or coastal salt fog | Shortens sensor life | Add protection |
+| Opposite AC outlets, radiators, or heaters | Rapid temperature shifts cause false triggers | Relocate or reorient the camera |
+| Direct sunlight, headlights, or streetlights on the lens | Thermal/radiant shifts cause false triggers | Add shading or adjust orientation and tilt |
+| Behind glass, fog, or water film | Infrared radiation is blocked | Keep the lens clean and never mount behind glass |
+| High-vibration surfaces (thin metal walls, next to fans) | Mechanical vibration causes false triggers | Add damping pads or mount on a rigid surface |
+| Corrosive gas or heavy coastal salt spray | Accelerates sensor degradation | Add environmental protection |
 
-## 3. Configure Motion Detection
+## 3. Motion Detection Tuning
 
-Motion detection decides when the device wakes up to capture.
+**Entry**: Top navigation **Function Debugging** → bottom of page **Wakeup Source Configuration** → **Motion Detection**. See [Quick Start](./1-quick-start.md) for initial setup and all four Quick Presets.
 
-**Entry**: top navigation **Feature Debugging** → bottom of the page **Wakeup Source Configuration** → **Motion Detection**.
+Below the Sensitivity slider, the UI displays the matched preset name and raw `SENS register` value (range `10–120`; **lower values mean higher sensitivity**). If you adjust parameters away from a preset, the preset label hides automatically. If saving reports a failure writing to the PIR sensor, see Section 7.
 
-### 3.1 Quick setup
+### 3.1 Too Many False Triggers
 
-1. Turn on the **Motion Detection** switch.
-2. Leave **Device Type** as `PIR (passive infrared)`.
-3. Pick a **Quick Preset**. When unsure, choose **Outdoor Anti-jam**.
-4. Click **save**.
+After confirming the mounting spot avoids interference sources listed in Section 2.2, adjust in this order:
 
-<div align="center">
-  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-version/motion-detection-config.png" alt="Motion Detection card in Wakeup Source Configuration: Device Type PIR, Quick Presets Outdoor Anti-jam, Sensitivity 40% (SENS register 77), Anti-interference 2 within 4 s, Ignore Time 4.0s" width="75%" />
-</div>
+1. Lower **Sensitivity** to shorten detection reach and ignore distant small animals or swaying foliage.
+2. Increase the **pulse count** or shorten the **window time** to filter out isolated thermal transients.
+3. Increase **Ignore Time** if consecutive captures continue after a person exits the frame.
 
-Saving writes the parameters to the PIR sensor immediately. If the page reports "configuration saved but writing to the PIR sensor failed", the sensor wiring has a problem — see section 7.
-
-### 3.2 Device type
-
-| Option | When to choose it |
-|:---|:---|
-| `PIR (passive infrared)` | The built-in PIR, or an external PIR module with its own signal-processing chip. Sensitivity, anti-interference, and ignore time are available |
-| `IO (level signal)` | An external plain switch signal (door contact, relay, other sensor). Only the trigger edge is selectable; the other three parameters are disabled |
-
-The PIR model uses the built-in sensor, so keep `PIR (passive infrared)`.
-
-### 3.3 Quick presets
-
-Presets fill in a recommended set of values per scenario. Clicking a preset only fills the fields — click **save** to apply them.
-
-| Preset | Sensitivity | Anti-interference | Ignore time | Estimated range | For |
-|:---|:---|:---|:---|:---|:---|
-| Indoor Standard | 75% | 2 within 4 s | 5 s | About 8 m | Indoors, little interference |
-| Outdoor Anti-jam | 40% | 2 within 4 s | 4 s | About 5 m | Outdoors, **factory default** |
-| Fast Capture | 50% | 2 within 4 s | 3.5 s | About 6 m | Capturing as fast as possible |
-| Power Saving | 35% | 2 within 6 s | 8 s | About 5 m | When triggers fire too often |
-
-The estimated ranges are rough references; judge by field behavior. If the device triggers too often or too rarely, tune manually as in section 4.
-
-### 3.4 The readout below Sensitivity
-
-Below the sensitivity slider the page shows two readouts: the name of the preset currently matched, and a string like `SENS register: 77`. The register value is the raw number written to the sensor, in the range 10–120 — **smaller means more sensitive**. Once the parameters differ from every preset, the preset name disappears.
-
-## 4. How to Tune the Parameters
-
-Three parameters decide when the PIR counts as "having detected a person".
-
-| Parameter | Meaning | Range |
-|:---|:---|:---|
-| **Sensitivity** | Signal strength required to trigger | 1–100% |
-| **Anti-interference** | The required number of valid signals must be detected within the window before it triggers | Window 2–8 s; pulses 1–4 |
-| **Ignore time** | After a trigger, how long new triggers are ignored | 0.5–8 s |
-
-On the page, **Anti-interference** reads as one sentence: "2 valid signals within 4 s are required to trigger".
-
-### 4.1 Too many triggers
-
-First rule out mounting position (section 2.3), then tune in this order:
-
-1. Lower **Sensitivity**. The detection distance shortens; distant small animals and swaying leaves stop triggering.
-2. Raise the **pulse count** or shorten the **window time**. Isolated one-off signals stop triggering.
-3. If captures continue after the person leaves, raise **Ignore time**.
-
-### 4.2 Too few triggers
+### 3.2 Missed or Too Few Triggers
 
 1. Raise **Sensitivity**.
 2. Lower the **pulse count** or lengthen the **window time**.
-3. Check whether the lens is blocked and whether the device faces the approach direction.
+3. Verify the PIR dome is clean and unobstructed, and confirm the camera faces across the primary walking path.
 
-### 4.3 Ignore time
+### 3.3 Ignore Time and Triggering During Preview
 
-In sleep-wake operation the device goes back to sleep after each capture, so ignore time barely matters there. It mainly affects the trigger rate while the device is awake (for example during a live preview).
+In sleep-wakeup operation, the camera returns to sleep immediately after each capture, so **Ignore Time** applies only while the device stays awake or streams preview. Starting from firmware v4.3.2, "disable during preview" ships disabled by default, allowing PIR triggers even during live preview.
 
-## 5. Night Capture
+## 4. Night Fill-Light Settings
 
-The PIR model lights the target with its fill light, which flashes once per capture.
+The PIR model uses a white fill light at night that flashes during each wake-up capture.
 
-### 5.1 Three modes
+**Entry**: Top navigation **Hardware Management** → **Lighting Management** → **Fill Light (Flash)**.
 
-**Entry**: top navigation **Hardware Management** → **Lighting Management** tab → **Fill light (flash)**.
-
-| Mode | Behavior | For |
+| Mode | Behavior | Best For |
 |:---|:---|:---|
-| Always off | No flash. **Factory default** | Daytime use, or lit sites |
-| Always on | Flashes on every wake-up capture, **including in daytime** | Night imaging needed, or you don't want to set a time range |
-| Custom | Flashes only within the configured time range, 18:00–06:00 by default | Night imaging needed without daytime flashes |
+| Always off | Does not flash (**factory default**) | Daytime use or sites with ambient lighting |
+| Always on | Flashes on every wake-up capture (including daytime) | Unconditional fill light without time schedules |
+| Custom | Flashes only during the configured time window (default `18:00–06:00`) | Night illumination without daytime flashes |
 
-Always-on and Custom flash with the same brightness and the same night effect; the only difference is when.
+When `Always on` or `Custom` is selected, adjust **Flash Brightness** (`0–100`) below; higher values illuminate farther at higher power consumption. Enabling **Use as fill light while awake** keeps the fill light on continuously while the device is awake (awake captures no longer flash, while sleep-wakeup captures still flash).
 
-### 5.2 Flash brightness
+## 5. IO Signal Trigger
 
-Once Always on or Custom is selected, a **flash brightness** slider appears below, 0–100. Higher values reach farther but consume more power.
+To trigger captures from an external switch-contact signal such as a door sensor or relay, set **Device Type** under **Function Debugging → Wakeup Source Configuration → Motion Detection** to `IO`. The built-in PIR sensor is bypassed and Sensitivity, Anti-interference, and Ignore Time are disabled.
 
-### 5.3 Use as fill light while awake
-
-When enabled, the fill light stays on at the configured setting while the device is awake, and captures taken while awake no longer flash. Sleep-wake captures are unaffected and still flash.
-
-## 6. Triggering with an IO Signal
-
-The PIR input can also be driven by a plain switch signal such as a door contact or relay. In that case set **Device Type** in motion detection to `IO (level signal)`.
-
-With IO triggering, the PIR sensor no longer participates, and sensitivity, anti-interference, and ignore time are disabled.
-
-### 6.1 Choosing the trigger edge
-
-| Trigger edge | When to use it |
+| Trigger Edge | Behavior |
 |:---|:---|
-| Rising edge | Triggers at the low-to-high transition. **Recommended** |
-| Falling edge | Triggers at the high-to-low transition |
+| Rising edge | Triggers on a low-to-high transition (**recommended**) |
+| Falling edge | Triggers on a high-to-low transition |
 
-### 6.2 Watch out with the falling edge
+:::note Falling-edge notice
+While the device is awake, the trigger pin is internally weakly pulled down. Selecting `Falling edge` displays an advisory notice to prefer `Rising edge` or strengthen the external pull-up resistor; sleep-wakeup triggering is unaffected.
+:::
 
-After choosing the falling edge the page shows an orange notice: while running, the trigger pin is weakly pulled down, so a falling edge may conflict with the internal pull-down — prefer the rising edge or strengthen the external pull-up. Sleep-wake triggering is unaffected by this notice.
+## 6. AI Capture Filtering and Capture Parameters
 
-## 7. Troubleshooting
+### 6.1 AI Capture Filtering
 
-### It never triggers
+With AI capture filtering enabled, the device runs local inference after each capture and only saves and uploads photos containing allowed target classes above the confidence threshold, suppressing false alerts caused by foliage, shadows, or small animals.
 
-- Confirm the **Motion Detection** switch is on and you clicked **save**.
-- Check that the dome window is not blocked.
-- Someone must move within the detection area — **standing still does not trigger**.
-- Raise **Sensitivity** and lower the **pulse count**.
-- Within the first 30 seconds after power-up the sensor is still settling and may miss or misfire.
+**Entry**: Top navigation **Capture Settings** → **Inference Configuration**.
 
-### Someone walked past but nothing was captured
+| Setting | Range / Options | Default | Description |
+|:---|:---|:---|:---|
+| **Save Result Image** | On / Off | Off | Whether to also save an image annotated with bounding boxes |
+| **Enable Filter** | On / Off | Off | Master switch for AI capture filtering; reveals filter options when on |
+| **Confidence Threshold** | 1–100% | 50% | Minimum confidence score required to keep a capture |
+| **Allowed Result Labels** | Multi-select from model labels | All | Leave empty to allow all classes in the current model |
 
-- Check the capture lens's field of view. The 88° lens is narrower than the PIR's 120° detection area — targets at the sides can trigger a capture but fall outside the frame.
-- Check for obstructions in front of the capture lens.
+Keep three rules in mind when using AI filtering:
 
-### People directly below the camera are not detected
+1. **Filtered captures create no record**: Discarded captures are neither uploaded nor stored locally and produce no entry under **Records**. When troubleshooting "triggered with no records", check AI filtering first.
+2. **Higher of the two thresholds applies**: The effective confidence threshold is the **higher** of this value and the inference confidence threshold set on the **Function Debugging** page.
+3. **Supported model types**: Applies only to **object detection, pose estimation, and instance segmentation** models; other model types keep all captures.
 
-This is normal. Wall-mounted at 2 m, everything within 1.4 m of the wall is a detection blind zone. Mount the device farther from the target path, or adjust the tilt angle.
+### 6.2 Sleep-Wakeup Capture Parameters and Motion Blur Suppression
 
-### Photos are black at night
+- **Sleep-wakeup capture parameters** (under **Capture Settings**): Configured independently from runtime capture parameters, including Resolution (`720P` / `1080P` / `4MP`, default `720P`), Skip Frames (`0–300`, default `10`), and JPEG Quality (`1–100`, default `60`).
+  - To capture **4MP** images without degrading live preview or RTSP/RTMP streams, configure `4MP` under **Sleep-wakeup capture parameters**. Setting `4MP` under **Function Debugging → Runtime Capture Parameters** forces the live video stream down to the sub-stream (`256×256` on the default model).
+- **Motion Blur Suppression** (under **Hardware Management → Image Management**, default Off): Caps auto-exposure at `10 ms` to reduce smear on fast-moving targets such as runners or vehicles, at the cost of higher dark-scene noise and larger files. This setting applies to live preview as well as **sleep-wakeup captures**.
 
-The fill light ships set to Always off.
+## 7. FAQ
 
-1. Open **Hardware Management → Lighting Management**.
-2. Change the **flash** from `Always off` to `Always on`, or to `Custom` with a time range covering the night.
-3. Raise the **flash brightness**.
+| Symptom | Cause & Resolution |
+|:---|:---|
+| **Never triggers or produces no records** | 1) Confirm **Motion Detection** is on, **save** was clicked, and the dome is free of dust, water film, or obstructions.<br />2) Allow ~30 s stabilization after power-on; **standing still** does not trigger PIR.<br />3) If **AI capture filtering** is enabled (**Capture Settings → Inference Configuration**), unmatched captures produce no records—disable **Enable Filter** temporarily to verify raw triggering, or raise Sensitivity / lower pulse count. |
+| **Person cropped or missed directly below** | 1) The `88°` lens is narrower than the `120°` PIR cone, so edge entries may miss the frame (use `137°` for wider coverage).<br />2) Within `1.4 m` of the wall at `2 m` mounting height is a physical blind zone—reposition or adjust tilt. |
+| **Night photos are black** | Fill light is off by default; go to **Hardware Management → Lighting Management**, set **Fill Light** to `Custom` or `Always on`, and raise **Flash Brightness**. |
+| **Frequent night triggers with empty frames** | Turn on **Enable Filter** under **Capture Settings → Inference Configuration** and select target classes only (e.g., `person`), then tune Sensitivity and pulse count per Section 3.1 if needed. |
+| **Save reports PIR write failure** | Loose 4-pin cable between the PIR board and mainboard; power off and reseat the cable. Saved settings auto-retry on the next sleep cycle or reboot. |
 
-### Frequent triggers at night but nothing useful captured
-
-Small animals and swaying leaves also trigger the PIR. Turn on AI capture filtering so the device keeps only photos that recognized the specified target (for example a person): **Capture Settings → Smart Recognition → keep only matched captures**.
-
-### Frequent false triggers
-
-Tune in the order of section 4.1.
-
-### Saving reports a failure writing to the PIR sensor
-
-The sensor wiring is faulty. Check that the 4-pin cable between the PIR board and the main board is seated firmly. The configuration is saved; once the cable is reconnected the device retries automatically at the next sleep or reboot.
-
-<!-- Author notes (not published): see the Chinese page for the full provenance list. Key points: preset values verified against Web source (trigger-config.tsx) and the device; estimated ranges are the UI's own wording; night behavior of the fill light is not verified on a PIR unit (screenshots impossible — the test unit is PIR+IR), so section 5 describes operations only; detection-area table read from lens drawing TY160801 (vector), 1.4 m blind zone not field-measured; English labels of the white-light UI are provisional translations (the test unit's Lighting Management page only exposes the IR light) — align with the real English console once a PIR unit is available. -->
+<!-- Author notes (not published): see the Chinese page for full provenance. Key points: restructured to CamThink engineering style on 2026-12-17; confirmed front windows are left=light sensor, right=white fill light; fixed AI capture filter entry to Capture Settings -> Inference Configuration; added Section 7 covering AI filtering, sleep-wakeup capture parameters (with 4MP stream pitfall), and Motion Blur Suppression; English labels for white fill light remain provisional pending a PIR-only unit. -->

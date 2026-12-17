@@ -1,148 +1,264 @@
 ---
-description: NeoEyes NE301 PIR 系列产品概述：介绍 PIR 版与 PIR+IR 版两个型号、与 NE301 标准版的区别、核心价值、型号选择方法、产品规格与固件要求，帮助读者选对型号并找到对应的文档。
-keywords: [NE301 PIR, NE301 PIR+IR, 产品概述, 型号选型, PIR 唤醒, 红外夜视, 边缘 AI 相机, 低功耗]
-tags: [NE301 PIR, 产品概述, 型号选型]
+description: NeoEyes NE301 PIR 系列基于 STM32N6 边缘 AI 平台，内置 PIR 人体感应与可选 850nm 红外夜视能力。介绍核心能力、型号系列、合并式产品规格表、SKU 选型矩阵与应用场景。
+keywords: [NeoEyes NE301 PIR, NE301 PIR+IR, 边缘AI相机, STM32N6, 低功耗相机, PIR唤醒, 红外夜视, SKU选型]
+tags: [NE301 PIR, AI相机, 边缘计算, 产品概述, 型号选型]
 ---
 
+import ApplicationScenarios from '@site/src/components/ApplicationScenarios';
 import SupportGrid from '@site/src/components/SupportGrid';
 
-# Overview
+# Product Information
 
-NeoEyes NE301 PIR 系列是 **由现场决定什么时候拍** 的低功耗边缘 AI 相机。设备平时休眠，有人进入探测范围才唤醒抓拍，在设备上完成识别后把结果传出去；PIR+IR 版还带红外夜视，天黑后也能拍到清晰的画面。
+## 基本介绍
 
 <div align="center">
-  <img src="https://resources.camthink.ai/wiki/wiki/img/neoeyes-ne301-pir-series/overview/ne301-pir-close-up.webp" alt="NE301 PIR 系列整机" width="35%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/product/ne301-pir-with-antenna.webp" alt="NE301 PIR 系列整机（图为选配外置天线形态）" width="24%" />
 </div>
 
-系列有两个型号：
+NeoEyes NE301 PIR 系列是基于 STM32N6 MCU 与 STM32U0 低功耗电源管理芯片的双核边缘 AI 智能相机，具备 0.6 TOPS 端侧算力。相比标准版 NE301，本系列在整机前盖出厂集成被动红外（PIR）传感器与黑色防水菲涅尔透镜，并针对**人体触发唤醒抓拍**与**夜间近场补光（可选 850nm 红外夜视）**进行专项设计；整机标配**雨罩**，支持 WiFi、4G LTE Cat-1、Wi-Fi HaLow 通讯与电池仓 / USB-C 尾线（可搭配太阳能板）供电，主控、固件及 Web 控制台与 NE301 标准版保持一致。
 
-| 型号 | 人体感应 | 夜间成像 | 适合 |
+### 核心能力
+
+- **PIR 低功耗触发唤醒**：休眠期仅由内置 PIR 传感器独立值守，检测到人员进入后唤醒主控完成抓拍、AI 推理与上报，随即自动休眠。
+- **端侧 AI 推理与抓拍过滤**：内置 0.6 TOPS Neural-ART™ NPU，支持本地运行目标检测、姿态估计与实例分割模型，仅保留并上传命中目标的图像。
+- **可选红外夜视与自动昼夜切换（PIR+IR 版）**：集成光敏传感器、IR-CUT 双滤光片与 850nm 红外灯，暗光环境下自动切换为红外黑白成像。
+- **多通讯、多供电与 IP67 防护**：整机标配雨罩并达到 IP67 防护等级，提供 WiFi / 4G LTE Cat-1 / Wi-Fi HaLow 与电池仓 / USB-C 尾线（可搭配太阳能板）组合。
+- **Web UI 管理与生态兼容**：通过浏览器完成实时预览、运动检测调参、昼夜切换、MQTT / Webhook 上报与模型热替换，软件与生态与标准版 NE301 通用。
+
+### 型号系列
+
+NE301 PIR 系列提供 **PIR 版**与 **PIR+IR 版**两款型号，共享同一主控、固件体系与 Web 控制台：
+
+| 型号 | 人体感应 | 夜间成像 | 文档入口 |
 |:---|:---|:---|:---|
-| **PIR 版** | 内置 PIR | 补光灯闪光 | 白天为主，或现场有照明 |
-| **PIR+IR 版** | 内置 PIR | 红外夜视，昼夜自动切换 | 夜间也要拍清目标 |
-
-两个型号与 NE301 标准版使用同一颗主控、同一套固件和同一个网页控制台；WiFi、Cat-1、Wi-Fi HaLow 通讯和电池仓、尾线加太阳能供电的组合，在两个型号上同样适用——PIR 系列不是新的通讯或供电版本。
-
-## 价值与应用
-
-### 1. PIR 触发抓拍，延长续航，少跑现场换电
-
-设备平时处于休眠，不拍摄、不联网，耗电降到最低。有人走进探测范围，PIR 先唤醒设备，设备完成「抓拍 → 端侧识别 → 上传结果」再回到休眠；没有人来，设备一直睡着。标准版按固定间隔或远程指令拍摄，没有事件也在开机、拍摄、传输——同样的电池，省下的就是这些无效开销。
-
-### 2. AI 端侧模型过滤，聚焦有效的图片分析
-
-抓拍后先在设备上完成识别。开启 AI 抓拍过滤后，只有识别到指定目标、且置信度达到阈值的照片才会保存和上传，没命中的当场丢弃。过滤在本地完成，不占上传流量和平台存储；传到平台上的每一张图都带着目标，分析从「翻一堆空图」变成「直接看结果」。检测、姿态、实例分割三类模型任务都支持按目标类型过滤。
-
-### 3. IR 让夜晚也能拍到清晰图片（PIR+IR 版）
-
-PIR 负责发现人，IR 负责照亮人。光敏实时测量环境亮度，天黑后自动移开 IR-CUT 滤光片、点亮 850nm 红外灯，画面从彩色切到红外黑白——不依赖现场照明，也不需要人工干预。红外光人眼几乎看不见（暗处近距离才见微弱红点），补光过程不易被察觉。配置方法见 [PIR+IR 版](./3-pir-ir-version.md)。
-
-### 4. 从被动的抓拍转向主动的精准抓拍
-
-标准版的抓拍是被动等：到点就拍，有没有目标都在拍，大部分照片是空图，分析要在拍摄之后靠人工翻图完成。PIR 系列把它反过来：PIR 决定「什么时候拍」，AI 决定「拍到的有没有用」，两关都过的照片才会送到你面前——抓拍从产生数据，变成直接产出可用的结果。
-
-### 典型场景
-
-| 场景 | 推荐型号 | 原因 |
-|:---|:---|:---|
-| 园区周界、果园防盗 | PIR+IR 版 | 事件多发生在夜间 |
-| 机房、机柜防撬 | PIR 版 | 现场有照明 |
-| 仓库出入口 | PIR 版 | 室内，白天有照明 |
-| 野外生态监测 | 按是否需要夜间画面选 | 触发少，适合电池供电 |
-
-## 与 NE301 标准版的区别
-
-区别在于谁决定什么时候拍。
-
-| | NE301 标准版 | NE301 PIR 系列 |
-|:---|:---|:---|
-| 触发方式 | 按固定间隔拍，或由远程指令拍 | 人进入探测范围才拍 |
-| 没有事件时 | 照样拍 | 保持休眠，不拍 |
-| 人体感应 | 需要外接 PIR 模块 | 内置，出厂已调好 |
-| 夜间 | 补光灯 | PIR 版：补光灯；PIR+IR 版：红外夜视 |
-
-## 型号与选型
-
-### 两个型号怎么选
-
-回答三个问题：
-
-1. **夜里要不要拍清目标？** 要，选 PIR+IR 版；不要，或现场有照明，选 PIR 版。
-2. **触发有多频繁？** 触发少，用电池仓版；触发多，用尾线版配太阳能板。
-3. **现场有没有网络覆盖？** 近距离用 WiFi；距离远、障碍多用 Wi-Fi HaLow；没有网关用 Cat-1。
-
-选配 Wi-Fi HaLow 或 Cat-1 通讯模块的机型带外置天线：
-
-<div align="center">
-  <img src="https://resources.camthink.ai/wiki/wiki/img/neoeyes-ne301-pir-series/overview/ne301-pir-with-antenna.webp" alt="NE301 PIR 系列整机，Wi-Fi HaLow 或 Cat-1 机型的天线形态" width="36%" />
-</div>
-
-### PIR 版的两个镜头
-
-PIR 版的拍摄镜头有两个 SKU，PIR 探测范围相同：
-
-| 镜头 | 水平视角 | 适合 |
-|:---|:---|:---|
-| 88° | 88° | 监控一条通道或一个门口，需要看得更远 |
-| 137° | 137° | 监控一片开阔区域，需要看得更宽 |
-
-PIR 的探测范围是水平 120°，比 88° 镜头的画面宽：两侧的目标会触发抓拍，但可能不在画面里；137° 镜头在水平方向能覆盖整个探测范围。探测距离和安装位置见 [PIR 版](./2-pir-version.md)。
-
-### 怎么确认自己的型号
-
-打开设备网页，进入 **设备信息**，看 **硬件版本** 一栏：
-
-| 硬件版本 | 型号 |
-|:---|:---|
-| 带 `IR` 标识，如 `1.3-ir` | PIR+IR 版 |
-| 不带 `IR` | PIR 版 |
-
-<div align="center">
-  <img src="https://resources.camthink.ai/wiki/wiki/img/neoeyes-ne301-pir-series/overview/device-information.png" alt="设备信息页的 Hardware Version 一栏显示 1.3-ir" width="60%" />
-</div>
-
-进入网页的方法见 [快速入门](./1-quick-start.md)。
+| **NE301 PIR 版** | 内置 PIR 传感器（120° 菲涅尔透镜） | 白光补光灯闪光 | [PIR 版指南](./2-pir-version.md) |
+| **NE301 PIR+IR 版** | 内置 PIR 传感器（120° 菲涅尔透镜） | 850nm 红外夜视（昼夜自动切换） | [PIR+IR 版指南](./3-pir-ir-version.md) |
 
 ## 产品规格
 
-PIR 系列的主控、存储、通讯、供电与 NE301 标准版相同，完整规格见 [NE301 系列产品概述](../neoeyes-ne301-series/overview)。下表只列 PIR 系列特有的部分：
+NE301 PIR 系列整机核心规格如下，共性规格已合并标注；主板级详尽接口参数见 [NE301 系列产品概述](../neoeyes-ne301-series/overview)。
 
-| 项目 | PIR 版 | PIR+IR 版 |
-|:---|:---|:---|
-| 人体感应 | 被动红外（PIR），内置；灵敏度 1~100 级，4 个场景预设 | 同 PIR 版 |
-| 探测范围 | 水平 120°，壁挂 2 米高正前方约 10 米，[分方向详表见 PIR 版](./2-pir-version.md) | 同 PIR 版 |
-| 夜间成像 | 补光灯闪光：常关 / 常开 / 自定义时段，亮度可调 | 红外夜视（850nm）：昼夜自动切换，红外灯强度可调 |
-| 拍摄镜头 | 88° 或 137° | 待确认 |
+<table>
+  <thead>
+    <tr>
+      <th>分类</th>
+      <th>项目</th>
+      <th>NE301 PIR 版</th>
+      <th>NE301 PIR+IR 版</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowSpan="5">核心平台</td>
+      <td>主控 / MCU</td>
+      <td colSpan="2">STM32N6（Cortex-M55 @ 800 MHz，Arm Helium）+ STM32U0 低功耗电源管理</td>
+    </tr>
+    <tr>
+      <td>AI 算力</td>
+      <td colSpan="2">Neural-ART™ 加速器 @ 1 GHz，600 GOPS（0.6 TOPS），能效 3 TOPS/W</td>
+    </tr>
+    <tr>
+      <td>内存与存储</td>
+      <td colSpan="2">4.2 MB SRAM / 64 MB PSRAM / 128 MB HyperFlash；支持 Micro SD（TF）卡扩展</td>
+    </tr>
+    <tr>
+      <td>视频编码</td>
+      <td colSpan="2">H.264 与 JPEG 硬件编码，最高支持 1080p@30 fps</td>
+    </tr>
+    <tr>
+      <td>固件要求</td>
+      <td colSpan="2">v4.3.2 及以上（出厂预装）</td>
+    </tr>
+    <tr>
+      <td rowSpan="4">传感与成像</td>
+      <td>人体感应（PIR）</td>
+      <td colSpan="2">内置抗干扰型被动红外传感器 + 黑色防水菲涅尔透镜；灵敏度 1–100 级，4 个场景预设</td>
+    </tr>
+    <tr>
+      <td>PIR 探测范围</td>
+      <td colSpan="2">水平 120°，壁挂 2 m 正前方约 10 m，吸顶 3 m 半径约 5 m（详表见 <a href="./pir-version">PIR 版指南</a>）</td>
+    </tr>
+    <tr>
+      <td>拍摄镜头</td>
+      <td>137°（WiFi 版）/ 88°（4G LTE Cat-1、Wi-Fi HaLow 版）</td>
+      <td>待确认</td>
+    </tr>
+    <tr>
+      <td>夜间成像</td>
+      <td>白光补光灯闪光（常关 / 常开 / 自定义时段，亮度 0–100 可调）</td>
+      <td>850nm 红外夜视 + IR-CUT 双滤光片 + 光敏自动昼夜切换（红外强度 0–100，默认 50；近距 1–5 m）</td>
+    </tr>
+    <tr>
+      <td rowSpan="3">通讯与供电</td>
+      <td>无线通讯</td>
+      <td colSpan="2">WiFi 6 / BLE；可选配 4G LTE Cat-1（全球 / 北美）或 Wi-Fi HaLow（802.11ah）</td>
+    </tr>
+    <tr>
+      <td>供电方案</td>
+      <td colSpan="2">电池仓版（4 节 AA 电池，无尾线）或 USB-C 尾线版（DC 5 V，室外高频推荐搭配太阳能板）</td>
+    </tr>
+    <tr>
+      <td>音频</td>
+      <td colSpan="2">不支持（无麦克风与扬声器）</td>
+    </tr>
+    <tr>
+      <td rowSpan="3">结构与环境</td>
+      <td>外壳形态</td>
+      <td colSpan="2">全系标配雨罩；4G LTE Cat-1 与 Wi-Fi HaLow 版本标配外置天线</td>
+    </tr>
+    <tr>
+      <td>防护等级</td>
+      <td colSpan="2">IP67</td>
+    </tr>
+    <tr>
+      <td>尺寸 / 重量 / 工作温度</td>
+      <td colSpan="2">以正式数据手册为准</td>
+    </tr>
+  </tbody>
+</table>
 
-:::note 规格待补充
-PIR 系列的尺寸、重量、防护等级和工作温度以正式数据手册为准，本文暂不列出。
-:::
+> 固件版本可在设备 Web 控制台 **系统设置 → 固件升级** 查看；主板管脚与扩展接口完整规格请参阅 [NE301 系列产品概述](../neoeyes-ne301-series/overview)。
 
-固件要求 **v4.3.2 及以上**（APP 4.3.2、Web 1.5.1.0、WiFi 2.17.6.83、WakeCore 0.2.7.6），新设备出厂已预装。固件版本在 **系统设置 → 固件升级** 里查看。
+## 性能与边缘 AI
 
-## 文档指南
+### PIR 低功耗唤醒
 
-| 我想做什么 | 去哪里 |
-|:---|:---|
-| 第一次开机和配置 | [快速入门](./1-quick-start.md) |
-| 调触发距离、防误触发、装在哪里 | [PIR 版](./2-pir-version.md) |
-| 用红外夜视、配昼夜切换和红外灯 | [PIR+IR 版](./3-pir-ir-version.md) |
-| 联网、固件升级、接 MQTT、训练模型 | [NE301 系列文档](../neoeyes-ne301-series/overview) |
+设备平时关闭主控、相机与无线链路，仅由 STM32U0 低功耗域协同内置 PIR 传感器监听人体热源变化；亦支持 IO 电平、定时或远程控制唤醒。为适应室外复杂环境，系统提供抗干扰脉冲窗口（2–8 秒 / 1–4 次）与忽略时间（0.5–8 秒）调节，且 v4.3.2 起默认允许实时预览期间触发抓拍，完整调参方法见 [PIR 版指南](./2-pir-version.md)。
 
-## 技术支持与社区
+### 边缘 AI 计算与过滤
+
+设备出厂预置 YOLOv8 Nano（COCO 80 类目标检测），并支持通过 Web 控制台热替换自定义模型。配合 v4.3.2 新增的 **AI 抓拍过滤**（**抓拍设置 → 推理配置**），设备可对目标检测、姿态估计、实例分割三类模型按指定标签与置信度阈值进行筛选，未命中目标的抓拍直接丢弃且不产生记录，命中结果通过 MQTT / MQTTS / Webhook 上报或缓存至 Micro SD 卡。
+
+## 硬件与选型
+
+NE301 PIR 系列沿用标准版紧凑壳体与模块化通讯平台，出厂统一配备雨罩与前置 PIR 光学组件，并按部署环境划分 SKU。
+
+### SKU 选型矩阵（NE301 PIR）
+
+NE301 PIR 版共提供 **8 款 SKU**（4 种通讯方案 × 2 种供电形态），**全系标配雨罩**：
+
+<table>
+  <thead>
+    <tr>
+      <th>部署场景</th>
+      <th>通讯方案</th>
+      <th>镜头与天线</th>
+      <th>可选供电版本</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>室内与近场</td>
+      <td>WiFi</td>
+      <td>137° · 无外置天线</td>
+      <td>电池仓版（中低频、无布线）<br />USB-C 尾线版（高频触发）</td>
+    </tr>
+    <tr>
+      <td rowSpan="3">室外与中远场</td>
+      <td>4G LTE Cat-1（全球）</td>
+      <td rowSpan="3">88° · 外置天线</td>
+      <td rowSpan="3">电池仓版（中低频）<br />USB-C 尾线版（高频，推荐搭太阳能板）</td>
+    </tr>
+    <tr>
+      <td>4G LTE Cat-1（北美）</td>
+    </tr>
+    <tr>
+      <td>Wi-Fi HaLow</td>
+    </tr>
+  </tbody>
+</table>
+
+- **镜头与视场**：88° 镜头（4G LTE Cat-1 / Wi-Fi HaLow）中远距离成像更清晰，但水平视角窄于 120° PIR 探测角，极边缘触发的目标可能不在画面内；137° 镜头（WiFi）可完整覆盖 120° PIR 区域。
+- **通讯与供电**：4G LTE Cat-1 取消内置 PCB 天线并标配外置天线，Wi-Fi HaLow 需配合 HaLow 网关使用；**USB-C 尾线为 NE301 PIR 专属选项**，室外高频触发点位推荐搭配太阳能板供电。
+- **版本说明**：上表对应 NE301 PIR 版；NE301 PIR+IR 版正式 SKU 组合将在定型发布后同步更新。
+
+## 产品应用
+
+NeoEyes NE301 PIR 系列结合低功耗人体感应与端侧 AI 过滤，适用于无市电或低带宽条件下的事件触发视觉监测。
+
+### 户外安防与野外监测
+
+<div className="scenario-overview" style={{ display: "flex", gap: "16px", alignItems: "center", marginBottom: "20px", flexWrap: "wrap" }}>
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/applications/app-outdoor-overview.webp" alt="户外安防与野外监测应用概述" style={{ width: "260px", maxWidth: "100%", borderRadius: "8px" }} />
+  <p style={{ flex: "1", margin: 0, lineHeight: 1.6 }}>
+    面向无市电与无有线网络的户外点位，设备平时深度休眠、仅在目标触发时唤醒抓拍，结合可选红外夜视与蜂窝/HaLow 回传实现长期无人值守。
+  </p>
+</div>
+
+<ApplicationScenarios
+  imagePosition="left"
+  maxDescriptionLines={8}
+  categories={[
+    {
+      title: "应用示例",
+      items: [
+        {
+          title: "园区周界与果园防盗",
+          description: "暗光环境下自动启用 850nm 红外夜视，通过端侧人形过滤屏蔽枝叶与小动物误报，即时推送异常入侵告警。",
+          image: "https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/applications/app-perimeter-orchard.webp",
+          imageAlt: "园区周界与果园防盗示意"
+        },
+        {
+          title: "野外生态与农林监测",
+          description: "针对稀疏触发的林地与农田，依托长续航电池值守与本地目标过滤，仅上传有效观测画面，显著降低空拍与流量消耗。",
+          image: "https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/applications/app-wildlife-field.webp",
+          imageAlt: "野外生态与农林监测示意"
+        }
+      ]
+    }
+  ]}
+/>
+
+### 室内通道与资产防护
+
+<div className="scenario-overview" style={{ display: "flex", gap: "16px", alignItems: "center", marginBottom: "20px", flexWrap: "wrap" }}>
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/applications/app-indoor-overview.webp" alt="室内通道与资产防护应用概述" style={{ width: "260px", maxWidth: "100%", borderRadius: "8px" }} />
+  <p style={{ flex: "1", margin: 0, lineHeight: 1.6 }}>
+    无需额外布线改造，通过广角覆盖与内置 PIR 精准捕捉室内关键点位的人员活动，将有效事件实时上报至业务平台。
+  </p>
+</div>
+
+<ApplicationScenarios
+  imagePosition="left"
+  maxDescriptionLines={8}
+  categories={[
+    {
+      title: "应用示例",
+      items: [
+        {
+          title: "机房与机柜防护",
+          description: "免布线部署于机房与弱电间，人员靠近机柜时瞬间唤醒抓拍并经 MQTT / Webhook 推送告警，兼顾隐蔽与低带宽。",
+          image: "https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/applications/app-server-room.webp",
+          imageAlt: "机房与机柜防护示意"
+        },
+        {
+          title: "仓库与通道出入口",
+          description: "覆盖仓库走廊、物资门禁与装卸通道，精准记录人员进出事件；高频通行点位可灵活选用有线持续供电。",
+          image: "https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/applications/app-warehouse-corridor.webp",
+          imageAlt: "仓库与通道出入口示意"
+        }
+      ]
+    }
+  ]}
+/>
+
+## 产品资源
+
+### 产品教程
+
+- [快速入门](./1-quick-start.md)：20 分钟完成开箱上电、登录 Web 控制台、开启运动检测与首次抓拍验证。
+- [PIR 版指南](./2-pir-version.md)：安装位置、探测范围详表、运动检测调参、夜间补光、IO 触发与 AI 抓拍过滤。
+- [PIR+IR 版指南](./3-pir-ir-version.md)：红外夜视硬件、光敏昼夜切换、红外灯预设、夜间有效范围与排查。
+- [NE301 系列产品概述](../neoeyes-ne301-series/overview)：主板硬件规格、可换通讯模块、安装支架与开发者资源。
+- [NE301 快速开始](../neoeyes-ne301-series/quick-start)：完整 Web UI 八大模块功能、MQTT / Webhook 上报与 OTA 升级说明。
+
+## 技术支持
 
 <SupportGrid />
 
 <!-- 编写说明（不发布）：
-1. 2026-12-16 按用户反馈重构（概述过载、内容重复、与型号页分工不清、内容不够有效）。分工规则：本页只留「买前判断」需要的信息——定位、与标准版区别、选型、价值、规格速查、入口；探测范围数字、安装注意事项、夜间配置的操作细节的家在两个型号页，本页最多留一行加链接。据此删除了原「硬件与安装」节（与 PIR Version 第 2 节重复），「固件要求」节并入产品规格末尾。
-2. 去重记录：探测范围数字原来在价值 1、产品规格、PIR Version 三处，现在详表只在 PIR Version 2.1，本页规格表留一行速查；「被动变主动」由区别表和价值 4 讲，价值 4 不再展开；850nm、红点现象只在 PIR+IR Version，价值 3 不再重复；镜头 SKU 表只在选型一节，PIR Version 第 1 节不再重复。
-3. 规格表只列有依据的行。尺寸、重量、防护等级、工作温度没有 PIR/IR 版的公开资料，没有照抄标准版（77×77×48mm、−20~50°C、IP67）。PIR+IR 版是否也有 88°/137° 两个镜头 SKU 未确认（IR 镜头受 IR-CUT 干涉约束），表中标待确认。
-4. 镜头对焦距离（88° 为 3m、137° 为 2m）来自 NE301 标准版的口径，PIR 版是否相同待确认，未写。
-5. 典型场景表是按需求文档的目标场景和「夜间」这一条件推出来的对应关系，待市场确认。
-6. 整机图（2026-12-15 加入）：首图来自近景渲染图 untitled.6473.png，天线形态图来自带天线渲染图 untitled.6449.png（俯视角一张与它近似重复，未使用）；透明背景，按透明通道裁边、长边缩到 1600、转 WebP（质量 95），清单见 .ct-wiki-review/9-ne301-pir-series/image-manifest.md。三张原图的面板器件完全相同，单看图分不出是 PIR 版还是 PIR+IR 版，所以图注和 alt 只写系列名和位置，不写型号。还没有实物照片。
-7. 「选配 Wi-Fi HaLow 或 Cat-1 的机型带外置天线」依据独立站 SKU 划分（WiFi 无天线，Cat-1 / HaLow 有天线）。
-8. 「价值与应用」的四点标题是用户给定的原话，不要改写。2026-12-16 用户反馈四段正文「空白无比」，已按源码事实写实：1=休眠/唤醒工作循环对比，2=端侧过滤机制与三类任务，3=光敏→IR-CUT→红外灯机制与近不可见特性，4=PIR 定时、AI 定有用的两道关。数字口径不变：续航、探测距离等仍不写进价值段（规格速查表已有链接）。
-9. 「检测、姿态、实例分割三类模型任务都支持按目标类型过滤」出自 v4.3.2 HTTP API（ai_filter 只对这三类生效）。
-10. 「怎么确认自己的型号」的截图（2026-12-16）：PIR+IR 真机（App 4.3.2.47，固件未定版）设备信息页实截，英文界面，只读未改配置；裁掉了 MAC/SN 行，固件定版后重截。
-11. 2026-12-16 用户定章节顺序：**价值与应用放最前，与标准版的区别放其后**（用户：先讲价值，用户才看区别）。当前顺序：定位/型号表 → 价值与应用 → 与标准版的区别 → 型号与选型 → 产品规格 → 文档指南 → 支持。
+1. 2026-12-17 按用户要求对齐 docs/5-neoeyes-ne301-series/0-overview.md 的整体章节结构与克制工程风格，并将「产品规格」与「SKU 选型矩阵」重构为带 rowSpan/colSpan 合并单元格的规范 HTML 表格，消除平铺重复。
+2. 8 款 SKU 数据依据《独立站 SKU 管理优化与 NE301-PIR 导入说明》；硬件与固件基线依据《NE301 PIR 版本》《NE301 IR 版本定制需求》《NE101/NE301-PIR/PIR+IR 需求设计》《NE301 固件 v4.3.2 新功能使用指南》。
+3. 内部板号、器件料号与电路信息（AM12-02-V1.3、ACS12-03-V1.1、ACS12-05-V1.0、NP624M-F、YY-023115-25 等）仅作编写溯源，不写入发布正文；PIR+IR 镜头视角、SKU 组合及整机尺寸/重量/工作温度暂保持待定口径。
+4. 首图来自 untitled.6449.png（ne301-pir-with-antenna.webp），设备信息截图来自 PIR+IR 真机 192.168.93.90（App 4.3.2.47），待固件定版后重截。
 -->

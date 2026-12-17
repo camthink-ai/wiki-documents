@@ -157,6 +157,29 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
       </div>
     </div>
 
+    {/* NE301 PIR */}
+    <div className="category-card">
+      <Link to="/docs/neoeyes-ne301-pir-series/overview" className="cat-header">
+        <img src="/img/home/hw/ne301-pir.webp" style={{height: '80px', pointerEvents: 'none'}} alt="NE301 PIR" />
+      </Link>
+      <div className="cat-body">
+        <div className="cat-title">NeoEyes NE301 PIR</div>
+        <div className="cat-desc">Low-power edge AI camera with built-in PIR motion sensing and optional 850nm infrared night vision for event-triggered capture.</div>
+        <div className="chip-row">
+          <span className="chip">Built-in PIR</span>
+          <span className="chip">850nm IR</span>
+          <span className="chip">IP67</span>
+          <span className="chip">Battery / Solar</span>
+        </div>
+        <div className="cat-links">
+          <Link to="/docs/neoeyes-ne301-pir-series/overview" className="cat-link-item">Overview</Link>
+          <Link to="/docs/neoeyes-ne301-pir-series/quick-start" className="cat-link-item">Quick Start</Link>
+          <Link to="/docs/neoeyes-ne301-pir-series/pir-version" className="cat-link-item">PIR Version</Link>
+          <Link to="/docs/neoeyes-ne301-pir-series/pir-ir-version" className="cat-link-item">PIR+IR Version</Link>
+        </div>
+      </div>
+    </div>
+
     {/* NE302 */}
     <div className="category-card">
       <Link to="/docs/neoeyes-ne302-series/ne302-overview" className="cat-header">
