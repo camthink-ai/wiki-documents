@@ -15,14 +15,14 @@ import SupportGrid from '@site/src/components/SupportGrid';
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/product/ne301-pir-with-antenna.webp" alt="NeoEyes NE301 PIR series camera (shown with external antenna)" width="24%" />
 </div>
 
-The NeoEyes NE301 PIR series is a dual-MCU edge AI camera built on the STM32N6 processor and STM32U0 low-power controller, delivering 0.6 TOPS of on-device AI compute. Compared with the standard NE301, this series integrates a passive infrared (PIR) sensor and a black waterproof Fresnel lens directly into the front enclosure, targeting **motion-triggered wake-up capture** and **close-range night illumination (with optional 850nm infrared night vision)**. All variants ship with a standard **rain shield**, support WiFi, 4G LTE Cat-1, and Wi-Fi HaLow connectivity, and offer battery-bay or USB-C power-tail (solar-ready) power options while sharing the same mainboard platform, firmware, and web console as the standard NE301.
+The NeoEyes NE301 PIR series is a dual-MCU edge AI camera built on the STM32N6 processor and STM32U0 low-power controller, delivering 0.6 TOPS of on-device AI compute. Compared with the standard NE301, this series integrates a passive infrared (PIR) sensor and a black waterproof Fresnel lens directly into the front enclosure, targeting **motion-triggered wake-up capture** and **close-range night illumination (with optional 850nm infrared night vision)**. All variants ship with a standard **rain shield**, support Wi-Fi, 4G LTE Cat-1, and Wi-Fi HaLow connectivity, and offer battery-bay or USB-C power-tail (solar-ready) power options while sharing the same mainboard platform, firmware, and web console as the standard NE301.
 
 ### Key Capabilities
 
 - **Low-power PIR wake-up**: Stays in deep sleep with only the built-in PIR sensor active; wakes the main controller upon human entry to capture, infer, report, and return to sleep.
 - **On-device AI inference and filtering**: Powered by a 0.6 TOPS Neural-ART™ NPU running local object detection, pose estimation, and instance segmentation models so only matching frames are retained and uploaded.
 - **Optional infrared night vision and auto day/night switch (PIR+IR)**: Integrates an ambient light sensor, IR-CUT dual filter, and 850nm IR LED to switch automatically to monochrome infrared imaging in the dark.
-- **Flexible connectivity, power, and IP67 protection**: Sealed to IP67 with a standard rain shield, pairing WiFi, 4G LTE Cat-1, or Wi-Fi HaLow with a battery bay or USB-C power tail (solar-ready).
+- **Flexible connectivity, power, and IP67 protection**: Sealed to IP67 with a standard rain shield, pairing Wi-Fi, 4G LTE Cat-1, or Wi-Fi HaLow with a battery bay or USB-C power tail (solar-ready).
 - **Web UI management and open ecosystem**: Browser-based preview, motion tuning, day/night configuration, MQTT/Webhook reporting, and hot-swappable models compatible with the standard NE301 toolchain.
 
 ### Model Series
@@ -72,38 +72,38 @@ Key specifications of the NE301 PIR series are grouped below with shared specifi
     <tr>
       <td rowSpan="4">Sensing &amp; Imaging</td>
       <td>Human Sensing (PIR)</td>
-      <td colSpan="2">Built-in anti-interference passive infrared sensor + black waterproof Fresnel lens; sensitivity levels 1–100, 4 scene presets</td>
+      <td colSpan="2">Built-in anti-interference passive infrared sensor + black waterproof Fresnel lens; sensitivity 1–100%, 4 scene presets</td>
     </tr>
     <tr>
       <td>PIR Detection Range</td>
       <td colSpan="2">120° horizontal; approx. 10 m straight ahead at 2 m wall mount, approx. 5 m radius at 3 m ceiling mount (see <a href="./pir-version">PIR Version Guide</a>)</td>
     </tr>
     <tr>
-      <td>Capture Lens</td>
-      <td colSpan="2">137° (WiFi) / 88° (4G LTE Cat-1, Wi-Fi HaLow)</td>
+      <td>Sensor &amp; Lens</td>
+      <td colSpan="2">OS04C10 (4MP); 137° (Wi-Fi) / 88° (4G LTE Cat-1, Wi-Fi HaLow)</td>
     </tr>
     <tr>
       <td>Night Imaging</td>
       <td>White fill-light flash (Always off / Always on / Custom schedule; brightness 0–100)</td>
-      <td>850nm infrared night vision + IR-CUT dual filter + light-sensor auto day/night switch (IR intensity 0–100, default 50; 1–5 m close range)</td>
+      <td>850nm infrared night vision + IR-CUT dual filter + light-sensor auto day/night switch (IR intensity 0–100, default 50; 1–3 m dark / 5 m+ low light)</td>
     </tr>
     <tr>
-      <td rowSpan="3">Connectivity &amp; Power</td>
+      <td rowSpan="2">Connectivity &amp; Power</td>
       <td>Wireless</td>
-      <td colSpan="2">WiFi 6 / BLE; optional 4G LTE Cat-1 (Global / North America) or Wi-Fi HaLow (802.11ah)</td>
+      <td colSpan="2">Wi-Fi 6 / BLE; optional 4G LTE Cat-1 (Global / North America) or Wi-Fi HaLow (802.11ah)</td>
     </tr>
     <tr>
       <td>Power Options</td>
       <td colSpan="2">Battery bay (4× AA batteries, no cable) or USB-C power tail (DC 5 V; solar panel recommended for high-frequency outdoor use)</td>
     </tr>
     <tr>
-      <td>Audio</td>
-      <td colSpan="2">Not supported (no microphone or speaker)</td>
-    </tr>
-    <tr>
-      <td rowSpan="3">Mechanical &amp; Environmental</td>
+      <td rowSpan="4">Hardware &amp; Environmental</td>
       <td>Form Factor</td>
       <td colSpan="2">Rain shield included across all SKUs; external antenna included on 4G LTE Cat-1 and Wi-Fi HaLow SKUs</td>
+    </tr>
+    <tr>
+      <td>Audio</td>
+      <td colSpan="2">Not supported (no microphone or speaker)</td>
     </tr>
     <tr>
       <td>Ingress Protection</td>
@@ -148,8 +148,8 @@ Both **NE301 PIR** and **NE301 PIR+IR** share the same **8 SKU configurations** 
   <tbody>
     <tr>
       <td>Indoor &amp; Near-Field</td>
-      <td>WiFi</td>
-      <td>137° · Internal</td>
+      <td>Wi-Fi</td>
+      <td>137° · Internal antenna</td>
       <td>Battery bay (low/medium, wire-free)<br />USB-C power tail (high frequency)</td>
     </tr>
     <tr>
@@ -167,7 +167,7 @@ Both **NE301 PIR** and **NE301 PIR+IR** share the same **8 SKU configurations** 
   </tbody>
 </table>
 
-- **Lens & FOV**: The 88° lens (4G LTE Cat-1 / Wi-Fi HaLow) delivers sharper mid- and far-field detail, though it is narrower than the 120° PIR cone (triggers at the far edges may fall outside the camera frame); the 137° lens (WiFi) covers the entire 120° PIR zone.
+- **Lens & FOV**: The 88° lens (4G LTE Cat-1 / Wi-Fi HaLow) delivers sharper mid- and far-field detail, though it is narrower than the 120° PIR cone (triggers at the far edges may fall outside the camera frame); the 137° lens (Wi-Fi) covers the entire 120° PIR zone.
 - **Connectivity & power**: 4G LTE Cat-1 omits the internal PCB antenna in favor of the external antenna, while Wi-Fi HaLow requires a HaLow gateway. The **USB-C power tail is exclusive to the NE301 PIR series**; pairing it with an optional solar panel is recommended for high-frequency outdoor sites.
 
 ## Applications

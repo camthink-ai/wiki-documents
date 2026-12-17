@@ -98,7 +98,7 @@ The PIR model uses a white fill light at night that flashes during each wake-up 
 | Always on | Flashes on every wake-up capture (including daytime) | Unconditional fill light without time schedules |
 | Custom | Flashes only during the configured time window (default `18:00–06:00`) | Night illumination without daytime flashes |
 
-When `Always on` or `Custom` is selected, adjust **Flash Brightness** (`0–100`) below; higher values illuminate farther at higher power consumption. Enabling **Use as fill light while awake** keeps the fill light on continuously while the device is awake (awake captures no longer flash, while sleep-wakeup captures still flash).
+When `Always on` or `Custom` is selected, adjust **Flash Brightness** (`0–100`) below; higher values illuminate farther at higher power consumption. Enabling **Use as fill light while awake** keeps the fill light on continuously while the device is active or streaming preview (active captures no longer flash, while sleep-wakeup captures still flash).
 
 ## 5. IO Signal Trigger
 

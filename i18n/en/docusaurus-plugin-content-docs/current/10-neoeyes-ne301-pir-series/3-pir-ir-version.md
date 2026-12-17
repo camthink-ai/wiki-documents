@@ -15,7 +15,7 @@ The PIR+IR model replaces the PIR model's white fill light with an infrared ligh
 | Component | Role |
 |:---|:---|
 | IR light | Emits 850nm infrared light at night for illumination |
-| Photoresistor (light sensor) | Measures ambient brightness in real time for automatic day/night switching |
+| Ambient light sensor | Measures ambient illuminance in real time for automatic day/night switching |
 | IR-CUT dual filter | Blocks infrared during the day for accurate color and retracts at night to pass infrared light |
 
 <div align="center">
@@ -37,7 +37,7 @@ The PIR+IR model replaces the PIR model's white fill light with an infrared ligh
 | Always day (color) | Always outputs color images (**factory default**) |
 | Always night (grayscale) | Always outputs infrared black-and-white images with the IR light enabled |
 | Custom time range | Uses night mode during the configured period and day mode outside it |
-| Adaptive by brightness | Switches automatically based on the configured brightness detection source |
+| Adaptive by brightness | Reads ambient illuminance from the front-left light sensor and switches automatically |
 
 > The factory default is `Always day (color)`, which does not switch to infrared night vision after dark; follow Section 2.1 or Section 2.2 to enable night vision.
 

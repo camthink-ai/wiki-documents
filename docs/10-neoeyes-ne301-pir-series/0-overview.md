@@ -15,14 +15,14 @@ import SupportGrid from '@site/src/components/SupportGrid';
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/product/ne301-pir-with-antenna.webp" alt="NE301 PIR 系列整机（图为选配外置天线形态）" width="24%" />
 </div>
 
-NeoEyes NE301 PIR 系列是基于 STM32N6 MCU 与 STM32U0 低功耗电源管理芯片的双核边缘 AI 智能相机，具备 0.6 TOPS 端侧算力。相比标准版 NE301，本系列在整机前盖出厂集成被动红外（PIR）传感器与黑色防水菲涅尔透镜，并针对**人体触发唤醒抓拍**与**夜间近场补光（可选 850nm 红外夜视）**进行专项设计；整机标配**雨罩**，支持 WiFi、4G LTE Cat-1、Wi-Fi HaLow 通讯与电池仓 / USB-C 尾线（可搭配太阳能板）供电，主控、固件及 Web 控制台与 NE301 标准版保持一致。
+NeoEyes NE301 PIR 系列是基于 STM32N6 MCU 与 STM32U0 低功耗电源管理芯片的双核边缘 AI 智能相机，具备 0.6 TOPS 端侧算力。相比标准版 NE301，本系列在整机前盖出厂集成被动红外（PIR）传感器与黑色防水菲涅尔透镜，并针对**人体触发唤醒抓拍**与**夜间近场补光（可选 850nm 红外夜视）**进行专项设计；整机标配**雨罩**，支持 Wi-Fi、4G LTE Cat-1、Wi-Fi HaLow 通讯与电池仓 / USB-C 尾线（可搭配太阳能板）供电，主控、固件及 Web 控制台与 NE301 标准版保持一致。
 
 ### 核心能力
 
 - **PIR 低功耗触发唤醒**：休眠期仅由内置 PIR 传感器独立值守，检测到人员进入后唤醒主控完成抓拍、AI 推理与上报，随即自动休眠。
 - **端侧 AI 推理与抓拍过滤**：内置 0.6 TOPS Neural-ART™ NPU，支持本地运行目标检测、姿态估计与实例分割模型，仅保留并上传命中目标的图像。
 - **可选红外夜视与自动昼夜切换（PIR+IR 版）**：集成光敏传感器、IR-CUT 双滤光片与 850nm 红外灯，暗光环境下自动切换为红外黑白成像。
-- **多通讯、多供电与 IP67 防护**：整机标配雨罩并达到 IP67 防护等级，提供 WiFi / 4G LTE Cat-1 / Wi-Fi HaLow 与电池仓 / USB-C 尾线（可搭配太阳能板）组合。
+- **多通讯、多供电与 IP67 防护**：整机标配雨罩并达到 IP67 防护等级，提供 Wi-Fi / 4G LTE Cat-1 / Wi-Fi HaLow 与电池仓 / USB-C 尾线（可搭配太阳能板）组合。
 - **Web UI 管理与生态兼容**：通过浏览器完成实时预览、运动检测调参、昼夜切换、MQTT / Webhook 上报与模型热替换，软件与生态与标准版 NE301 通用。
 
 ### 型号系列
@@ -72,38 +72,38 @@ NE301 PIR 系列整机核心规格如下，共性规格已合并标注；主板�
     <tr>
       <td rowSpan="4">传感与成像</td>
       <td>人体感应（PIR）</td>
-      <td colSpan="2">内置抗干扰型被动红外传感器 + 黑色防水菲涅尔透镜；灵敏度 1–100 级，4 个场景预设</td>
+      <td colSpan="2">内置抗干扰型被动红外传感器 + 黑色防水菲涅尔透镜；灵敏度 1–100%，4 个场景预设</td>
     </tr>
     <tr>
       <td>PIR 探测范围</td>
       <td colSpan="2">水平 120°，壁挂 2 m 正前方约 10 m，吸顶 3 m 半径约 5 m（详表见 <a href="./pir-version">PIR 版指南</a>）</td>
     </tr>
     <tr>
-      <td>拍摄镜头</td>
-      <td colSpan="2">137°（WiFi 版）/ 88°（4G LTE Cat-1、Wi-Fi HaLow 版）</td>
+      <td>图像传感器与镜头</td>
+      <td colSpan="2">OS04C10（4MP）；137°（Wi-Fi 版）/ 88°（4G LTE Cat-1、Wi-Fi HaLow 版）</td>
     </tr>
     <tr>
       <td>夜间成像</td>
       <td>白光补光灯闪光（常关 / 常开 / 自定义时段，亮度 0–100 可调）</td>
-      <td>850nm 红外夜视 + IR-CUT 双滤光片 + 光敏自动昼夜切换（红外强度 0–100，默认 50；近距 1–5 m）</td>
+      <td>850nm 红外夜视 + IR-CUT 双滤光片 + 光敏自动昼夜切换（红外强度 0–100，默认 50；全黑 1–3 m / 弱光 5 m+）</td>
     </tr>
     <tr>
-      <td rowSpan="3">通讯与供电</td>
+      <td rowSpan="2">通讯与供电</td>
       <td>无线通讯</td>
-      <td colSpan="2">WiFi 6 / BLE；可选配 4G LTE Cat-1（全球 / 北美）或 Wi-Fi HaLow（802.11ah）</td>
+      <td colSpan="2">Wi-Fi 6 / BLE；可选配 4G LTE Cat-1（全球 / 北美）或 Wi-Fi HaLow（802.11ah）</td>
     </tr>
     <tr>
       <td>供电方案</td>
       <td colSpan="2">电池仓版（4 节 AA 电池，无尾线）或 USB-C 尾线版（DC 5 V，室外高频推荐搭配太阳能板）</td>
     </tr>
     <tr>
-      <td>音频</td>
-      <td colSpan="2">不支持（无麦克风与扬声器）</td>
-    </tr>
-    <tr>
-      <td rowSpan="3">结构与环境</td>
+      <td rowSpan="4">硬件与环境</td>
       <td>外壳形态</td>
       <td colSpan="2">全系标配雨罩；4G LTE Cat-1 与 Wi-Fi HaLow 版本标配外置天线</td>
+    </tr>
+    <tr>
+      <td>音频</td>
+      <td colSpan="2">不支持（无麦克风与扬声器）</td>
     </tr>
     <tr>
       <td>防护等级</td>
@@ -148,7 +148,7 @@ NE301 PIR 系列沿用标准版紧凑壳体与模块化通讯平台，出厂统�
   <tbody>
     <tr>
       <td>室内与近场</td>
-      <td>WiFi</td>
+      <td>Wi-Fi</td>
       <td>137° · 无外置天线</td>
       <td>电池仓版（中低频、无布线）<br />USB-C 尾线版（高频触发）</td>
     </tr>
@@ -167,7 +167,7 @@ NE301 PIR 系列沿用标准版紧凑壳体与模块化通讯平台，出厂统�
   </tbody>
 </table>
 
-- **镜头与视场**：88° 镜头（4G LTE Cat-1 / Wi-Fi HaLow）中远距离成像更清晰，但水平视角窄于 120° PIR 探测角，极边缘触发的目标可能不在画面内；137° 镜头（WiFi）可完整覆盖 120° PIR 区域。
+- **镜头与视场**：88° 镜头（4G LTE Cat-1 / Wi-Fi HaLow）中远距离成像更清晰，但水平视角窄于 120° PIR 探测角，极边缘触发的目标可能不在画面内；137° 镜头（Wi-Fi）可完整覆盖 120° PIR 区域。
 - **通讯与供电**：4G LTE Cat-1 取消内置 PCB 天线并标配外置天线，Wi-Fi HaLow 需配合 HaLow 网关使用；**USB-C 尾线为 NE301 PIR 系列专属选项**，室外高频触发点位推荐搭配太阳能板供电。
 
 ## 产品应用
