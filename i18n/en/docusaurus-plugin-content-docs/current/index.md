@@ -338,7 +338,7 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
       </div>
     </Link>
     <Link to="/docs/neolinker/overview" className="platform-card">
-      <img src="/img/home/neolinker.png" alt="NeoLinker" />
+      <img src="https://resources.camthink.ai/wiki/img/neolinker/overview/neolinker.png" alt="NeoLinker" />
       <div>
         <h3>NeoLinker Provisioning Tool</h3>
         <p>A Windows desktop tool: discover NE-series cameras over BLE / softAP / LAN, provision them wizard-style, and keep exportable per-device receipts.</p>

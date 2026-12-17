@@ -47,7 +47,7 @@ Common form behavior:
 - The **Delivery preview** in the right-hand column shows the exact JSON that will be delivered, with secrets masked and a toggle to show values;
 - Switching modules within a session **keeps what you entered**; leaving the session discards anything not yet delivered — the app asks for confirmation first.
 
-<img src="/img/neolinker/config-modules-en.webp" alt="Config page — module list + delivery preview" />
+<img src="https://resources.camthink.ai/wiki/img/neolinker/user-guide/provision-device/config-modules-en.webp" alt="Config page — module list + delivery preview" />
 
 ## 4. Deliver
 
