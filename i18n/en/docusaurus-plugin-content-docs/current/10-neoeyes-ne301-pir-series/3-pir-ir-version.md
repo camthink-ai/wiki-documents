@@ -49,10 +49,6 @@ The PIR+IR model replaces the PIR model's white fill light with an infrared ligh
 
 The gap between the two thresholds provides hysteresis (**Enter night threshold** must stay below **Return to day threshold**): the unit enters night mode at or below `20` and returns to day mode at or above `80`, requiring 3 consecutive confirmations and holding each state for at least 15 seconds to suppress transient light spikes.
 
-:::note HTTP API note
-If configuring `Adaptive by brightness` via the HTTP API (`/api/v1/device/day-night/config`), keep the light sensor as the brightness source rather than switching to `ISP statistics`, which fails to evaluate ambient brightness during sleep-wakeup captures and falls back to day mode.
-:::
-
 ![Image Management day/night switching configuration](https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-ir-version/image-management-daynight.png)
 
 ### 2.2 Custom Time Range

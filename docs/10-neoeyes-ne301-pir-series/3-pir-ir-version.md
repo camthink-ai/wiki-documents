@@ -49,10 +49,6 @@ PIR+IR 版在 PIR 版的基础上将白光补光灯替换为红外灯板，其�
 
 两阈值之间构成防抖迟滞区间（**进入黑夜阈值**必须低于**回到白天阈值**）：亮度低于或等于`20`切入黑夜，高于或等于`80`切回白天；为避免瞬时光照引发误切，每次切换需连续 3 次检测确认，且单一状态至少保持 15 秒。
 
-:::note HTTP API 提示
-如通过 HTTP API（`/api/v1/device/day-night/config`）配置 `根据亮度自适应`，请保持使用光敏传感器作为亮度来源；若切为 `ISP 统计信息`，休眠唤醒抓拍期间将无法评估环境亮度而回退为白天模式。
-:::
-
 ![图像管理昼夜切换配置](https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-ir-version/image-management-daynight.png)
 
 ### 2.2 自定义时间段
