@@ -6,10 +6,6 @@ tags: [NE301 PIR, hardware components, hardware guide, capabilities]
 
 # Components Overview
 
-## Product Overview
-
-NeoEyes NE301 PIR is a low-power edge AI camera built for motion-triggered capture and close-range night illumination. Combining an `STM32N6` edge-compute processor with an `STM32U0` ultra-low-power controller, it delivers `0.6 TOPS` of on-device AI compute, interference-immune passive infrared (PIR) wake-up, standard `850nm` infrared night vision, `IP67` weatherproofing with a standard rain shield, and modular Wi-Fi, 4G LTE Cat-1, and Wi-Fi HaLow connectivity.
-
 ## Main Board Overview
 
 The mainboard adopts a dual-MCU low-power architecture integrating AI inference, wireless radios, local storage, night-vision optics drive, and modular sensor expansion interfaces:
