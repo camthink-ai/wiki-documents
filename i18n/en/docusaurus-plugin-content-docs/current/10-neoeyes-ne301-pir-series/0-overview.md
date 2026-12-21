@@ -5,6 +5,7 @@ tags: [NE301 PIR, AI Camera, Edge Computing, Product Overview, Model Selection]
 ---
 
 import ApplicationScenarios from '@site/src/components/ApplicationScenarios';
+import Link from '@docusaurus/Link';
 import SupportGrid from '@site/src/components/SupportGrid';
 
 # Product Information
@@ -27,7 +28,7 @@ The NeoEyes NE301 PIR is a dual-MCU edge AI camera built on the STM32N6 processo
 
 ## System Specifications
 
-Key specifications of the NeoEyes NE301 PIR are listed below. For full mainboard pinout and interface details, see the [NE301 series overview](../neoeyes-ne301-series/overview).
+Key specifications of the NeoEyes NE301 PIR are listed below. For full mainboard pinout and interface details, see the [NE301 series overview](../5-neoeyes-ne301-series/0-overview.md).
 
 <table>
   <thead>
@@ -49,7 +50,7 @@ Key specifications of the NeoEyes NE301 PIR are listed below. For full mainboard
     </tr>
     <tr>
       <td>Memory &amp; Storage</td>
-      <td>4.2 MB SRAM / 64 MB PSRAM / 128 MB HyperFlash; Micro SD (TF) card expansion</td>
+      <td>4.2 MB SRAM / 64 MB PSRAM / 128 MB Flash; Micro SD (TF) card expansion</td>
     </tr>
     <tr>
       <td>Video Codec</td>
@@ -66,7 +67,7 @@ Key specifications of the NeoEyes NE301 PIR are listed below. For full mainboard
     </tr>
     <tr>
       <td>PIR Detection Range</td>
-      <td>120° horizontal; approx. 10 m straight ahead at 2 m wall mount, approx. 5 m radius at 3 m ceiling mount (see <a href="./user-guide">User Guide</a>)</td>
+      <td>120° horizontal; approx. 10 m straight ahead at 2 m wall mount, approx. 5 m radius at 3 m ceiling mount (see <Link to="/docs/neoeyes-ne301-pir-series/user-guide">User Guide</Link>)</td>
     </tr>
     <tr>
       <td>Sensor &amp; Lens</td>
@@ -79,7 +80,7 @@ Key specifications of the NeoEyes NE301 PIR are listed below. For full mainboard
     <tr>
       <td rowSpan="2">Connectivity &amp; Power</td>
       <td>Wireless</td>
-      <td>Wi-Fi 6 / BLE; optional 4G LTE Cat-1 (Global / North America) or Wi-Fi HaLow (802.11ah)</td>
+      <td>Wi-Fi 6 / BLE*; optional 4G LTE Cat-1 (Global / North America) or Wi-Fi HaLow (802.11ah)</td>
     </tr>
     <tr>
       <td>Power Options</td>
@@ -105,7 +106,7 @@ Key specifications of the NeoEyes NE301 PIR are listed below. For full mainboard
   </tbody>
 </table>
 
-> Check the firmware version in the web console under **System Settings → Firmware Upgrade**. For PIR/IR board specifications and connector pinouts, see [Components Overview](./3-hardware-guide/0-components-overview.md) and [Hardware Connection](./3-hardware-guide/1-hardware-connection.md); for complete mainboard headers and peripheral interfaces, see the [NE301 series overview](../neoeyes-ne301-series/overview).
+> Check the firmware version in the web console under **System Settings → Firmware Upgrade**. For PIR/IR board specifications and connector pinouts, see [Components Overview](./3-hardware-guide/0-components-overview.md) and [Hardware Connection](./3-hardware-guide/1-hardware-connection.md); for complete mainboard headers and peripheral interfaces, see the [NE301 series overview](../5-neoeyes-ne301-series/0-overview.md).
 
 ## Performance & Edge AI
 
@@ -238,11 +239,9 @@ Combining low-power PIR sensing, standard 850nm infrared night vision, and on-de
 - Hardware Guide:
   - [Components Overview](./3-hardware-guide/0-components-overview.md)
   - [Hardware Connection](./3-hardware-guide/1-hardware-connection.md)
-- [NE301 series overview](../neoeyes-ne301-series/overview): Mainboard specifications, swappable modules, mounting brackets, and developer resources.
-- [NE301 Quick Start](../neoeyes-ne301-series/quick-start): Full walkthrough of Web UI modules, MQTT/Webhook reporting, and OTA upgrades.
+- [NE301 series overview](../5-neoeyes-ne301-series/0-overview.md): Mainboard specifications, swappable modules, mounting brackets, and developer resources.
+- [NE301 Quick Start](../5-neoeyes-ne301-series/1-quick-start.md): Full walkthrough of Web UI modules, MQTT/Webhook reporting, and OTA upgrades.
 
 ## Technical Support
 
 <SupportGrid />
-
-<!-- Author notes (not published): see the Chinese page for full provenance. Key points: restructured on 2026-12-17 to match docs/5-neoeyes-ne301-series/0-overview.md layout and engineering tone, with grouped HTML tables using rowSpan/colSpan to merge identical cells across models and SKUs; capture lens (137°/88°) and 8-SKU matrix apply to both PIR and PIR+IR per user confirmation on 2026-12-17; dimensions/weight/temp remain subject to final datasheet. -->

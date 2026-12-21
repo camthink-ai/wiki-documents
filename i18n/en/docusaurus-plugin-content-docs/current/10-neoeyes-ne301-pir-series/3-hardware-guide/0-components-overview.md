@@ -15,14 +15,14 @@ NeoEyes NE301 PIR is a low-power edge AI camera built for motion-triggered captu
 The mainboard adopts a dual-MCU low-power architecture integrating AI inference, wireless radios, local storage, night-vision optics drive, and modular sensor expansion interfaces:
 
 <div align="center">
-  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/hardware/ne301-pir-mainboard-overview-annotated.png" alt="NE301 PIR mainboard functional zones: 1 STM32N6 AI MCU, 2 STM32U0 low-power controller, 3 Wi-Fi 6 / BLE radio, 4 64 MB PSRAM and 128 MB Flash, 5 LED_BOARD headers, 6 CMOS-SENSOR CSI-2 connector, 7 USB Type-C port, 8 MicroSD slot" width="70%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/hardware/ne301-pir-mainboard-overview-annotated.png" alt="NE301 PIR mainboard functional zones: 1 STM32N6 AI MCU, 2 STM32U0 low-power controller, 3 Wi-Fi 6 / BLE* radio, 4 64 MB PSRAM and 128 MB Flash, 5 LED_BOARD headers, 6 CMOS-SENSOR CSI-2 connector, 7 USB Type-C port, 8 MicroSD slot" width="70%" />
 </div>
 
-> **① Edge AI & Host MCU (`STM32N6`)**　**② Low-Power Sleep Controller (`STM32U0`)**　**③ `2.4 GHz` Wi-Fi 6 / BLE Radio**　**④ `64 MB` PSRAM & `128 MB` Flash**　**⑤ `LED_BOARD` IR/Light Sockets (`J7` / `J9`)**　**⑥ `CMOS-SENSOR` MIPI CSI-2 Interface**　**⑦ `Type-C` Power & Debug Port**　**⑧ `MicroSD` Card Slot**
+> **① Edge AI & Host MCU (`STM32N6`)**　**② Low-Power Sleep Controller (`STM32U0`)**　**③ `2.4 GHz` Wi-Fi 6 / BLE* Radio**　**④ `64 MB` PSRAM & `128 MB` Flash**　**⑤ `LED_BOARD` IR/Light Sockets (`J7` / `J9`)**　**⑥ `CMOS-SENSOR` MIPI CSI-2 Interface**　**⑦ `Type-C` Power & Debug Port**　**⑧ `MicroSD` Card Slot**
 
 * **Edge Compute & Low-Power Control** – `STM32N6` (Arm® Cortex®-M55 up to `800 MHz` with `1 GHz` Neural-ART™ NPU delivering `600 GOPS` / `0.6 TOPS` at `3 TOPS/W`) handles imaging and AI inference, while the dedicated `STM32U0` manages sleep power rails and PIR wake-up interrupts.
 * **Memory & Local Storage** – `64 MB` external PSRAM and `128 MB` external Flash support model execution and firmware storage, paired with a `MicroSD` (TF) slot for local image caching.
-* **Wireless Connectivity** – Built-in `2.4 GHz` Wi-Fi 6 (IEEE 802.11 b/g/n/ax) and Bluetooth 5.4, plus modular expansion for 4G LTE Cat-1 (Global / North America) or Wi-Fi HaLow with a compact `8 mm` stack height (`~6 mm` lower than standard NE301) and external antennas.
+* **Wireless Connectivity** – Built-in `2.4 GHz` Wi-Fi 6 (IEEE 802.11 b/g/n/ax) and Bluetooth 5.4*, plus modular expansion for 4G LTE Cat-1 (Global / North America) or Wi-Fi HaLow with external antennas.
 * **Imaging & Night Vision** – Supports a `4 MP` low-power CMOS camera over MIPI CSI-2 paired with a `20 mm` pitch IR-CUT actuator and high-BFL filterless lenses (`137°` / `88°`); a front-mounted `850nm` IR lamp and ambient light board handles night illumination and auto day/night switching (no front indicator LED).
 * **PIR Wake-Up Sensing** – Front-mounted PIR sensor and black waterproof Fresnel lens monitor human thermal motion during deep sleep and trigger immediate wake-up via `STM32U0`.
 * **Control & Debug** – Side snapshot/wake-up button, reset button, USB Type-C power/debug port, `UART`, `ST-Link` debug interfaces, and a battery kill slide switch.
@@ -113,7 +113,7 @@ The front IR lamp and ambient light sensor board plugs vertically behind the opt
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/hardware/ne301-pir-ircut-module-annotated.png" alt="IR-CUT dual-filter module capabilities: 1 20 mm mounting ears, 2 day/night filter window, 3 electromagnetic actuator, 4 2-pin drive cable" style={{ width: '100%', borderRadius: '8px' }} />
 </div>
 
-- **IR Lamp & Light Sensor Board (Left)**: **①** Ambient light sensor (front-left window)　**②** High-power `850nm` IR LED (front-right window)　**③** Thermally enhanced lamp PCB　**④** `8.65 mm` vertical standoff headers (plug into `LED_BOARD`)
+- **IR Lamp & Light Sensor Board (Left)**: **①** Ambient light sensor (front-left window)　**②** High-power `850nm` IR LED (front-right window)　**③** Thermally enhanced lamp PCB　**④** vertical standoff headers (plug into `LED_BOARD`)
 - **`IR-CUT` Module (Right)**: **①** `20 mm` pitch mounting ears　**②** Dual-filter optical window　**③** Electromagnetic switch actuator　**④** Drive cable (connects to `J17`)
 
 <div
@@ -146,7 +146,7 @@ The front IR lamp and ambient light sensor board plugs vertically behind the opt
         </tr>
         <tr>
           <th style={{ background: 'var(--ifm-table-head-background-color, #d9e2ff)', color: 'var(--ifm-table-head-color, var(--ifm-font-color-base))', textAlign: 'left', padding: '6px 8px' }}>Transient Power</th>
-          <td style={{ padding: '6px 8px' }}>High peak current on activation; size intensity for 4× AA batteries</td>
+          <td style={{ padding: '6px 8px' }}>High peak current on activation; select the lowest usable intensity when running on 4× AA batteries</td>
         </tr>
       </tbody>
     </table>
@@ -182,7 +182,7 @@ The front IR lamp and ambient light sensor board plugs vertically behind the opt
 
 ## Communication Module Specifications
 
-NE301 PIR uses modular wireless expansion cards with a lowered `8 mm` mated stack height (`~6 mm` height reduction vs. standard NE301) and external antennas across cellular and Sub-GHz SKUs.
+NE301 PIR uses modular wireless expansion cards and equips external antennas across cellular and Sub-GHz SKUs for reliable outdoor connectivity.
 
 The Global 4G LTE Cat-1 SKU (outside North America) operates over UART:
 
@@ -192,8 +192,8 @@ The Global 4G LTE Cat-1 SKU (outside North America) operates over UART:
 | LTE-TDD | B34/ 38/ 39/ 40/ 41 |
 | GSM | B2/ 3/ 5/ 8 |
 | Antenna | External antenna (onboard PCB antenna removed; differs from HaLow) |
-| Interface / Stack Height | UART / 8 mm mated height with mainboard |
-| Supply &amp; Temp | 4–6 V / -20–60 °C operating (-40–85 °C storage) |
+| Interface | UART |
+| Module Supply &amp; Temp | 4–6 V / -20–60 °C operating (-40–85 °C storage) |
 | Certification | CE |
 
 The North America 4G LTE Cat-1 SKU operates over UART:
@@ -202,8 +202,8 @@ The North America 4G LTE Cat-1 SKU operates over UART:
 | --- | --- |
 | LTE-FDD | B2/B4/B5/B12/B13/B14/B66/B71 |
 | Antenna | External antenna (onboard PCB antenna removed; differs from HaLow) |
-| Interface / Stack Height | UART / 8 mm mated height with mainboard |
-| Supply &amp; Temp | 4–6 V / -20–60 °C operating (-40–85 °C storage) |
+| Interface | UART |
+| Module Supply &amp; Temp | 4–6 V / -20–60 °C operating (-40–85 °C storage) |
 | Certification | FCC |
 
 The Wi-Fi HaLow SKU operates over SPI:
@@ -212,8 +212,8 @@ The Wi-Fi HaLow SKU operates over SPI:
 | --- | --- |
 | Standard &amp; Band | IEEE 802.11ah (Sub-1 GHz: 850–950 MHz, 1/2/4/8 MHz channels) |
 | Antenna | External antenna (appearance differs from Cat-1; actual shipment prevails) |
-| Interface / Stack Height | SPI / 8 mm mated height with mainboard |
-| Supply &amp; Temp | 4–6 V / -20–60 °C operating (-40–85 °C storage) |
+| Interface | SPI |
+| Module Supply &amp; Temp | 4–6 V / -20–60 °C operating (-40–85 °C storage) |
 | Certification | CE / FCC |
 
 ## Accessories and Expansion

@@ -19,7 +19,7 @@ tags: [Hardware Guide, NE301 PIR, Pinout, Hardware Connection, Sensors]
 - `BOOT` mode selector switch
 - `LED_BOARD` dual `1×2-pin` sockets (`J7` / `J9`, for front IR lamp and light sensor board)
 - `CMOS-SENSOR` camera connector `J23` (for `4 MP` camera module)
-- Wireless module stacking headers `J11` / `J15` (`8 mm` mated stack height)
+- Wireless module stacking headers `J11` / `J15`
 - Battery kill slide switch
 
 <div align="center">
@@ -38,7 +38,7 @@ tags: [Hardware Guide, NE301 PIR, Pinout, Hardware Connection, Sensors]
 
 - `J5` (`PIR`) dedicated 4-pin wafer connector (for standalone PIR sensor small board)
 - `J17` (`IR-CUT`) 2-pin driver connector (for `IR-CUT` dual-filter module)
-- `J12` 16-pin expansion header (`RS485`, `SPI2`, `I2C2`, `LPUART1`, `3.3 V` / `5 V`)
+- `J12` 16-pin expansion header (`RS485`, `SPI2`, `I2C2`, `LPUART1`, `3.3 V` out / `5 V` in)
 - `POWER` (`J4`) battery input connector (for 4× AA battery bay)
 
 <div align="center">
@@ -62,7 +62,7 @@ Pull `CAM_PWR` high before accessing the camera sensor or front IR lamp and ligh
 
 | Pin | Signal | MCU Pin | Type | Default State | Notes |
 | --- | --- | --- | --- | --- | --- |
-| T2 | `CAM_PWR` | `PF9` (N6) | I/O | Pulldown `100 kΩ` | Enables camera module and IR lamp/light sensor board supply |
+| T2 | `CAM_PWR` | `PF9` (N6) | I/O | Pulldown `100 kΩ` | Enables camera sensor and IR LED power (`3V3_DOVDD` / `VCC_LED`) |
 | W12 | `TF_PWR_ON` | `PA1` (N6) | I/O | Pulldown `100 kΩ` | Enables MicroSD card slot power |
 | T8 | `BAT_DET_ON` | `PA11` (N6) | I/O | Pulldown `100 kΩ` | Enables battery voltage divider (V1.1–V1.3) |
 | W11 | `PWR_USB_3.3V` | `PG13` (N6) | I/O | — | Enables USB data interface |
@@ -74,20 +74,20 @@ On the mainboard side, the 4-pin wafer header routes directly to the STM32U0 low
 
 | Hardware Revision | Connector | Pin 1 | Pin 2 | Pin 3 (`Serial_In` / `DIN`) | Pin 4 (`INT/Dout` / `DOUT`) | Compatibility &amp; Multiplexing Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| `NE301 PIR` (V1.3 Mainboard) | `J5` | `VIN` (`6 V`) | `GND` | `U0-PA3` | `U0-PA1` | Dedicated 4-pin PIR header, physically separated from `J10` |
-| `NE300-MB01 V1.2` | `J10` | `VIN` (`6 V`) | `GND` | `U0-PA3` | `U0-PA1` | Multiplexed with ISP on the same 4-pin header |
+| `NE301 PIR` (V1.3 Mainboard) | `J5` | `VCC_IN` / `3V3_U0` | `GND` | `U0-PA3` | `U0-PA1` | Dedicated 4-pin PIR header, physically separated from `J10`; supply rail and signal routing depend on PCBA resistor stuffing—verify against the delivered board before wiring |
+| `NE300-MB01 V1.2` | `J10` | `3V3` / `VCC_IN` | `GND` | `U0-PA3` | `U0-PA1` | Multiplexed with ISP/USB on the same 4-pin header (defaults to ISP/USB at factory; applies only after PIR resistor rework—do not wire directly per V1.3 `J5`) |
 | `NE101 Mainboard` | `J21` | `3V3` | `GND` | `IO41` | `IO2` | Conflicts with `IO41` interrupt on NE101 Wi-Fi HaLow: initialize PIR at power-up before sharing HaLow IRQ, or release `IO41` after configuration |
 
 > When stacking the optional Integrated Multi-Sensor Extension Board via `J1` / `J2` (below), PIR signals map to `U0-PA2` (`DOUT`) and `U0-PB0` (`S_IN`) instead.
 
 ### IR Lamp and Light Sensor Interface
 
-The front IR lamp and light sensor board plugs straight into the front `LED_BOARD` sockets (`J7` / `J9`) via dual `1×2-pin` vertical standoff headers. Pull `CAM_PWR` (`PF9`) high before driving the IR emitter or reading the light sensor.
+The front IR lamp and light sensor board plugs straight into the front `LED_BOARD` sockets (`J7` / `J9`) via dual `1×2-pin` vertical standoff headers. Pull `CAM_PWR` (`PF9`) high before driving the IR emitter; ambient light sampling runs on the `3V3` system rail (`U0_PWR_3V3`).
 
 | Signal | Hardware Pin / Net | Circuit &amp; Design Notes |
 | --- | --- | --- |
 | `PWM_LED` | `PF7` (`TIM3_CH3`, pulldown `100 kΩ`) | Drives the `850nm` IR LED via PWM; activation draws high transient current, so size intensity appropriately when running on `4× AA` batteries |
-| `LIGHT_RESISTOR` | `PF3` (pulldown `51 kΩ`) | Samples ambient illuminance via the front-left light sensor for firmware hysteresis and day/night switching |
+| `LIGHT_RESISTOR` | `PF3` (`ADC` illuminance sampling) | Samples ambient illuminance via the front-left light sensor for firmware hysteresis and day/night switching |
 
 The front enclosure omits any visible status indicator LED; the faint mechanical click emitted during boot or `IR-CUT` switching serves as the normal hardware state cue.
 
@@ -105,29 +105,31 @@ The stackable Integrated Multi-Sensor Extension Board reference design mates via
 
 > **Reference design note:** This expansion architecture differs in header orientation and population options from the modular production kit. Contact technical support if sanitized hardware reference files or custom integration support are required, and verify against the delivered configuration.
 
-**Power Tree**: Draws always-on `VCC_IN` from `J1` rather than the switched `3V3` rail (`N6-PF10`), feeding an ultra-low-quiescent-current LDO (`IQ = 2 µA`, `200 mA` max) that outputs an always-on `3V3_S` rail split across three filtered sensor domains:
+**Power Tree**: Draws always-on `VCC_IN` from `J1` Pins 2 and 4 (rather than the switched `3V3` rail on `J1` Pins 1 and 3 controlled by `U0-PA5` (`U0_PWR_3V3`)), feeding an ultra-low-quiescent-current LDO (`IQ = 2 µA`, `200 mA` max) that outputs an always-on `3V3_S` rail split across three filtered sensor domains:
 - `3V3_PIR`: isolated low-noise supply for PIR motion sensing
 - `3V3_IR`: isolated supply for optional IR thermopile arrays
 - `3V3_R`: isolated supply for optional `24 GHz` mmWave radar modules
 
-**Active Board-to-Board &amp; Peripheral Connector Pinouts** (unlisted `J1` / `J2` pins are `NC`):
+**Active Board-to-Board &amp; Peripheral Connector Pinouts** (when mating extension header `J1` onto mainboard `J11`, odd and even pin numbers mirror—e.g., `J1` Pins 2, 4 mate to mainboard `J11` Pins 1, 3; when mating `J2` onto mainboard `J15`, pin numbering is end-to-end reversed—e.g., `J2` Pin 11 mates to mainboard `J15` Pin 1; unlisted `J1` / `J2` pins are unused in these modes):
 
 | Header | Pin(s) | Net Name | Signal Function |
 | --- | --- | --- | --- |
-| `J1` (`2×8P`, shared) | 1, 3 | `VCC_IN` | Always-on power input (Pins 2 and 4 unconnected) |
-| `J1` (`2×8P`, shared) | 5 | `IO48_U0-PB0` | `PG8/U0-PB0` on `NE301` (PIR `S_IN`); `IO48` on `NE101` |
-| `J1` (`2×8P`, shared) | 6, 13 | `GND` | Ground reference |
-| `J1` (`2×8P`, shared) | 9 | `RX_N6` | `PG11/GP` on `NE301` (radar `TX`); `IO45` on `NE101` |
-| `J1` (`2×8P`, shared) | 11 | `TX_SDA` | `PA15/GP` on `NE301` (radar `RX`); `IO46` on `NE101` |
-| `J1` (`2×8P`, shared) | 12 | `RX_SCL` | `PA4/GP` on `NE301`; `IO41` on `NE101` (radar multiplexing) |
-| `J1` (`2×8P`, shared) | 14 | `IO19_PB2` / `WIFI_WAKE` | `PB2/GP` on `NE301`; `IO19` on `NE101` (PIR `DOUT` / radar `Out`) |
-| `J2` (`2×6P`, `NE301` only) | 1 | `U0-PA2` (`CAT1_MAIN_IR`) | PIR `DOUT` or radar `Out` wake-up trigger |
-| `J2` (`2×6P`, `NE301` only) | 3, 4 | `GND` | Signal ground |
-| `J2` (`2×6P`, `NE301` only) | 5 | `N6_SCL` (`PE5/GP`) | N6 `I2C` clock for optional thermopile array |
-| `J2` (`2×6P`, `NE301` only) | 6 | `N6_SDA` (`PE6/GP`) | N6 `I2C` data for optional thermopile array |
-| `J4` (`1×2P`, `8.65 mm`) | 1 / 2 | `LED-` / `LED+` | `850nm` IR LED drive interface |
-| `J5` (`1×2P`, `8.65 mm`) | 1 / 2 | `PR_N` / `PR_P` | Ambient light sensor sampling interface |
-| `J3` (`5-pin`, radar) | 1–5 | `Radar_Out` / `TX` / `RX` / `3V3_R` / `GND` | `24 GHz` mmWave radar interface (`3.3–5 V`, `~100 µA` standby, `80 mA` peak pulse, Active High) |
+| `J1` (`2×8P`, shared) | 1, 3 | `3V3` | Switched `3.3 V` rail (`NE101` always on; `NE301` controlled by `U0-PA5` (`U0_PWR_3V3`), not connected to always-on LDO) |
+| `J1` (`2×8P`, shared) | 2, 4 | `VCC_IN` | Always-on power input (mates to mainboard `J11` Pins 1, 3) |
+| `J1` (`2×8P`, shared) | 5, 14 | `GND` | Ground reference |
+| `J1` (`2×8P`, shared) | 6 | `IO48_U0-PB0` | `PG8/U0-PB0` on `NE301` (PIR `S_IN`); `IO48` on `NE101` |
+| `J1` (`2×8P`, shared) | 10 | `RX_N6` | `PG11/GP` on `NE301` (radar `TX`); `IO45` on `NE101` |
+| `J1` (`2×8P`, shared) | 11 | `RX_SCL` | `PA4/GP` on `NE301`; `IO41` on `NE101` (radar multiplexing) |
+| `J1` (`2×8P`, shared) | 12 | `TX_SDA` | `PA15/GP` on `NE301` (radar `RX`); `IO46` on `NE101` |
+| `J1` (`2×8P`, shared) | 13 | `IO19_PB2` / `WIFI_WAKE` | `PB2/PD9/GP` on `NE301` (`PD9` on V1.3, `PB2` moved to `J2` Pin 2); `IO19` on `NE101` (PIR `DOUT` / radar `Out`) |
+| `J2` (`2×6P`, `NE301` only) | 2 | `PB2/GP` | Multiplexed pin relocated from `J1` Pin 13 on V1.3 (paired with `J1` Pin 13 note) |
+| `J2` (`2×6P`, `NE301` only) | 7 | `N6_SCL` (`PE5/GP`) | N6 `I2C` clock for optional thermopile array (mates to mainboard `J15` Pin 5) |
+| `J2` (`2×6P`, `NE301` only) | 8 | `N6_SDA` (`PE6/GP`) | N6 `I2C` data for optional thermopile array (mates to mainboard `J15` Pin 6) |
+| `J2` (`2×6P`, `NE301` only) | 9, 10 | `GND` | Signal ground (mates to mainboard `J15` Pins 3, 4) |
+| `J2` (`2×6P`, `NE301` only) | 11 | `U0-PA2` (`CAT1_MAIN_IR`) | PIR `DOUT` or radar `Out` wake-up trigger (mates to mainboard `J15` Pin 1) |
+| Ext. `J4` (`1×2P`, mates to `J9`) | 1 / 2 | `LED-` / `LED+` | `850nm` IR LED drive interface (`Pin 1 = LED-`, `Pin 2 = LED+`; pin order flips when mated to mainboard `J9`) |
+| Ext. `J5` (`1×2P`, mates to `J7`) | 1 / 2 | `PR_N` / `PR_P` | Ambient light sensor sampling interface (`Pin 1 = PR_N`, `Pin 2 = PR_P`; pin order flips when mated to mainboard `J7`) |
+| Ext. `J3` (`5-pin`, radar) | 1–5 | `Radar_Out` / `TX` / `RX` / `GND` / `3V3_R` | `24 GHz` mmWave radar interface (Pin 4 = `GND`, Pin 5 = `3V3_R`; `3.3–5 V`, `~100 µA` standby, `80 mA` peak pulse, Active High) |
 
 **Multi-Mode Expansion Notes**: The expansion platform supports **PIR sensing**, **IR thermopile array**, or **24 GHz mmWave radar** configurations; active trigger routing and interface multiplexing are determined at factory assembly, so verify against the delivered configuration before integration.
 

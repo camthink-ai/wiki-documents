@@ -5,6 +5,7 @@ tags: [NE301 PIR, AI相机, 边缘计算, 产品概述, 型号选型]
 ---
 
 import ApplicationScenarios from '@site/src/components/ApplicationScenarios';
+import Link from '@docusaurus/Link';
 import SupportGrid from '@site/src/components/SupportGrid';
 
 # Product Information
@@ -27,7 +28,7 @@ NeoEyes NE301 PIR 是基于 STM32N6 MCU 与 STM32U0 低功耗电源管理芯片�
 
 ## 产品规格
 
-NE301 PIR 整机核心规格如下；主板级详尽接口参数见 [NE301 系列产品概述](../neoeyes-ne301-series/overview)。
+NE301 PIR 整机核心规格如下；主板级详尽接口参数见 [NE301 系列产品概述](../5-neoeyes-ne301-series/0-overview.md)。
 
 <table>
   <thead>
@@ -49,7 +50,7 @@ NE301 PIR 整机核心规格如下；主板级详尽接口参数见 [NE301 系�
     </tr>
     <tr>
       <td>内存与存储</td>
-      <td>4.2 MB SRAM / 64 MB PSRAM / 128 MB HyperFlash；支持 Micro SD（TF）卡扩展</td>
+      <td>4.2 MB SRAM / 64 MB PSRAM / 128 MB Flash；支持 Micro SD（TF）卡扩展</td>
     </tr>
     <tr>
       <td>视频编码</td>
@@ -66,7 +67,7 @@ NE301 PIR 整机核心规格如下；主板级详尽接口参数见 [NE301 系�
     </tr>
     <tr>
       <td>PIR 探测范围</td>
-      <td>水平 120°，壁挂 2 m 正前方约 10 m，吸顶 3 m 半径约 5 m（详表见 <a href="./user-guide">使用指南</a>）</td>
+      <td>水平 120°，壁挂 2 m 正前方约 10 m，吸顶 3 m 半径约 5 m（详表见 <Link to="/docs/neoeyes-ne301-pir-series/user-guide">使用指南</Link>）</td>
     </tr>
     <tr>
       <td>图像传感器与镜头</td>
@@ -79,7 +80,7 @@ NE301 PIR 整机核心规格如下；主板级详尽接口参数见 [NE301 系�
     <tr>
       <td rowSpan="2">通讯与供电</td>
       <td>无线通讯</td>
-      <td>Wi-Fi 6 / BLE；可选配 4G LTE Cat-1（全球 / 北美）或 Wi-Fi HaLow（802.11ah）</td>
+      <td>Wi-Fi 6 / BLE*；可选配 4G LTE Cat-1（全球 / 北美）或 Wi-Fi HaLow（802.11ah）</td>
     </tr>
     <tr>
       <td>供电方案</td>
@@ -105,7 +106,7 @@ NE301 PIR 整机核心规格如下；主板级详尽接口参数见 [NE301 系�
   </tbody>
 </table>
 
-> 固件版本可在设备 Web 控制台 **系统设置 → 固件升级** 查看；PIR 板、红外灯板规格与板间引脚定义请参阅 [硬件组件概述](./3-hardware-guide/0-components-overview.md) 与 [硬件连接](./3-hardware-guide/1-hardware-connection.md)，主板管脚与扩展接口完整规格请参阅 [NE301 系列产品概述](../neoeyes-ne301-series/overview)。
+> 固件版本可在设备 Web 控制台 **系统设置 → 固件升级** 查看；PIR 板、红外灯板规格与板间引脚定义请参阅 [硬件组件概述](./3-hardware-guide/0-components-overview.md) 与 [硬件连接](./3-hardware-guide/1-hardware-connection.md)，主板管脚与扩展接口完整规格请参阅 [NE301 系列产品概述](../5-neoeyes-ne301-series/0-overview.md)。
 
 ## 性能与边缘 AI
 
@@ -238,16 +239,9 @@ NeoEyes NE301 PIR 结合低功耗人体感应、标配 850nm 红外夜视与端�
 - 硬件指南：
   - [硬件组件概述](./3-hardware-guide/0-components-overview.md)
   - [硬件连接](./3-hardware-guide/1-hardware-connection.md)
-- [NE301 系列产品概述](../neoeyes-ne301-series/overview)：主板硬件规格、可换通讯模块、安装支架与开发者资源。
-- [NE301 快速开始](../neoeyes-ne301-series/quick-start)：完整 Web UI 模块、MQTT / Webhook 上报与 OTA 升级说明。
+- [NE301 系列产品概述](../5-neoeyes-ne301-series/0-overview.md)：主板硬件规格、可换通讯模块、安装支架与开发者资源。
+- [NE301 快速开始](../5-neoeyes-ne301-series/1-quick-start.md)：完整 Web UI 模块、MQTT / Webhook 上报与 OTA 升级说明。
 
 ## 技术支持
 
 <SupportGrid />
-
-<!-- 编写说明（不发布）：
-1. 2026-12-17 按用户要求对齐 docs/5-neoeyes-ne301-series/0-overview.md 的整体章节结构与克制工程风格，并将「产品规格」与「SKU 选型矩阵」重构为带 rowSpan/colSpan 合并单元格的规范 HTML 表格，消除平铺重复。
-2. 8 款 SKU 数据依据《独立站 SKU 管理优化与 NE301-PIR 导入说明》；硬件与固件基线依据《NE301 PIR 版本》《NE301 IR 版本定制需求》《NE101/NE301-PIR/PIR+IR 需求设计》《NE301 固件 v4.3.2 新功能使用指南》。
-3. 内部板号、具体器件料号与电路细节不在发布文档与注释中体现，正文聚焦硬件能力参数与开发接口定义；PIR+IR 与 PIR 共用 137°/88° 镜头及 8 款 SKU 口径（按用户 2026-12-17 确认），仅整机尺寸/重量/工作温度以正式数据手册为准。
-4. 首图来自 untitled.6449.png（ne301-pir-with-antenna.webp），设备信息截图来自 PIR+IR 真机 192.168.93.90（App 4.3.2.47），待固件定版后重截。
--->

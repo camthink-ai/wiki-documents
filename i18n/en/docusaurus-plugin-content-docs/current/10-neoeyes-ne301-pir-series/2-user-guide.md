@@ -6,7 +6,7 @@ tags: [NE301 PIR, user guide, motion detection, infrared night vision]
 
 # User Guide
 
-This guide covers the hardware overview, mounting and detection range, motion detection tuning, day/night switching and IR night-vision modes, IO triggering, AI capture filtering, sleep-wakeup capture parameters, and troubleshooting for **NeoEyes NE301 PIR** (firmware v4.3.2 or later). Every standard NE301 PIR unit integrates both PIR sensing and 850nm infrared night vision; networking, MQTT/Webhook reporting, and model training follow the same workflows as the standard NE301 in the [NE301 series documentation](../neoeyes-ne301-series/overview).
+This guide covers the hardware overview, mounting and detection range, motion detection tuning, day/night switching and IR night-vision modes, IO triggering, AI capture filtering, sleep-wakeup capture parameters, and troubleshooting for **NeoEyes NE301 PIR** (firmware v4.3.2 or later). Every standard NE301 PIR unit integrates both PIR sensing and 850nm infrared night vision; networking, MQTT/Webhook reporting, and model training follow the same workflows as the standard NE301 in the [NE301 series documentation](../5-neoeyes-ne301-series/0-overview.md).
 
 ## 1. Hardware Overview
 
@@ -23,7 +23,7 @@ Built on the standard NE301 mainboard and modular communication platform, NE301 
 | **③** | **PIR dome & sensor** | Black IP67 waterproof Fresnel lens paired with an anti-interference PIR sensor, dividing the field into detection zones (farthest straight ahead, shorter to the sides and below) to wake the camera on thermal motion |
 | **④** | **Side button** | Short press triggers a manual capture; press and hold for ~2 s to wake the camera and enable the configuration Wi-Fi hotspot |
 | **⑤** | **Rain shield** | Standard top weather shield |
-| **⑥** | **External antenna** | Fitted on 4G LTE Cat-1 / Wi-Fi HaLow SKUs (antenna appearance differs between the two modules; actual shipment prevails) |
+| **⑥** | **External antenna** | Fitted on 4G LTE Cat-1 / Wi-Fi HaLow SKUs (antenna appearance differs between the two modules; actual shipment prevails); Wi-Fi models have no external antenna |
 
 :::note Usage Notes
 - **Keep front optical windows clear**: Never block the black PIR dome, front-left light sensor, or front-right `850nm` IR LED. Dirt or obstacles over the PIR dome shorten detection reach, blocking the light sensor disables auto day/night switching, and blocking the IR LED results in black night images. PIR detection coverage is identical across `88°` and `137°` lenses.
@@ -69,7 +69,7 @@ Avoid mounting in the following locations to prevent false triggers or missed de
 
 ## 3. Motion Detection Tuning
 
-**Entry**: Top navigation **Function Debugging** → bottom of page **Wakeup Source Configuration** → **Motion Detection**. See [Quick Start](./1-quick-start.md) for initial setup and all four Quick Presets.
+**Entry**: Top navigation **Function Debugging** → bottom of page **Wakeup Source Configuration** → **Motion Detection**. See [Quick Start](./1-quick-start.md) for initial setup, device type options, and all four Quick Presets.
 
 ![Motion Detection tuning panel showing Quick Presets, Sensitivity SENS register, Anti-interference, and Ignore Time](https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/pir-version/motion-detection-config.png)
 
@@ -174,7 +174,7 @@ NE301 PIR provides **close-range 850nm IR illumination** (rather than long-range
 
 ## 6. IO Signal Trigger
 
-To trigger captures from an external switch-contact signal such as a door sensor or relay, set **Device Type** under **Function Debugging → Wakeup Source Configuration → Motion Detection** to `IO`. The built-in PIR sensor is bypassed and Sensitivity, Anti-interference, and Ignore Time are disabled.
+To trigger captures from an external switch-contact signal such as a door sensor or relay, set **Device Type** under **Function Debugging → Wakeup Source Configuration → Motion Detection** to `IO (level signal)`. The built-in PIR sensor is bypassed and Sensitivity, Anti-interference, and Ignore Time are disabled.
 
 | Trigger Edge | Behavior |
 |:---|:---|
@@ -223,5 +223,3 @@ Keep three rules in mind when using AI filtering:
 | **Night captures black, dark, or overexposed close up** | 1) Verify the lens and front-right IR LED are unobstructed and **IR Light Intensity** is above `0`.<br />2) Keep targets within close IR range (`1–3 m` dark / `5 m+` low light), adjust intensity up/down as needed, and turn off **Motion Blur Suppression** to reduce low-light noise.<br />3) A faint red dot on the LEDs at night is normal for 850nm IR. |
 | **Frequent night triggers or rapid battery drain** | 1) Enable **Capture Settings → Inference Configuration → Enable Filter** (e.g., `person` only) and tune Sensitivity/pulse count per Section 3.1.<br />2) IR LED activation draws high transient current—use the lowest usable intensity on AA batteries, or select the **Type-C power-tail version** with a solar panel for frequent night triggers. |
 | **Save reports PIR write failure** | Loose 4-pin cable between the PIR board and mainboard; power off and reseat the cable. Saved settings auto-retry on the next sleep cycle or reboot. |
-
-<!-- Author notes (not published): see the Chinese page for full provenance. Key points: merged 2-pir-version.md and 3-pir-ir-version.md into unified 2-user-guide.md on 2026-12-17 per user confirmation (NE301 PIR ships standard with PIR + 850nm IR; white fill-light variant is custom-only); added Type-C power-tail naming, 4G/HaLow antenna difference note, and IR-CUT mechanical click as audible status cue. -->

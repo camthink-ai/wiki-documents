@@ -16,7 +16,7 @@ tags: [NE301 PIR, 快速入门, 运动检测]
 - 十字螺丝刀（用于拆装电池仓后盖，仅电池仓机型）
 
 <div align="center">
-  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/ne301-pir-antenna-callouts.webp" alt="NE301 PIR 整机，编号标注：1 拍摄镜头、2 光敏与红外灯、3 PIR 透镜、4 按键、5 雨罩、6 外置天线" width="28%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/ne301-pir-antenna-callouts.webp" alt="NE301 PIR 整机，编号标注：1 拍摄镜头、2 光敏与 850nm 红外灯、3 PIR 透镜、4 按键、5 雨罩、6 外置天线" width="28%" />
 </div>
 
 | 编号 | 部件 | 位置 | 说明 |
@@ -122,9 +122,4 @@ tags: [NE301 PIR, 快速入门, 运动检测]
 ## 7. 下一步
 
 - [使用指南](./2-user-guide.md)：安装位置、探测范围、运动检测调参、昼夜切换与红外夜视固件功能、IO 触发、AI 抓拍过滤与 FAQ。
-- [NE301 系列文档](../neoeyes-ne301-series/overview)：网络接入与上报（MQTT / Webhook）、固件升级与模型训练部署。
-
-<!-- 编写说明（不发布）：
-1. 2026-12-17 按用户确认修正：镜头下方光学器件明确为「左侧光敏传感器、右侧白光补光灯（PIR 版）或 850nm 红外灯（PIR+IR 版）」，正面无指示灯；昼夜自适应直接使用光敏传感器（移除不存在的 Web UI 判断依据下拉框描述）；AI 抓拍过滤路径为「抓拍设置 → 推理配置」。
-2. 整机图使用带天线渲染图 untitled.6449.png 叠加 ①–⑥ 编号圆点生成（ne301-pir-antenna-callouts.webp）；4 张 UI 截图来自 PIR+IR 真机 192.168.93.90（App 4.3.2.47），英文界面，仅作操作示意（截图状态不代表出厂默认），固件定版后重截。
--->
+- [NE301 系列文档](../5-neoeyes-ne301-series/0-overview.md)：网络接入与上报（MQTT / Webhook）、固件升级与模型训练部署。

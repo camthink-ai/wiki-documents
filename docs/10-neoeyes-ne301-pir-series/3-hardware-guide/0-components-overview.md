@@ -15,14 +15,14 @@ NeoEyes NE301 PIR 是面向事件触发抓拍与夜间近场补光的低功耗�
 主板采用双核异构低功耗架构，整合计算推理、无线通信、存储扩展、红外夜视控制与多模态传感扩展接口，具体能力特性如下：
 
 <div align="center">
-  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/hardware/ne301-pir-mainboard-overview-annotated.png" alt="NE301 PIR 主板功能分区标注：1 STM32N6 AI 主控、2 STM32U0 低功耗管理、3 Wi-Fi 6 / BLE 无线模块、4 64 MB PSRAM 与 128 MB Flash、5 红外灯与光敏板接口 LED_BOARD、6 摄像头 CSI-2 接口、7 Type-C 供电与调试口、8 MicroSD 卡槽" width="70%" />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/hardware/ne301-pir-mainboard-overview-annotated.png" alt="NE301 PIR 主板功能分区标注：1 STM32N6 AI 主控、2 STM32U0 低功耗管理、3 Wi-Fi 6 / BLE* 无线模块、4 64 MB PSRAM 与 128 MB Flash、5 红外灯与光敏板接口 LED_BOARD、6 摄像头 CSI-2 接口、7 Type-C 供电与调试口、8 MicroSD 卡槽" width="70%" />
 </div>
 
-> **① 主控与 AI 算力（`STM32N6`）**　**② 低功耗电源与唤醒控制（`STM32U0`）**　**③ `2.4 GHz` Wi-Fi 6 / BLE 无线芯片**　**④ `64 MB` PSRAM 与 `128 MB` Flash**　**⑤ `LED_BOARD` 红外灯与光敏板插座（`J7` / `J9`）**　**⑥ `CMOS-SENSOR` MIPI CSI-2 摄像头接口**　**⑦ `Type-C` 供电与调试口**　**⑧ `MicroSD` 卡槽**
+> **① 主控与 AI 算力（`STM32N6`）**　**② 低功耗电源与唤醒控制（`STM32U0`）**　**③ `2.4 GHz` Wi-Fi 6 / BLE* 无线芯片**　**④ `64 MB` PSRAM 与 `128 MB` Flash**　**⑤ `LED_BOARD` 红外灯与光敏板插座（`J7` / `J9`）**　**⑥ `CMOS-SENSOR` MIPI CSI-2 摄像头接口**　**⑦ `Type-C` 供电与调试口**　**⑧ `MicroSD` 卡槽**
 
 * **端侧计算与低功耗控制**：主控 `STM32N6`（Cortex-M55 @ 800 MHz，集成 Neural-ART™ NPU @ 1 GHz，`600 GOPS` / `0.6 TOPS`，能效 `3 TOPS/W`）负责图像采集与 AI 推理；独立 `STM32U0` 低功耗管理芯片负责休眠电源调度与 PIR 唤醒监听。
 * **内存与本地存储**：板载 `64 MB` PSRAM 与 `128 MB` Flash 满足边缘视觉模型运行与系统固件存储，配备 `MicroSD`（TF）卡槽用于本地缓存抓拍图像。
-* **无线连接能力**：板载 `2.4 GHz` Wi-Fi 6（IEEE 802.11 b/g/n/ax）与 Bluetooth 5.4；可通过模块化排针选配 4G LTE Cat-1（全球 / 北美）或 Wi-Fi HaLow，合高调整为 `8 mm`（较标准版降低约 `6 mm`）并统一采用外置天线。
+* **无线连接能力**：板载 `2.4 GHz` Wi-Fi 6（IEEE 802.11 b/g/n/ax）与 Bluetooth 5.4*；可通过模块化排针选配 4G LTE Cat-1（全球 / 北美）或 Wi-Fi HaLow，并统一采用外置天线。
 * **成像与红外夜视**：标配 `4 MP` 低功耗 CMOS 图像传感器（MIPI CSI-2 通道），搭配 `20 mm` 孔距 IR-CUT 双滤光片与高后焦镜头（`137°` / `88°`）；前置独立红外灯与光敏板提供 `850nm` 近场补光与环境光自适应切换（前面板不设可见状态指示灯）。
 * **PIR 人体感应唤醒**：独立 PIR 传感小板与黑色防水菲涅尔透镜固定于前盖，休眠期低功耗监听人员移动并经 `STM32U0` 实时唤醒抓拍。
 * **交互与调试接口**：配备一键手动抓拍/唤醒按键、复位按键、Type-C 供电/调试口、`UART` 与 `ST-Link` 调试口，以及电池一键断电滑动开关。
@@ -110,10 +110,10 @@ NE301 PIR 通过独立 PIR 传感小板与定制黑色防水菲涅尔透镜实�
 
 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px', margin: '20px 0' }}>
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/hardware/ne301-pir-ir-lamp-board-annotated.png" alt="红外灯与光敏板能力标注：1 环境光敏传感器、2 大功率 850nm 红外灯珠、3 散热优化灯板、4 立式板间增高插针" style={{ width: '100%', borderRadius: '8px' }} />
-  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/hardware/ne301-pir-ircut-module-annotated.png" alt="IR-CUT 双滤光片模组能力标注：1 20 mm 孔距安装耳、2 昼夜双滤光光学窗口、3 电磁切换机构、4 驱动控制线缆" style={{ width: '100%', borderRadius: '8px' }} />
+  <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/hardware/ne301-pir-ircut-module-annotated.png" alt="IR-CUT 双滤光片模组能力标注：1 20 mm 孔距安装耳、2 昼夜双滤光光学窗口、3 电磁切换机构、4 2-pin 驱动控制线缆" style={{ width: '100%', borderRadius: '8px' }} />
 </div>
 
-- **红外灯与光敏板（左图）**：**①** 环境光敏传感器（前左窗口）　**②** 大功率 `850nm` 红外补光灯珠（前右窗口）　**③** 散热强化灯板　**④** `8.65 mm` 立式板间增高插针（直插 `LED_BOARD`）
+- **红外灯与光敏板（左图）**：**①** 环境光敏传感器（前左窗口）　**②** 大功率 `850nm` 红外补光灯珠（前右窗口）　**③** 散热强化灯板　**④** 立式板间增高插针（直插 `LED_BOARD`）
 - **`IR-CUT` 模组（右图）**：**①** `20 mm` 孔距安装耳　**②** 双滤光片光学窗口　**③** 电磁切换驱动机构　**④** 驱动线缆（接主板 `J17`）
 
 <div
@@ -182,7 +182,7 @@ NE301 PIR 通过独立 PIR 传感小板与定制黑色防水菲涅尔透镜实�
 
 ## 通信模组参数
 
-NE301 PIR 沿用模块化通讯底板扩展架构，排针合高调整为 `8 mm`（较标准版降低约 `6 mm`），并在蜂窝与 Sub-GHz 版本统一配备外置天线以保障室外传输稳定性。
+NE301 PIR 沿用模块化通讯底板扩展架构，在蜂窝与 Sub-GHz 版本统一配备外置天线以保障室外传输稳定性。
 
 全球版本（除北美）采用 4G LTE Cat-1 模组，通过 UART 与主板通信：
 
@@ -192,8 +192,8 @@ NE301 PIR 沿用模块化通讯底板扩展架构，排针合高调整为 `8 mm`
 | LTE-TDD | B34/ 38/ 39/ 40/ 41 |
 | GSM | B2/ 3/ 5/ 8 |
 | 天线形态 | 外置天线（取消内置 PCB 天线；与 HaLow 天线外观不同） |
-| 接口与堆叠高度 | UART / 排针与主板合高 8 mm |
-| 供电与工作温度 | 4–6 V / -20–60 °C（存储 -40–85 °C） |
+| 通信接口 | UART |
+| 模组供电与工作温度 | 4–6 V / -20–60 °C（存储 -40–85 °C） |
 | 认证 | CE |
 
 北美版本采用 4G LTE Cat-1 模组，通过 UART 与主板通信：
@@ -202,8 +202,8 @@ NE301 PIR 沿用模块化通讯底板扩展架构，排针合高调整为 `8 mm`
 | --- | --- |
 | LTE-FDD | B2/B4/B5/B12/B13/B14/B66/B71 |
 | 天线形态 | 外置天线（取消内置 PCB 天线；与 HaLow 天线外观不同） |
-| 接口与堆叠高度 | UART / 排针与主板合高 8 mm |
-| 供电与工作温度 | 4–6 V / -20–60 °C（存储 -40–85 °C） |
+| 通信接口 | UART |
+| 模组供电与工作温度 | 4–6 V / -20–60 °C（存储 -40–85 °C） |
 | 认证 | FCC |
 
 Wi-Fi HaLow 版本采用 Sub-GHz 模组，通过 SPI 与主板通信：
@@ -212,8 +212,8 @@ Wi-Fi HaLow 版本采用 Sub-GHz 模组，通过 SPI 与主板通信：
 | --- | --- |
 | 协议与频段 | IEEE 802.11ah（Sub-1 GHz：850–950 MHz，1/2/4/8 MHz 信道带宽） |
 | 天线形态 | 外置天线（与 Cat-1 天线外观不同，以实际出货为准） |
-| 接口与堆叠高度 | SPI / 排针与主板合高 8 mm |
-| 供电与工作温度 | 4–6 V / -20–60 °C（存储 -40–85 °C） |
+| 通信接口 | SPI |
+| 模组供电与工作温度 | 4–6 V / -20–60 °C（存储 -40–85 °C） |
 | 认证 | CE / FCC |
 
 ## 配件和扩展

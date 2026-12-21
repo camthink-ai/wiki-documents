@@ -96,7 +96,7 @@ For field distance tuning, false-trigger suppression, IO level triggering, and A
 ## 5. Configure Day/Night Mode
 
 1. Open **Hardware Management** from the top navigation bar and select the **Image Management** tab.
-2. Change **Day/Night Switch Logic** from `Always Day (Color)` to `Adaptive by brightness`.
+2. Change **Day/Night Switch Logic** from `Always day (color)` to `Adaptive by brightness`.
 3. Leave remaining parameters at default. This mode samples ambient illuminance directly from the front-left **light sensor** for both live preview and sleep-wakeup captures and takes effect immediately without manual saving. The firmware also supports `Custom time range`, `Always day (color)`, and `Always night (grayscale)`; see the [User Guide](./2-user-guide.md) for all modes and IR intensity settings.
 
 ![Day/Night Mode setting in Image Management](https://resources.camthink.ai/wiki/img/neoeyes-ne301-pir-series/quick-start/image-management-daynight.png)
@@ -122,6 +122,4 @@ A newly added, clearly exposed entry with a timestamp and `pir` trigger tag conf
 ## 7. Next Steps
 
 - [User Guide](./2-user-guide.md): Mounting rules, detection range, motion tuning, day/night switching and IR firmware modes, IO triggering, AI capture filtering, and FAQ.
-- [NE301 series documentation](../neoeyes-ne301-series/overview): Network upload (MQTT / Webhook), firmware upgrades, and model training/deployment.
-
-<!-- Author notes (not published): see the Chinese page for full provenance. Key points: confirmed front windows are left=light sensor, right=fill light (PIR) or 850nm IR light (PIR+IR), with no front indicator; Adaptive by brightness uses the light sensor directly in Web UI; updated AI filter path to Capture Settings -> Inference Configuration; UI screenshots taken from PIR+IR unit (App 4.3.2.47), re-shoot after firmware finalization. -->
+- [NE301 series documentation](../5-neoeyes-ne301-series/0-overview.md): Network upload (MQTT / Webhook), firmware upgrades, and model training/deployment.
