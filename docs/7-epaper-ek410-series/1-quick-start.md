@@ -85,7 +85,7 @@ tags: [EK410, 快速入门, 配网]
 | 灯色 / 形态 | 含义 | 你该怎么做 |
 | :--- | :--- | :--- |
 | **绿色常亮** | 正常运行：已连上家里 Wi‑Fi，或尚未配网的待机 | 未配过网 → 长按 MAIN 开 SoftAP；已配网 → 可用 STA IP 开网页 |
-| **蓝色闪烁**（约 1 Hz） | SoftAP 已开启 | 手机连 `EK410_<MAC6>`（**SoftAP MAC** 后缀，常与网页里的 STA `devMac` 差末字节），打开 `http://192.168.4.1`；短按 MAIN 可关热点 |
+| **蓝色闪烁**（约 1 Hz） | SoftAP 已开启 | 手机连 `EK410_<MAC6>`（**STA / 出厂 MAC** 末 3 字节大写十六进制，与 Overview / 机身标签一致；旧版 `≤ 1.3.16` 为 SoftAP MAC 末字节 +1），打开 `http://192.168.4.1`；短按 MAIN 可关热点 |
 | **橙色闪烁**（约 1 Hz） | 正在连接 / 重连家里 Wi‑Fi；深睡唤醒后开机刷屏时也是橙闪 | 等结果；久不成功到 Network 页改密码或靠近路由器 |
 | **青色闪烁**（约 1 Hz） | BLE CT-Prov 窗口打开 | 用 NeoLinker；或短按 MAIN / 再长按 PAGE 退出；也可长按 MAIN 改开 SoftAP |
 | **红色短闪 / 脉冲** | 瞬时故障（SoftAP / BLE 打开失败、OTA / 面板异常等） | **不会常亮**；看完是否恢复绿 / 蓝 / 橙；反复出现查 Event log 或串口 |
@@ -126,9 +126,9 @@ tags: [EK410, 快速入门, 配网]
 
 记下引导页上的热点名，规则是：
 
-:::info SoftAP 参数（写死，不用改）
-- **SSID**：`EK410_<MAC6>`（**SoftAP 接口 MAC** 末 3 字节大写十六进制，与屏上一致；常与 Overview 里的 STA `devMac` 末字节差 1）
-- **密码**：`12345678`
+:::info SoftAP 默认参数
+- **SSID**：`EK410_<MAC6>`（**STA / 出厂烧录 MAC** 末 3 字节大写十六进制，`v1.3.17+` 起不 +1，与 Overview `devMac` 及机身标签一致；旧版 `≤ 1.3.16` 为 SoftAP MAC 末字节 +1）
+- **密码**：默认 `12345678`（`v1.3.18+` 起可在 **System → Security** 自定义 8–63 位可打印 ASCII 或一键恢复默认；屏幕引导页 / 二维码会同步当前生效密码）
 - **控制台**：`http://192.168.4.1`（必须 http，不要加 s）
 - **超时**：空闲约 **2 分钟**无操作会关热点（有人打开网页会续期）；即使还连着手机，大约 **15 分钟**也会强制关掉 → 再长按 MAIN 即可
 :::
@@ -139,7 +139,7 @@ tags: [EK410, 快速入门, 配网]
 
 **操作：**
 
-1. 打开手机（或电脑）**Wi‑Fi 设置**，找到 `EK410_XXXXXX`，密码输入 `12345678`，连接。
+1. 打开手机（或电脑）**Wi‑Fi 设置**，找到 `EK410_XXXXXX`，密码输入默认 `12345678`（若已在 **System → Security** 自定义过热点密码，请输入自定义密码），连接。
 2. 若手机提示「此网络无法上网」并自动切回 4G/5G：
    - **关掉移动数据**，或
    - 在系统提示里选 **保持使用此 WLAN / 不切换**。  
@@ -447,7 +447,7 @@ Wi‑Fi 卡片常用控件：
 点侧栏 **System**。页面自上而下是多张卡片：
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/system.png" alt="System 页卡片总览" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1318/system.png" alt="System 页卡片总览" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 | 卡片 | 你能改什么 |

@@ -85,7 +85,7 @@ Bottom-edge **LED** is an RGB status light (driven by an I/O expander). **MQTT d
 | Color / pattern | Meaning | What you should do |
 | :--- | :--- | :--- |
 | **Solid green** | Running normally: STA joined, or idle not yet provisioned | Never provisioned → hold MAIN for SoftAP; already on LAN → open `http://<STA-IP>` |
-| **Blue blink** (~1 Hz) | SoftAP is on | Join `EK410_<MAC6>` (**SoftAP MAC** suffix — often differs from STA `devMac` by the last octet), open `http://192.168.4.1`; short-press MAIN to close the hotspot |
+| **Blue blink** (~1 Hz) | SoftAP is on | Join `EK410_<MAC6>` (**STA / factory MAC** last 3 bytes uppercase hex, matching Overview and the back label; legacy `≤ 1.3.16` used SoftAP MAC last octet +1), open `http://192.168.4.1`; short-press MAIN to close the hotspot |
 | **Orange blink** (~1 Hz) | Connecting / reconnecting to home Wi‑Fi; also during boot paint after a deep-sleep wake | Wait; if it stalls, fix password on Network or move closer to the AP |
 | **Cyan blink** (~1 Hz) | BLE CT-Prov window open | Use NeoLinker; or short-press MAIN / hold PAGE again to exit; or hold MAIN to switch to SoftAP |
 | **Red short blink / pulse** | Transient fault (SoftAP / BLE open failed, OTA / panel error, …) | **Never stays solid**; check whether green / blue / orange returns; if it repeats, Event log or UART |
@@ -124,11 +124,11 @@ Bottom-edge **LED** is an RGB status light (driven by an I/O expander). **MQTT d
 2. LED should be **blue blinking**.
 3. Panel should show a provisioning guide: large text + **QR code** (scan opens the console URL).
 
-Hotspot rules (fixed):
+Hotspot rules:
 
-:::info SoftAP parameters
-- **SSID**: `EK410_<MAC6>` (**SoftAP interface MAC** last 3 bytes, uppercase hex; matches the panel — often differs from Overview STA `devMac` by the last octet)
-- **Password**: `12345678`
+:::info Default SoftAP parameters
+- **SSID**: `EK410_<MAC6>` (**STA / factory-burned MAC** last 3 bytes, uppercase hex; no `+1` from `v1.3.17+`, matching Overview `devMac` and the back label; legacy `≤ 1.3.16` used SoftAP MAC last octet +1)
+- **Password**: default `12345678` (from `v1.3.18+`, customizable to 8–63 printable ASCII or resettable back to `12345678` in **System → Security**; the screen setup page / QR stays in sync with the active password)
 - **Console**: `http://192.168.4.1` (http only—no https)
 - **Timeout**: ~**2 minutes** idle closes SoftAP (HTTP access extends); even with a client, ~**15 minutes** hard cap → long-press MAIN again
 :::
@@ -139,7 +139,7 @@ Hotspot rules (fixed):
 
 **Do this:**
 
-1. On phone/PC **Wi‑Fi settings**, join `EK410_XXXXXX` with password `12345678`.
+1. On phone/PC **Wi‑Fi settings**, join `EK410_XXXXXX` with default password `12345678` (or your custom SoftAP password if changed in **System → Security**).
 2. If the phone says “no Internet” and falls back to cellular:
    - **Turn off mobile data**, or
    - Choose **stay on this WLAN**.  
@@ -445,7 +445,7 @@ Overlong content may **truncate** (toast): shorten text, then Generate again.
 Open **System**. Top to bottom you get several cards:
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/system.png" alt="System page card overview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1318/system.png" alt="System page card overview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 | Card | What you can change |

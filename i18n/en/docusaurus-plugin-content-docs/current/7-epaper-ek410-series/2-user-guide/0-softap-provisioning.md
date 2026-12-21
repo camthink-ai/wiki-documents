@@ -46,14 +46,14 @@ Click **Show networks** (or **Refresh** after a successful scan) to expand; **ta
 
 | Item | Value |
 | :--- | :--- |
-| Hotspot name | `EK410_<MAC6>` (**SoftAP interface MAC** last 3 bytes, uppercase hex; matches panel) |
-| Password | `12345678` |
+| Hotspot name | `EK410_<MAC6>` (**STA / factory-burned MAC** last 3 bytes, uppercase hex; matches the panel, Overview `devMac`, and the back label) |
+| Password | Default `12345678` (`v1.3.18+` supports custom 8–63 printable ASCII or one-click reset in **System → Security**; factory reset restores `12345678`) |
 | Browser URL | `http://192.168.4.1` (not https) |
 | Idle close | ~**2 minutes** no activity (HTTP access renews timer) |
 | Hard cap | ~**15 minutes**, closes even with clients |
 
-:::note SSID vs `devMac`
-`getDevInfo.devMac` is the **STA MAC**; the hotspot name uses the **SoftAP MAC**. On ESP32 the SoftAP last octet is usually STA+1 (e.g. STA `…:3C` → `EK410_…3D`). Trust the panel / `softApSsid`, not the STA suffix alone.
+:::note SSID & MAC rule (v1.3.17+)
+From firmware **v1.3.17**, both the SoftAP SSID (`EK410_<MAC6>`) and BLE advertise name (`EK410-<MAC6>`) directly use the last 3 bytes of the **STA / factory-burned MAC** (uppercase hex, **no `+1`**), matching `getDevInfo.devMac` and the back label 1:1. Only legacy firmware `≤ v1.3.16` used the ESP32 SoftAP MAC (usually `STA+1`). When in doubt, trust the on-screen setup guide or `softApSsid`.
 :::
 
 While provisioning the device is **APSTA**: hotspot and home Wi‑Fi can coexist, so you see **Save and connect** try results in the browser.
@@ -79,7 +79,7 @@ For provisioning with NeoLinker on a computer, without manually joining the hots
 | :--- | :--- |
 | 1 | **Long-press PAGE ~2.5 s** (or **Network** → **Open BLE (NeoLink)**) |
 | 2 | LED **cyan blink**; SoftAP / web server stops |
-| 3 | Open [NeoLinker](/docs/neolinker/overview) on your computer; look for advertise name **`EK410-XXXXXX`** (**hyphen** `-`, SoftAP MAC last 3 bytes — not the underscore SoftAP SSID) |
+| 3 | Open [NeoLinker](/docs/neolinker/overview) on your computer; look for advertise name **`EK410-XXXXXX`** (**hyphen** `-`, same last 3 bytes of STA / factory MAC with no `+1`, matching the SoftAP SSID — not the underscore SoftAP SSID) |
 | 4 | Complete the CT-Prov/1 configuration as NeoLinker prompts |
 | 5 | Exit: **short-press MAIN**, long-press PAGE again, ~2 min idle, `session.close`, or long-press MAIN for SoftAP |
 
@@ -163,7 +163,7 @@ Command/report formats: [MQTT protocol](../4-software-guide/2-mqtt-protocol.md).
 
 | Symptom | Check | Fix |
 | :--- | :--- | :--- |
-| Hotspot not found | MAIN ≥2.5 s, blue LED? 15 min auto-close? Searching by **STA MAC**? | Long-press MAIN; use panel / `softApSsid` (SoftAP MAC, often STA last octet +1) |
+| Hotspot not found | MAIN ≥2.5 s, blue LED? 15 min auto-close? | Long-press MAIN; `v1.3.17+` matches the STA MAC suffix exactly (legacy `≤ 1.3.16` used `STA+1`) — check the panel / `softApSsid` |
 | 192.168.4.1 no response | Still on device hotspot? Phone on cellular? | Disable mobile data; exit BLE if just opened |
 | Wi‑Fi keeps reconnecting | Password, 2.4 GHz, signal, AP isolation | **Save and connect** again (~**20 s** try-connect) |
 | MQTT fails | Protocol/port, certs, password cleared on host change | Test; re-enter password after host/user change |

@@ -12,7 +12,7 @@ tags: [EK410, user guide, power]
 Power settings live on **System** → **Work mode** card (same page: preferences, OTA—see screenshot). Also via API `getPowerParam` / `setPowerParam` or MQTT `set_power`. Stored in NVS, survives reboot.
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/system.png" alt="System page with work mode" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1318/system.png" alt="System page with work mode" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ---
