@@ -6,6 +6,14 @@ All notable changes to the CamThink Wiki documentation will be documented in thi
 
 > This changelog reflects updates starting from **2025-12-23**. Major changes prior to this date are not recorded.
 
+## [2026-12-21]
+
+### Added
+- **NeoEyes NE301 PIR Series (new documentation group)**: Five bilingual pages — **Product Information** (capabilities, consolidated specification table, 8-SKU selection matrix, and application scenarios), **Quick Start** (hardware preparation, power-on, web console login, motion detection setup, day/night mode, and first capture verification), unified **User Guide** (combining PIR and 850nm infrared night vision into a single standard product guide covering detection range tables, motion tuning, day/night switching and IR intensity settings, IO triggering, AI capture filtering, sleep-wakeup capture parameters, and FAQ), and **Hardware Guide** (**Components Overview** and **Hardware Connection**, featuring capability-focused hardware specs without exposing copyable vendor BOM part numbers, calibrated mainboard/sub-board annotated photos, and schematic-verified `J5` / `J17` / `J7` / `J9` / `J1` / `J2` / `J3` pinouts). All media assets are hosted on `resources.camthink.ai`, with site-wide entry points added to the homepage, documentation hub, and footer (firmware v4.3.2 or later required).
+
+### Changed
+- **NeoEyes NE301 series pages**: Overview gained a Model Series table linking to the PIR series; Quick Start gained a PIR-series pointer and its Wakeup Source Configuration section was rewritten to the v4.3.2 UI (percentage sensitivity scale, Device Type, Quick Presets; outdated 0–255 wording removed); the external PIR integration guide now routes built-in-PIR readers to the new series and its parameter table was updated to v4.3.2 (bilingual support).
+
 ## [2026-12-11]
 
 ### Changed

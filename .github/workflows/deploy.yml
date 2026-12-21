@@ -137,7 +137,7 @@ jobs:
   # =======================================================
   preview_on_pages:
     name: 🔎 Preview on GitHub Pages (fork)
-    if: github.repository_owner == 'wicevi'
+    if: github.repository_owner == 'wicevi' || github.repository_owner == 'harryhua-ai'
     permissions:
       contents: read
       pages: write

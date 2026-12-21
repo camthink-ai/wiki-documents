@@ -157,6 +157,28 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
       </div>
     </div>
 
+    {/* NE301 PIR */}
+    <div className="category-card">
+      <Link to="/docs/neoeyes-ne301-pir-series/overview" className="cat-header">
+        <img src="/img/home/hw/ne301-pir.webp" style={{height: '80px', pointerEvents: 'none'}} alt="NE301 PIR" />
+      </Link>
+      <div className="cat-body">
+        <div className="cat-title">NeoEyes NE301 PIR</div>
+        <div className="cat-desc">标配内置 PIR 人体感应与 850nm 红外夜视的低功耗边缘 AI 相机，事件触发抓拍。</div>
+        <div className="chip-row">
+          <span className="chip">内置 PIR</span>
+          <span className="chip">850nm IR</span>
+          <span className="chip">IP67</span>
+          <span className="chip">电池 / 太阳能</span>
+        </div>
+        <div className="cat-links">
+          <Link to="/docs/neoeyes-ne301-pir-series/overview" className="cat-link-item">产品概述</Link>
+          <Link to="/docs/neoeyes-ne301-pir-series/quick-start" className="cat-link-item">快速入门</Link>
+          <Link to="/docs/neoeyes-ne301-pir-series/user-guide" className="cat-link-item">使用指南</Link>
+        </div>
+      </div>
+    </div>
+
     {/* NE302 */}
     <div className="category-card">
       <Link to="/docs/neoeyes-ne302-series/ne302-overview" className="cat-header">
@@ -355,6 +377,11 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
   {/* ================= Latest Updates ================= */}
   <h2 className="docs-section-title">最新文档</h2>
   <div className="latest-docs-grid">
+    <Link to="/docs/neoeyes-ne301-pir-series/overview" className="update-card">
+      <span className="update-badge">NEW</span>
+      <div className="update-title">NeoEyes NE301 PIR 系列</div>
+      <div className="update-meta"><span>硬件产品</span></div>
+    </Link>
     <Link to="/docs/neomind/product-overview/release-notes" className="update-card">
       <span className="update-badge">NEW</span>
       <div className="update-title">NeoMind v1.5.0 发布说明与完整文档</div>

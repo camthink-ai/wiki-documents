@@ -12,6 +12,8 @@ import SupportGrid from '@site/src/components/SupportGrid';
 
 This guide describes how to connect a PIR (Passive Infrared) motion sensor to the [NE301](https://www.camthink.ai/store/ne301/) and set up an on-demand capture pipeline using MQTT data forwarding and the NeoMind platform.
 
+> This guide applies to the **standard NE301 with an external PIR module**. **NE301 PIR series** units with a factory-built-in PIR need no wiring — see the [NE301 PIR User Guide](../../neoeyes-ne301-pir-series/user-guide) for configuration.
+
 ---
 
 ## 1. Overview
@@ -81,20 +83,24 @@ Confirm the following:
 
 ### 3.2 Configure PIR Parameters
 
-Navigate to the PIR sensor configuration page and adjust parameters based on your deployment scenario:
+Go to **Feature Debugging → Wakeup Source Configuration → Motion Detection** and adjust the parameters for your deployment scenario:
 
 ![](https://resources.camthink.ai/wiki/img/neoeyes-ne301-series/application-guide/pir-sensor-integration/PIR-settings.png)
 
-**Key Configuration Items**:
+**Key configuration items** (firmware v4.3.2 or later):
 
 | Parameter | Description | Recommended Value |
 |-----------|-------------|-------------------|
-| IO Trigger-PIR | Enable PIR trigger; PIR can wake the device for capture | On |
-| Usage | Trigger mode: Rising Edge, Falling Edge, or Both Edges | Rising Edge |
-| Sensitivity | Sensitivity value; lower values increase sensitivity and detection range. Indoor recommended: 30–40 | 30 |
-| Ignore Time | Post-trigger ignore period. N = N×0.5+0.5 s (e.g., 7 → 4 s) | 7 |
-| Pulse Count | Number of pulses after trigger. Higher values improve noise immunity but slightly reduce response speed | 2 |
-| Window Time | Maximum time window for pulse occurrence. M = M×2+2 s (e.g., 2 → 0–6 s) | 2 |
+| Motion Detection switch | Enables PIR triggering; the PIR can wake the device for capture | On |
+| Device Type | `PIR (passive infrared)` for PIR modules with a signal-processing chip; `IO (level signal)` for plain switch signals | PIR (passive infrared) |
+| Sensitivity | 1–100%; higher values are more sensitive with longer detection range, but also more prone to false triggers | Per preset |
+| Anti-interference | The required number of valid signals must be detected within the window before it triggers | Per preset |
+| Ignore Time | New triggers within this period after a trigger are ignored, 0.5–8 s | Per preset |
+| Quick Presets | Fills in the three parameters above for a scenario: Indoor Standard / Outdoor Anti-jam / Fast Capture / Power Saving | Outdoor Anti-jam |
+
+> The screenshot above shows the v4.3.1 UI. From v4.3.2, sensitivity uses a percentage scale, and Device Type and Quick Presets are new.
+
+> With **Device Type** set to `IO (level signal)` and the trigger edge set to falling edge: while the device is running, the trigger pin is weakly pulled down, so a falling edge may conflict with the internal pull-down — prefer the rising edge or strengthen the external pull-up. Sleep-wake triggering is unaffected.
 
 ---
 

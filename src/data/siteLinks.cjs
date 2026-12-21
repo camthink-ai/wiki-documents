@@ -31,6 +31,11 @@ module.exports = {
       quickStart: '/docs/neoeyes-ne301-series/quick-start',
       store: 'https://www.camthink.ai/store/ne301/',
     },
+    ne301Pir: {
+      overview: '/docs/neoeyes-ne301-pir-series/overview',
+      quickStart: '/docs/neoeyes-ne301-pir-series/quick-start',
+      store: 'https://www.camthink.ai/store/',
+    },
     ne302: {
       overview: '/docs/neoeyes-ne302-series/ne302-overview',
       quickStart: '/docs/neoeyes-ne302-series/ne302-quick-start',

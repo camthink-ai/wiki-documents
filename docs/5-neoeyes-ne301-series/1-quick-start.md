@@ -10,7 +10,9 @@ tags: [快速入门, NE301, 使用教程, AI调试, 配置指南]
 
 本教程将详细说明 NeoEyes NE301 如何从 0 开始上手使用，涵盖内容有：设备安装、基本使用、Web UI 八大功能模块的配置与调试、模型部署与数据上报等。
 
-> 本文内容对应固件 **v4.3.1**（Web 前端 1.5.0.8）；旧版本固件的界面与功能可能存在差异，变更明细以 [Release Notes](https://github.com/camthink-ai/ne301/releases) 为准。
+> 本文内容对应固件 **v4.3.2**（Web 前端 1.5.1.0）；旧版本固件的界面与功能可能存在差异，变更明细以 [Release Notes](https://github.com/camthink-ai/ne301/releases) 为准。
+
+> 使用 **NE301 PIR 系列** 的读者，请从 [NE301 PIR 系列快速入门](../neoeyes-ne301-pir-series/quick-start) 开始。联网、上传与模型配置与本文相同。
 
 ## 产品准备
 
@@ -59,7 +61,7 @@ NE301 内置 WiFi AP，提供 Web UI 交互方式，供用户对设备的模型�
 | **功能调试** Feature Debugging | `/device-tool` | 实时预览、模型管理、推理参数、电源模式、媒体流推送、唤醒源配置 |
 | **模型验证** Model Validation | `/model-verification` | 上传本地图片用当前模型离线推理，输出 JSON 结果 |
 | **应用管理** Application Management | `/application-management` | 数据上报通道配置：MQTT/MQTTS 与 Webhook |
-| **硬件管理** Hardware Management | `/hardware-management` | 图像参数（翻转、ISP、灰阶）与补光灯策略 |
+| **硬件管理** Hardware Management | `/hardware-management` | 图像参数（翻转、ISP）与补光灯策略 |
 | **抓拍设置** Capture Settings | `/capture-settings` | 抓拍上传管道：上传模式、存储位置与记录管理 |
 | **系统设置** System Settings | `/system-settings` | 通信方式、设备密码、固件升级 |
 | **存储管理** Storage Management | `/storage-management` | SD 卡状态、容量、文件管理与存储策略 |
@@ -136,25 +138,35 @@ NE301 内置 WiFi AP，提供 Web UI 交互方式，供用户对设备的模型�
 - **Status / Connection Duration**：实时显示连接状态（disconnected / connected）与持续时长。
 - 开关开启后，点击 `connect` 可立即开始推流，状态变为 connected 表示推流成功；不开开关则等待下次上电自动启动。
 
+**视频流参数与 RTSP over TCP（v4.3.2）**
+
+- **视频流参数**（功能调试 → 视频流参数）：可调节分辨率（`子码流` / `主码流 720P` 默认 / `主码流 1080P`，其中子码流分辨率跟随当前 AI 模型输入尺寸，默认 YOLOv8n 为 256×256）、码率（`256–8192 kbps`，默认 `2000 kbps`，VBR、30 fps）和关键帧间隔（`1 / 2 / 4 秒`，默认 `1 秒`），同时作用于网页预览、RTSP 与 RTMP；保存后会短暂重连约 1–2 秒。
+- **RTSP over TCP**：RTSP 拉流端可选择 TCP 传输（如 VLC 加 `--rtsp-tcp`，FFmpeg 加 `-rtsp_transport tcp`），无需额外开放 UDP 端口。
+- **运行时抓拍参数**（功能调试 → 运行时抓拍参数）：独立于休眠唤醒抓拍参数，可配置跳帧数（`0–30`，默认 `0`）、JPEG 质量（`1–100`，默认 `60`）与分辨率（`720P` / `1080P` / `4MP`）。注意运行时分辨率与视频流绑定，选择 `4MP` 会使视频流同步切为子码流；需要 4MP 抓拍而不降低预览/推流分辨率时，请在「抓拍设置 → 休眠唤醒抓拍参数」中配置。
+
 > 高级调试仍可使用 CLI 指令 `rtmp_url <url> [stream_key]`。更详细的直播方案请参考 [RTMP 视频推流](./3-application-guide/8-rtmp-video-streaming.md)。
 
 ### 1.7 唤醒源配置（Wakeup Source Configuration）
 
-唤醒源用于控制设备在低功耗状态下被何种事件唤醒并抓拍，包含 IO 触发-PIR、远程控制、排程采集三项，均通过开关启用，启用后展开详细配置。
+唤醒源用于控制设备在低功耗状态下被何种事件唤醒并抓拍，包含运动检测、远程控制、排程采集三项，均通过开关启用，启用后展开详细配置。
 
-#### IO 触发-PIR
+#### 运动检测（Motion Detection）
 
-通过 PIR（红外人体感应）传感器触发抓拍，适用于走廊、出入口等人体检测场景。启用后配置以下参数：
+通过 PIR（红外人体感应）传感器触发抓拍，适用于走廊、出入口等人体检测场景。启用后配置以下参数，修改后需点击 `save` 生效：
 
-- **Usage**（触发沿）：`Rising Edge`（上升沿）或 `Falling Edge`（下降沿），对应传感器信号电平变化方向。
-- **Sensitivity**（灵敏度）：范围 0–255。室内建议 20–50，室外适当调低以减少风吹草动误报。
-- **Ignore Time**（忽略时间）：触发后传感器不响应的时间窗口（0–15），用于防止短时间内重复触发。
-- **Pulse Count**（脉冲计数）：检测到多少个信号脉冲才视为一次有效触发（1–4），建议 2–3 以过滤干扰。
-- **Window Time**（窗口时间）：判定有效触发的时间窗口（0–3）。
+- **Device Type**（设备类型）：`PIR（人体红外）` 接带信号处理芯片的 PIR 模块，下列参数可用；`IO（电平信号）` 接普通开关量信号，只选触发沿。
+- **Quick Presets**（快捷预设）：按场景一键填入下面三项，出厂默认值为「室外抗干扰」。
+- **Sensitivity**（灵敏度）：范围 1–100%，数值越大越灵敏。
+- **Anti-jamming**（抗干扰）：在设定的窗口时间内检测到设定次数的有效信号才触发。
+- **Ignore Time**（忽略时间）：触发后多久之内不再响应新的触发，0.5–8 秒。
+
+> 设备出厂自带 PIR 的 **NE301 PIR 系列** 安装位置、参数调法与夜间红外设置，见 [NE301 PIR 使用指南](../neoeyes-ne301-pir-series/user-guide)。
 
 <div style={{ textAlign: 'center', margin: '12px 0' }}>
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-series/quick-start/pir-config.png" alt="PIR 触发配置" style={{ maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
+
+> 上图对应固件 v4.3.1 的界面。v4.3.2 起灵敏度改为百分比标尺，并新增设备类型与快捷预设。
 
 #### 远程控制（Remote Control）
 
@@ -275,8 +287,10 @@ NE301 的通讯模块（Wi-Fi / 蜂窝 / MQTT / Webhook）也可以在电脑上�
   - **Flip Horizontal**：水平翻转画面，适用于安装后成像需要水平翻转的场景。
   - **Flip Vertical**：垂直翻转画面。
   - **ISP mode**（图像信号处理模式）：根据环境光照优化成像质量，默认 `Outdoor / bright light`（户外 / 强光），可按实际安装环境切换。
-  - **Grayscale mode**（灰阶模式）：黑白成像模式，低光或纹理敏感的识别场景可开启，切换即时生效。
+  - **Motion Blur Suppression**（运动模糊抑制，v4.3.2）：默认关闭，开启后将自动曝光时间上限限制为 `10 ms`，可减轻快速运动目标的拖影（暗光场景下噪点与图片体积会增加），对实时预览及休眠唤醒抓拍均生效。
 - **Capture configuration**（抓拍参数）已迁移至「抓拍设置」（见第 5 节），含跳帧数 / 分辨率 / JPEG 质量与上传参数。
+
+> 固件 v4.3.2 起，「Grayscale mode」（灰阶模式）开关已移除；带红外灯板的型号改用「昼夜模式切换逻辑」切换彩色与黑白。
 
 <div style={{ textAlign: 'center', margin: '12px 0' }}>
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-series/quick-start/image-management.png" alt="图像管理" style={{ maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
@@ -309,11 +323,13 @@ NE301 的通讯模块（Wi-Fi / 蜂窝 / MQTT / Webhook）也可以在电脑上�
 - **Storage Policy**（存储策略）：循环覆盖（Wrap）或到量停止（Stop）。
 - **Upload Protocol / Upload Network**（上传协议 / 上传网络）：选择经 MQTT 或 Webhook 投递；上传网络默认跟随当前通信方式，仅对低功耗唤醒抓拍生效，上报配置需先在「应用管理」中完成。
 - **Retry**（重试）：失败自动重试，最大次数可调（0 = 不限次）。
-- **Keep Uploaded Files**（保留时长）：默认 72000 小时（≈ 永久保留，仅在满盘或达到上限时清理）；设为 0 表示上传成功即删。
+- **Keep Uploaded Files**（保留时长）：v4.3.2 起改为固定档位选择，包括 `不保留（0）`、`12 小时`、`1 天`、`7 天`、`1 个月`、`3 个月`、`6 个月`、`1 年`、`3 年` 与 `永久保留（72000 小时）`；设为 0 表示上传成功后立即删除。
+- **休眠唤醒抓拍参数**（v4.3.2）：独立于功能调试页的运行时抓拍参数，可配置分辨率（`720P` 默认 / `1080P` / `4MP`，此处设 4MP 不影响视频流）、跳帧数（`0–300`，默认 `10`）与 JPEG 质量（`1–100`，默认 `60`）；v4.3.2 唤醒抓拍改用按画面亮度自适应判断曝光就绪（稳定光照下约 200 ms 完成曝光准备）。
+- **推理配置 / AI 抓拍过滤**（抓拍设置 → 推理配置，v4.3.2）：支持开启**保存结果图**与**启用过滤**（默认关），并设定**置信度阈值**（`1–100%`，默认 `50%`）和**允许的结果标签**（为空表示允许全部类别）。注意：未命中目标的抓拍将被丢弃且**不产生抓拍记录**；实际生效阈值为此处阈值与功能调试页推理阈值中的较大值；仅对目标检测、姿态估计、实例分割三类模型生效。
 
 **Records（记录）**
 
-按日期管理抓拍记录：支持时间范围筛选、批量删除与重试、图片下载（原图 / 推理图）。抓拍目录在「存储管理 → File Manager」中为只读，记录请在本页管理。
+按日期管理抓拍记录：支持时间范围筛选、多选批量下载（v4.3.2 新增）、批量删除与重试、图片下载（原图 / 推理图）。抓拍目录在「存储管理 → File Manager」中为只读，记录请在本页管理。
 
 <div style={{ textAlign: 'center', margin: '12px 0' }}>
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-series/quick-start/capture-settings.png" alt="抓拍设置" style={{ maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
@@ -323,7 +339,7 @@ NE301 的通讯模块（Wi-Fi / 蜂窝 / MQTT / Webhook）也可以在电脑上�
 
 ## 6. 系统设置（System Settings）
 
-系统设置包含**通信管理**、**设备密码**、**固件升级**三个子模块。
+系统设置包含**通信管理**、**设备密码**、**固件升级**与**设备配置（USB 与 NTP，v4.3.2 新增）**四个子模块。
 
 ### 6.1 通信管理（Communications）
 
@@ -350,7 +366,7 @@ NE301 支持 WiFi、Cat-1、POE 与 Wi-Fi HaLow 通信方案（按机型硬件�
 
 - **POE 方案**（以太网供电）：插入网线后页面自动显示「网线已连接」及供电状态（如 `POE_ONLINE`）。IP 获取支持 DHCP（默认，自动获取）与 Static（静态 IP，需手动填写 IP / 掩码 / 网关 / DNS）。遇到网络问题时会显示具体错误码（如 `POE_STATUS_DHCP_FAILED`、`POE_STATUS_IP_CONFLICT`）。
 
-> 注意：切换通信方式或连接到外部 WiFi 时，设备可能会关闭本地 WiFi AP，导致当前配置页面断开。请在确认设备已成功加入目标网络后，通过新网络访问设备。
+> 注意：切换通信方式或连接到外部 WiFi 时，设备可能会关闭本地 WiFi AP，导致当前配置页面断开。请在确认设备已成功加入目标网络后，通过新网络访问设备。v4.3.2 起支持**断网自动重连**：WiFi 掉线、路由器重启、PoE 断开或蜂窝网络掉线等意外断开后，设备会自动重连直至恢复（手动关闭的网络不会重连）。
 
 ### 6.2 设备密码（Device Password）
 
@@ -380,17 +396,24 @@ NE301 支持 WiFi、Cat-1、POE 与 Wi-Fi HaLow 通信方案（按机型硬件�
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-series/quick-start/firmware-import-advanced.png" alt="导入固件对话框与高级选项" style={{ maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
-> **从 v2.1.0 升级**：分区表已重新设计，必须按官方指引顺序升级，跳步或乱序将导致 Web 无法访问；**MQTTS 证书 / 私钥会丢失**，请提前备份。详见 [OTA 升级指南](https://github.com/camthink-ai/ne301/blob/main/Docs/NE301_v4.3.1_OTA_Update_Guide.md)。升级过程保持供电稳定，失败会保留旧版本，不会变砖。
+> **从 v4.3.1 升级到 v4.3.2**：分区表没有变化，在「固件升级」页分别升级 APP、Web（`1.5.1.0`）和 WiFi 固件（`2.17.5.42`）即可，FSBL、模型与 WakeCore 无需升级。**从 v2.1.0 升级**：分区表已重新设计，必须按官方指引顺序升级，跳步或乱序将导致 Web 无法访问；**MQTTS 证书 / 私钥会丢失**，请提前备份。详见 [OTA 升级指南](https://github.com/camthink-ai/ne301/blob/main/Docs/NE301_v4.3.1_OTA_Update_Guide.md)。升级过程保持供电稳定，失败会保留旧版本，不会变砖。
 
 <div style={{ textAlign: 'center', margin: '12px 0' }}>
   <img src="https://resources.camthink.ai/wiki/img/neoeyes-ne301-series/quick-start/firmware-upgrade.png" alt="固件升级" style={{ maxWidth: '560px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
+### 6.4 设备配置：USB 功能与 NTP 时间同步
+
+v4.3.2 起在「系统设置 → 设备配置」中新增 USB 网络/串口调试与 NTP 服务器自定义能力：
+
+- **USB 功能（RNDIS 网卡 + CDC 虚拟串口）**：出厂默认关闭（开启会增加功耗）。开启后需使用支持数据传输的 USB 线连接电脑；设备处于冷启动或长按按键唤醒的配置模式时，会同时枚举 **RNDIS 网卡**（支持「跟随热点 `192.168.10.10`」或「自定义 IP 默认 `192.168.20.1`」，不依赖热点即可打开 Web 管理页）和 **CDC 虚拟串口**（查看日志）。休眠唤醒抓拍时仅提供虚拟串口，不提供网卡。Windows 10/11 与主流 Linux 自带 RNDIS 驱动；**macOS 需自行安装第三方 RNDIS 驱动**。
+- **NTP 时间同步**：默认开启，内置 `time.windows.com`、`pool.ntp.org`、`time1.google.com`。支持配置最多 4 个域名或 IPv4 服务器（保存时整体替换列表，开启同步时至少保留 1 个），需设备具备外网访问能力并放行 UDP 123 端口；保存后立即对时一次，之后每小时自动同步。
+
 ## 7. 存储管理（Storage Management）
 
 存储管理用于管理设备的存储介质，支持将抓拍图像与推理结果落盘到本地 SD 卡，便于断网时本地留存。
 
-- **Internal Flash**（内部 Flash）：显示内部 Flash 的容量与使用情况，并提供 **File Manager** 入口——可在浏览器中管理内部 Flash 与 SD 卡文件（浏览 / 上传 / 删除 / 格式化）；`captures` 抓拍目录为只读，记录请到「抓拍设置 → Records」管理。
+- **Internal Flash**（内部 Flash）：显示内部 Flash 的容量与使用情况，并提供 **File Manager** 入口——可在浏览器中管理内部 Flash 与 SD 卡文件（浏览 / 上传 / 多选批量下载（v4.3.2 新增） / 删除 / 格式化）；`captures` 抓拍目录为只读，记录请到「抓拍设置 → Records」管理。
 - **SD Card Status**（SD 卡状态）：显示 SD 卡是否被检测到（如 Not Detected 表示未插入或未识别）。
 - **Capacity**（容量）：显示已用 / 总容量（如 Used 0 GB / 0.00 GB）。
 - **Storage Policy**（存储策略）：当前支持 `Loop Coverage`（循环覆盖），即 SD 卡写满后自动覆盖最旧的数据，保证持续录制不中断。

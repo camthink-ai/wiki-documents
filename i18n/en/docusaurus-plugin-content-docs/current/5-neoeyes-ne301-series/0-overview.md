@@ -29,6 +29,15 @@ NeoEyes NE301 is a low-power edge AI camera built on the STM32N6 MCU with 0.6 TO
 - **Fully open source**: Firmware, sensor drivers, and software platforms are all open-source on GitHub — ready for customization and secondary development.
 - **Web UI device management**: Browser-based configuration, real-time video preview, inference parameter tuning, and config import/export — no SDK integration required.
 
+### Model Series
+
+The NE301 comes in two forms — the standard model and the PIR series. They share the same SoC, firmware, and web console; the difference is built-in human sensing:
+
+| Model | Human sensing | Night imaging | Documentation |
+|:---|:---|:---|:---|
+| **NE301 Standard** | External PIR module required | Fill light | This section |
+| **NE301 PIR** | Built-in PIR, captures when someone approaches | Standard 850nm IR night vision (custom white fill optional) | [NE301 PIR Series](../neoeyes-ne301-pir-series/overview) |
+
 ## System Specifications
 
 The key specifications of the complete NE301 unit are listed below.

@@ -48,6 +48,7 @@ const COLUMNS: FooterColumn[] = [
       { key: 'ng4500', label: 'NeoEdge NG4500', to: LINKS.products.ng4500.overview },
       { key: 'ne503', label: 'NeoEyes NE503', to: LINKS.products.ne503.overview },
       { key: 'ne301', label: 'NeoEyes NE301', to: LINKS.products.ne301.overview },
+      { key: 'ne301Pir', label: 'NeoEyes NE301 PIR', to: LINKS.products.ne301Pir.overview },
       { key: 'ne302', label: 'NeoEyes NE302', to: LINKS.products.ne302.overview },
       { key: 'ne101', label: 'NeoEyes NE101', to: LINKS.products.ne101.overview },
       { key: 'ek410', label: 'E-Paper EK410', to: LINKS.products.ek410.overview },

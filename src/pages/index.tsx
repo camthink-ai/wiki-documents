@@ -21,6 +21,7 @@ import '../css/welcome.css';
 const PRODUCTS = [
     { id: 'ne302', name: 'NE302', image: '/img/home/hw/ne302.webp', medium: true },
     { id: 'ne301', name: 'NE301', image: '/img/home/hw/ne301.webp', small: true },
+    { id: 'ne301Pir', name: 'NE301 PIR', image: '/img/home/hw/ne301-pir.webp', medium: true },
     { id: 'ne503', name: 'NE503', image: '/img/home/hw/ne503.webp' },
     { id: 'ne101', name: 'NE101', image: '/img/home/hw/ne101.webp', small: true },
     { id: 'ng4500', name: 'NG4500', image: '/img/home/hw/ng4500.webp', wide: true },
