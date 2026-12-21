@@ -44,17 +44,21 @@ Lean heartbeat example (no preview):
   "rssi_dbm": -58,
   "heap_free": 120000,
   "uptime_s": 3600,
-  "fwVersion": "1.3.11",
+  "fwVersion": "1.3.15",
   "panel": "EK410 7.09\" 1600x1200 6c",
   "battery_percent": 85,
   "battery_mv": 4000,
+  "ip": "192.168.31.236",
+  "httpServerUp": true,
+  "lanHttpEnabled": true,
+  "authConfigured": true,
   "hb": 1,
   "online": true,
   "ts": 3600
 }
 ```
 
-After a frame change the telemetry also carries `frame_preview_b64` / `frame_preview_mime` / `frame_preview_w` / `frame_preview_h` (~161 KB base64 preview) for NeoMind device type `ek410_Eink`.
+When a factory serial number is burned on the line, telemetry also includes `sn`. After a frame change the telemetry also carries `frame_preview_b64` / `frame_preview_mime` / `frame_preview_w` / `frame_preview_h` (~161 KB base64 preview) for NeoMind device type `ek410_Eink`.
 
 ### Status (`status`)
 
@@ -64,13 +68,21 @@ Online / offline (including LWT):
 {"type": "status", "state": "online", "clientId": "ek410-a1b2c3d4", "deviceId": "a1b2c3d4", "ts": 0}
 ```
 
-### Command Ack (`cmd_ack`)
+### Command Ack (`cmd_ack`, emitted per downlink command)
+
+Accept ack:
 
 ```json
-{"type": "cmd_ack", "last_cmd": "render_text", "cmd_status": "ok", "detail": "queued", "deviceId": "a1b2c3d4", "ts": 42}
+{"type": "cmd_ack", "last_cmd": "render_text", "cmd_status": "queued", "detail": "queued", "deviceId": "a1b2c3d4", "ts": 42}
 ```
 
-Display commands ack `queued` first, then a completion `cmd_ack`. Sleep that cannot start gets a follow-up `cmd_ack` with `error` (timer-driven sleep does not ack).
+Completion ack (reliably flushed after reconnect from **1.3.15**):
+
+```json
+{"type": "cmd_ack", "last_cmd": "render_text", "cmd_status": "ok", "detail": "displayed", "deviceId": "a1b2c3d4", "ts": 85}
+```
+
+Display commands (`render_text`, `render_canvas`, `display_url`, `clear`) ack `queued` when accepted, then emit a completion `cmd_ack` (`ok`/`displayed` or `error` with reason). Because MQTT pauses briefly during the ~20–40 s full refresh or URL TLS download, firmware 1.3.15 adds a **bounded 4-slot offline completion ACK queue** (300 s TTL, drop-oldest on overflow, cleared on broker change) that flushes pending completion ACKs right after `MQTT_EVENT_CONNECTED` subscribes and publishes `online`; in `cycle` mode the device waits up to 10 s before deep sleep so pending ACKs drain cleanly. Sleep that cannot start gets an `error` `cmd_ack` (timer-driven sleep does not ack).
 
 ## Downlink Commands
 
@@ -80,9 +92,9 @@ JSON with `cmd` and optional `params` (or flat on the root). Every command gets 
 
 | `cmd` | Params | Behavior |
 | :--- | :--- | :--- |
-| `render_text` | `text` (`\n` lines, ≤10), `color`, `bg`, `scale` (default 3) | Full-screen text then refresh |
+| `render_text` | `text` (word-wrap & auto-fit scale, up to 24 lines), `color`, `bg`, `scale` (1–13, default 3) | Full-screen proportional **Inter Medium** + GB2312 CJK text then refresh |
 | `render_canvas` | Canvas JSON (same as HTTP `{bg, items[]}`) | Compose then refresh |
-| `display_url` | `url` (≤511; native / JPEG / PNG, no WebP) | Fetch, decode, refresh |
+| `display_url` | `url` (≤511; 960000 B native / ≤ 700 KB JPEG / PNG, no WebP; LAN URLs allowed) | Fetch, decode, refresh |
 | `clear` | `color` (optional, default white) | Solid fill then refresh |
 
 ### Device Management
@@ -93,6 +105,7 @@ JSON with `cmd` and optional `params` (or flat on the root). Every command gets 
 | `reboot` | — | Ack then reboot |
 | `sleep_now` / `sleep` | — | Ack then deep sleep (may fail with SoftAP up) |
 | `set_power` | `mode` / `sleepMin` / `wakeSec` / `wakeUrl` / `imageQuality` (all optional) | Update power; only present fields change |
+| `set_security` | `lanHttpEnabled` (bool) | Toggle STA/LAN HTTP server remotely without affecting MQTT (deferred until SoftAP closes if SoftAP is active) |
 
 `mode`: `always` / `cycle` / `hibernate`; `wakeSec` 30–600 (default 120); `imageQuality`: `quality` / `speed`. See [Power Management](../2-user-guide/2-power-management.md).
 
@@ -111,6 +124,12 @@ Or use a NeoMind v1.5.0 headless dashboard native-frame snapshot (`ek410-frame`,
 ```
 
 For scheduled frames: set `cycle` with `sleepMin` and `wakeUrl` (which can likewise point to the `ek410-frame` snapshot URL; optionally tune `wakeSec`).
+
+For MQTT-only deployments, disable the STA/LAN HTTP server remotely (hardware SoftAP remains available for maintenance):
+
+```json
+{"cmd": "set_security", "params": {"lanHttpEnabled": false}}
+```
 
 ## Refresh and Queue Limits
 

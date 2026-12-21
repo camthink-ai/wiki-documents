@@ -360,7 +360,7 @@ import VideoCarousel from '@site/src/components/VideoCarousel';
       </div>
     </Link>
     <Link to="/docs/neolinker/overview" className="platform-card">
-      <img src="/img/home/neolinker.png" alt="NeoLinker" />
+      <img src="https://resources.camthink.ai/wiki/img/neolinker/overview/neolinker.png" alt="NeoLinker" />
       <div>
         <h3>NeoLinker 配网工具</h3>
         <p>Windows 桌面工具：BLE / softAP / 局域网三路发现 NE 系列相机，向导式配网并生成可导出的设备回执。</p>

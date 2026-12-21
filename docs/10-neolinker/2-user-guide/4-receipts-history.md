@@ -17,7 +17,7 @@ NeoLinker 把"配置过什么、什么时候配的"作为一等公民：**每一
 - 本次写入的配置节列表与保存计数；
 - 本次会话的完成时间。
 
-<img src="/img/neolinker/receipt-zh.webp" alt="结果页回执卡片" />
+<img src="https://resources.camthink.ai/wiki/img/neolinker/user-guide/receipts-history/receipt-zh.webp" alt="结果页回执卡片" />
 
 回执可以**复制**，也可以直接**导出**为文件归档——纯文本格式，易于入库存档、随工单附走或做审计追溯。
 
@@ -31,7 +31,7 @@ NeoLinker 把"配置过什么、什么时候配的"作为一等公民：**每一
 
 点每条记录的**查看回执**，可查看该次会话的设备信息、已写入的配置节与完整完成时间，并复制或导出这一条回执。页面顶部的**导出记录**会导出本次运行的全部回执，不受当前搜索条件影响。记录仅包含配置节名称，不包含 SSID、密码等配置字段值。
 
-<img src="/img/neolinker/history-zh.webp" alt="历史会话页：本次运行内的会话列表" />
+<img src="https://resources.camthink.ai/wiki/img/neolinker/user-guide/receipts-history/history-zh.webp" alt="历史会话页：本次运行内的会话列表" />
 
 :::tip 历史仅保留本次运行
 历史列表只保留本次运行内的会话，关闭应用后清空；需要长期留存请逐次导出回执。

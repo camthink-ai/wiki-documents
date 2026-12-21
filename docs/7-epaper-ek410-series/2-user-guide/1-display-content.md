@@ -31,7 +31,7 @@ tags: [EK410, 用户指南, 内容显示]
 | :--- | :--- | :--- |
 | **横 / 竖**（Land / Port） | 切换画布取向；三个模式与 Overview 共用 | 默认横屏；偏好存浏览器本地 |
 | **Original**（原色） | 看源图 / 设计色，**不代表**墨水最终效果 | 只用来对比 |
-| **E-ink 6**（墨水六色） | 浏览器侧 Floyd–Steinberg + Spectra 6 量化预览 | **推屏前务必看这个** |
+| **E-ink 6**（墨水六色） | 浏览器侧 OKLab 感知色彩 + Spectra 6 量化预览（支持 Floyd–Steinberg / Atkinson） | **推屏前务必看这个** |
 | **Layout guides**（布局辅助） | 安全区、中线、分辨率角标 | 构图时打开 |
 | **Push to screen**（刷到屏幕） | 把**当前模式**的预览刷上墨水屏；推送中按钮会显示「刷屏中…」并暂时不可再点 | 全刷中勿断电；等本次完成再推 |
 
@@ -52,7 +52,7 @@ tags: [EK410, 用户指南, 内容显示]
 首次进入可能看到示例渐变图（文案类似 *Sample · replace by upload*）——**不会自动上屏**；你上传 / 加载预览并 Push 之后才会变成你的画面。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-image.png" alt="Display · Image：Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/display-image.png" alt="Display · Image：Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ### 控件一览
@@ -65,6 +65,7 @@ tags: [EK410, 用户指南, 内容显示]
 | **Fit → Cover** | 铺满当前画布（横 1600×1200 / 竖 1200×1600），可能裁边（英文 Cover / 中文「铺满裁切」） |
 | **Fit → Contain** | 完整入画，可能留边（英文 Contain / 中文「完整显示」）——**第一次建议用这个** |
 | **Fit → Stretch** | 强制拉满，可能变形（英文 Stretch / 中文「拉伸」） |
+| **Dither / Tone** | 抖动算法（**Floyd–Steinberg** / **Atkinson**）与色调预设（**Natural / Vivid / Crisp**） |
 | **Load from panel** | 读取设备 Flash 里已保存的当前屏（`lastfrm`）进预览，再改再推 |
 
 ### 逐步操作
@@ -102,7 +103,7 @@ tags: [EK410, 用户指南, 内容显示]
 顶栏选中 **Editor**。中间是 **Layout preview**（可拖拽）；左侧竖条工具；右侧 **Quick add / Canvas / Layers / Properties**。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-editor.png" alt="Display · Editor：工具 + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/display-editor-v2.png" alt="Display · Editor：工具 + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 手机上常用底部 **Add / Layers** 抽屉代替右侧面板，逻辑相同。
@@ -124,7 +125,7 @@ tags: [EK410, 用户指南, 内容显示]
 | **Text** | 工具 **T** / Quick add **Text** | **Content** 文案；**Color**；**X / Y**；**Scale**（字号倍数，界面也可能标成字号） |
 | **Box** | **Box** | **Color**；**X / Y**；尺寸相关滑条（铺色块、色条、分隔） |
 | **QR code** | **QR** | **URL**（链接或文本内容）；**X / Y**；**Scale / Size** |
-| **Image**（图层） | **Image** | 上传局部图；**Replace image** 更换；**X / Y** / 尺寸——这是**贴一小块图**，不是 Image 模式那种整屏换图 |
+| **Image**（图层） | **Image** | 上传局部图；**Replace image** 更换；支持 **Cover / Contain / Fill** 与局部 Dither/Tone 调节，叠加上层的文字/色块/二维码保持锐利不被二次抖动——这是**贴一小块图**，不是 Image 模式那种整屏换图 |
 
 默认示例图层（如 *CamThink EK410*、*Hello, world*、色块、二维码）可直接改或删掉重排。
 
@@ -146,7 +147,7 @@ tags: [EK410, 用户指南, 内容显示]
 | :--- | :--- |
 | 画布 | 跟随顶栏 **横 / 竖**（默认 1600×1200）；预览所见即所得（量化后）。竖屏推屏走 `uploadFrame` |
 | 元素数量 | 建议 **≤ 48**；二维码建议 **≤ 2** |
-| 字库 | 面板字库**无彩色 emoji**，会替换成文字符号 |
+| 字库 | 固件采用比例 **Inter Medium**（ASCII + 西欧 Latin-1 `á é í ó ú ñ ¡ ¿ ° € ± × ÷ ·` + `– — ‘ ’ “ ” • … ™ ← ↑ → ↓`，`scale` 1–4 为高清原生点阵、5–13 为 SDF 无锯齿渲染）+ GB2312 中文；无彩色 emoji，会自动替换成文字符号 |
 | 推屏路径 | 浏览器提交图层 JSON → 设备 `renderCanvas` → 全刷 |
 | 与 Image 模式 | 切换 Tab **不会**自动把整屏照片变成图层；各模式预览相互独立 |
 
@@ -163,7 +164,7 @@ tags: [EK410, 用户指南, 内容显示]
 顶栏选中 **Markdown**。左侧 **Write Markdown**；右侧 **Layout preview**（角标类似 *Markdown → canvas · E-ink 6*）。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-markdown.png" alt="Display · Markdown：编辑框 + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/display-markdown.png" alt="Display · Markdown：编辑框 + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 :::important 不是 Word 式所见即所得
@@ -231,17 +232,18 @@ MQTT `display_url`、电源 **Wake image**（`wakeUrl`）走设备侧解码，**
 
 | 格式 | 说明 |
 | :--- | :--- |
-| 原生帧 | 960000 字节 4bpp；可按块读入，受 PSRAM 碎片影响较小 |
-| JPEG / PNG | 设备解码后墨色渲染；**仅 baseline 彩色 JPEG**。渐进式 → `progressive JPEG not supported`；灰度 → `grayscale JPEG not supported`。带 EXIF Orientation 的手机竖拍会转正后再抖动。超大图在「速度优先」下可能下采样 |
+| 原生帧 | 960000 字节 `image/x-ek410-raw` 4bpp；`displayUrl` 与 `proxyImage` 均支持分块直读，几乎不受 PSRAM 碎片影响 |
+| JPEG / PNG | 设备解码后以 OKLab 六色抖动渲染；文件上限 **700 KB**；**仅 baseline 彩色 JPEG**。渐进式 → `progressive JPEG not supported`；灰度 → `grayscale JPEG not supported`。带 EXIF Orientation 的手机竖拍会转正后再抖动。超大图在「速度优先」下可能下采样 |
 | WebP | **不支持**（2MB PSRAM 限制），请先转 JPEG / PNG |
 
 **System → Preferences → URL image：Quality / Speed（效果优先 / 速度优先）** 只影响这条设备解码路径，**不影响**浏览器 Image 模式本地上传推屏。
 
-设备侧 URL（`displayUrl` / `proxyImage` / `wakeUrl`）其它限制（固件 **1.3.11**）：
+设备侧 URL（`displayUrl` / `proxyImage` / `wakeUrl`）其它限制（固件 **1.3.15**）：
 
-- 名义体积上限约 **1280 KB**；实际能否放下取决于当时 **PSRAM 最大连续块**（拒绝时常见 `need …KB, max block …KB`）。
+- JPEG / PNG 上限 **700 KB**（超出报 `image >700KB limit`）；960000 B 原生帧直刷无此解码缓冲开销；实际能否接图也受 **PSRAM 最大连续块**影响。
 - 无 Content-Length / 分块传输也会按实际收到的字节收缩预留，再解码（避免糊成小图）。
-- HTTP(S) **最多跟随 5 次跳转**；https 不会降级到 http。
+- 支持局域网私网地址（RFC1918 / CGNAT / IPv6 ULA，方便内网 NeoMind 仪表板快照 `format=ek410-frame`），同时继续拦截回环、链路本地、云元数据等危险地址；HTTP(S) **最多跟随 5 次跳转**，https 不会降级到 http。
+- 若网络或解码在**写入屏幕前**失败且屏上已有有效用户画面，设备会直接保留现有双稳态画面，不再冗余重刷一次 ~46 秒的 `lastfrm`。
 - 网页若高频轮询 `getDevInfo`，可能暂占 TCP 控制块、缩小可用块——大图失败时可稍等再试，或用原生帧 / 缩小图。
 - 可用 `GET /api/v1/system/getDiag` 看 `heap` / `stackMin`（勿当作状态轮询）。
 

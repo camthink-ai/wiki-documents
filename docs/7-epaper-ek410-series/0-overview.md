@@ -69,8 +69,8 @@ E Ink Spectra 6 六色面板可呈现黑 / 白 / 黄 / 红 / 蓝 / 绿；以下�
 
 - **六色电子纸显示**：E Ink Spectra 6，1200 × 1600 / 282 PPI，黑 / 白 / 红 / 黄 / 蓝 / 绿；反射式类纸显示，断电保持。
 - **电池安装、无线换图**：内置 5000 mAh 可充电锂电，USB Type-C 充电；浏览器 Web UI 推送内容，同一块屏可在会议、职场与活动间复用。
-- **双通道配网**：长按 MAIN 开启 SoftAP + Web 控制台；长按 PAGE 进入 BLE CT-Prov（NeoLinker）。二者进程内互斥；短按 MAIN 可退出当前配网。MAIN+PAGE 约 2.5 秒松手关机，约 6 秒恢复出厂。深睡唤醒只重新联网。
-- **多种内容来源**：本地上传、图片 URL、画布编辑器、Markdown，均可在浏览器预览后上屏；网页支持横 / 竖画布（默认横屏）。
+- **双通道配网与本地安全**：长按 MAIN 开启 SoftAP + Web 控制台；长按 PAGE 进入 BLE CT-Prov（NeoLinker，专用机型码与无绑定加密）。首次需在 SoftAP 初始化管理员账密，局域网走 HTTP Basic 鉴权并支持关闭局域网 HTTP 入口（`lanHttpEnabled`，不影响 MQTT）。MAIN+PAGE 约 2.5 秒松手关机，约 6 秒恢复出厂。深睡唤醒直接保留现有画面并重新联网。
+- **多种内容来源与排版**：本地上传、图片 URL（OKLab 六色抖动 / 960 KB 原生帧）、画布编辑器、Markdown；设备侧内嵌比例 **Inter Medium**（含西欧字符与常用符号）+ GB2312 中文；网页支持横 / 竖画布（默认横屏、默认英文界面）。
 - **NeoMind / 开源**：设备类型 `ek410_Eink`；可与 NeoMind 开源部署联用；固件与 Web UI 见 [github.com/camthink-ai/EK410](https://github.com/camthink-ai/EK410)。
 - **灵活电源与 OTA**：常开 / 定时刷新 / 休眠；HTTPS OTA + 双分区回滚。
 

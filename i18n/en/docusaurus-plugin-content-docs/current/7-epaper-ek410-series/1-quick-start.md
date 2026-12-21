@@ -17,7 +17,7 @@ This page walks you from **unboxing to the first image on the panel**. Each step
 
 You can also use the desktop tool [NeoLinker](/docs/neolinker/overview): long-press **PAGE** for BLE (advertise name **`EK410-XXXXXX`**, hyphen), or long-press **MAIN** to open SoftAP and let NeoLinker join the device hotspot automatically. See [Provisioning and connectivity](./2-user-guide/0-softap-provisioning.md).
 
-Screenshots show the Web console in **English** (switch language on the System page if you prefer Chinese). Opening `http://192.168.4.1` on SoftAP and the STA IP after Wi‑Fi join is the same UI.
+Screenshots show the Web console in **English** (the default UI language from 1.3.15; switch to 中文 on the System page if needed). Opening `http://192.168.4.1` on SoftAP and the STA IP after Wi‑Fi join is the same UI. **From 1.3.15, first-time setup or factory reset requires creating an admin username and password over SoftAP (`192.168.4.1`) first** (no factory default password); subsequent access uses HTTP Basic Auth.
 
 ## What you will finish
 
@@ -145,14 +145,18 @@ Hotspot rules (fixed):
    - Choose **stay on this WLAN**.  
    Otherwise `192.168.4.1` will not load.
 3. Browser → `http://192.168.4.1` → Enter.
-4. You should see the CamThink EK410 console. Nav (left on desktop, bottom on phone): **Overview / Network / Display / System**.
+4. On first boot or after a factory reset, the page prompts you to create an **admin username and password** (only allowed on SoftAP `192.168.4.1`, password 8–64 chars; until set, STA LAN business routes return `403`). Sign in to open the CamThink EK410 console (nav left on desktop, bottom on phone): **Overview / Network / Display / System**.
+
+<div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/auth-setup.png" alt="First-time admin account setup over SoftAP" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+</div>
 
 ### Glance at Overview
 
 Open **Overview** (default):
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/quick-start/overview.png" alt="Overview page" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/overview-v2.png" alt="Overview page" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 Check:
@@ -176,7 +180,7 @@ When home Wi‑Fi works, Overview shows an **IP** (e.g. `192.168.31.241`). Join 
 | **Overview** | Status badges, shortcuts, Current panel snapshot | Step 3 |
 | **Network** | Left **Wi‑Fi**, right **MQTT**, bottom **Provisioning** | Steps 4–5 |
 | **Display** | Top tabs **Image / Editor / Markdown** + shared preview tools | Step 6 |
-| **System** | Preferences, Device info, Event log, Danger zone, Work mode, Name & update | Step 8 |
+| **System** | Preferences, Security, Device info, Event log, Danger zone, Work mode, Name & update | Step 8 |
 
 **Success:** Overview loads stably (not a blank timeout).
 
@@ -187,7 +191,7 @@ When home Wi‑Fi works, Overview shows an **IP** (e.g. `192.168.31.241`). Join 
 Open **Network** (or **Configure network** on Overview). On desktop you get three regions:
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network.png" alt="Network page default: list collapsed, Show networks visible" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/network.png" alt="Network page default: list collapsed, Show networks visible" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 | Region | Label | Role |
@@ -211,7 +215,7 @@ Wi‑Fi card controls:
 By default the list is **collapsed** (image above). Click **Show networks** (or **Refresh**—a successful scan also opens the list) to pick an AP:
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/softap-provisioning/network-scan-expanded.png" alt="Show networks expanded: nearby SSID list; tap a row to fill SSID" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/network-scan-expanded.png" alt="Show networks expanded: nearby SSID list; tap a row to fill SSID" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 | In the expanded state | Meaning |
@@ -259,7 +263,7 @@ Stay on **Network**, right-hand **MQTT** card (same page as Wi‑Fi):
 After expanding **MQTT topics**:
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/quick-start/network-mqtt-topics.png" alt="MQTT topics expanded: read-only Uplink / Downlink" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/network-mqtt-topics.png" alt="MQTT topics expanded: read-only Uplink / Downlink" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 **Do this:**
@@ -284,8 +288,8 @@ Open **Display** (or **Edit screen** on Overview). The three top tabs are **mutu
 
 | Tab | In one line | In this guide |
 | :--- | :--- | :--- |
-| **Image** | Full-screen JPG / PNG / WebP | **Required** (6.1) |
-| **Editor** | Text + boxes + QR + partial images | Try once (6.2) |
+| **Image** | Full-screen JPG / PNG / WebP (selectable Floyd–Steinberg / Atkinson dither & Natural / Vivid / Crisp tone) | **Required** (6.1) |
+| **Editor** | Text (proportional **Inter Medium** + CJK) + boxes + QR + partial images (per-layer dithering) | Try once (6.2) |
 | **Markdown** | Write Markdown → generate layout → push | Try once (6.3) |
 
 ### Shared top bar (all modes)
@@ -308,7 +312,7 @@ While refreshing the API returns busy — **do not power off or spam Push**. On 
 Prepare a **JPG / PNG / WebP** (any orientation).
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-image.png" alt="Display · Image: Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/display-image.png" alt="Display · Image: Content preview + Image source" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 **What you see:**
@@ -349,7 +353,7 @@ Prepare a **JPG / PNG / WebP** (any orientation).
 **Best for:** meeting-room / desk signs — stack **text / boxes / QR / small images**. For a full-screen photo, go back to **Image**.
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-editor.png" alt="Display · Editor: tools + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/display-editor-v2.png" alt="Display · Editor: tools + Layers + Properties" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 **Regions:**
@@ -391,7 +395,7 @@ Prepare a **JPG / PNG / WebP** (any orientation).
 **Best for:** notices, agendas, bullet lists. Left = Markdown source; right = **mapped layout preview** — not Word-style live WYSIWYG.
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/display-content/display-markdown.png" alt="Display · Markdown: Write Markdown + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/display-markdown.png" alt="Display · Markdown: Write Markdown + Layout preview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 :::important
@@ -441,15 +445,16 @@ Overlong content may **truncate** (toast): shorten text, then Generate again.
 Open **System**. Top to bottom you get several cards:
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/power-management/system.png" alt="System page card overview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/system.png" alt="System page card overview" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 | Card | What you can change |
 | :--- | :--- |
-| **Preferences** | UI **Language** (中文 / English); **URL image: Quality / Speed** (on-device URL decode only; SoftAP local upload stays full-res) |
-| **Device info** | Read-only: MAC, Firmware, Partition (`ota_0` / `ota_1`) |
+| **Preferences** | UI **Language** (English / 中文, English default); **URL image: Quality / Speed** (on-device URL decode only; SoftAP local upload stays full-res) |
+| **Security** | Change admin password (requires current password); toggle **LAN HTTP access** (turns off STA web UI while **leaving MQTT unaffected**; SoftAP remains reachable via MAIN long-press) |
+| **Device info** | Read-only: MAC, Firmware, Partition (`ota_0` / `ota_1`), and line-burned SN if set |
 | **Event log** | **Download log** / **Clear** (~48KB / 7 days) |
-| **Danger zone** | **Reboot**, **Factory reset** (keeps `deviceId`) |
+| **Danger zone** | **Reboot**, **Factory reset** (keeps `deviceId`; clears admin credentials and network config) |
 | **Work mode** | **Always on** / **Timed refresh** / **Hibernate**; **Save work mode**, **Sleep now** |
 | **Name & update** (scroll further) | Device name (max 32 bytes); local `.bin` upload or HTTPS OTA URL |
 

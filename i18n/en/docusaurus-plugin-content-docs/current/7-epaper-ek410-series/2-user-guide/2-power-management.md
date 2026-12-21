@@ -12,7 +12,7 @@ tags: [EK410, user guide, power]
 Power settings live on **System** → **Work mode** card (same page: preferences, OTA—see screenshot). Also via API `getPowerParam` / `setPowerParam` or MQTT `set_power`. Stored in NVS, survives reboot.
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/power-management/system.png" alt="System page with work mode" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/system.png" alt="System page with work mode" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ---
@@ -21,8 +21,8 @@ Power settings live on **System** → **Work mode** card (same page: preferences
 
 | Mode | When to use | Behavior summary |
 | :--- | :--- | :--- |
-| **Always-on** (default) | Push anytime, MQTT always when awake | No deep sleep; Wi‑Fi/MQTT stay up |
-| **Scheduled refresh** | Dashboard every N minutes | Wake → (optional wake image) → online `wakeSec` s → sleep `sleepMin` min → repeat |
+| **Always-on** (default) | Push anytime, MQTT always when awake | No deep sleep; Wi‑Fi modem sleep disabled for responsive LAN/MQTT |
+| **Scheduled refresh** | Dashboard every N minutes | Wake → (optional wake image) → online `wakeSec` s (modem sleep when idle) → drain pending MQTT ACKs → sleep `sleepMin` min → repeat |
 | **Sleep** | Long idle, max savings | Deep sleep until button wake; panel holds image |
 
 No “half-online keepalive” tier: MQTT keepalive only while device is awake.
@@ -51,7 +51,8 @@ To sleep temporarily: **Sleep now** (rejected if SoftAP is on—close hotspot fi
 4. Device arms sleep on new schedule; if SoftAP is on or not yet online, sleep may defer (close hotspot / get IP then sleep).
 
 :::tip
-If the device cannot join the router after boot, it still sleeps after the max online window (600 s) to avoid staying awake until battery dies.
+- **Fast bistable wake**: on deep-sleep wake (`ESP_RST_DEEPSLEEP`) with a valid saved `lastfrm`, the panel keeps its existing bistable image and skips the ~46 s boot repaint before Wi‑Fi/MQTT/wakeUrl, cutting wake time and energy roughly in half.
+- If the device cannot join the router after boot, it still sleeps after the max online window (600 s) to avoid draining the battery. When LAN HTTP is disabled (`lanHttpEnabled = false`), the wake window is not unnecessarily stretched to 600 s.
 :::
 
 ---
@@ -119,6 +120,7 @@ MQTT state does **not** change LED color—use Overview badges.
 ## API / MQTT notes
 
 - `setPowerParam`: **only fields present in body change**; if neither `mode` nor `sleepMin`, sleep schedule unchanged (can update only `wakeSec` / `wakeUrl` / `imageQuality`).
+- In scheduled refresh (`cycle`) mode, the device waits up to 10 s before entering deep sleep so any pending completion `cmd_ack` frames drain to MQTT first.
 - May return `sleepDeferred: "softap"` or `"no_sta"`.
 - `sleepNow` rejected while SoftAP is on.
 

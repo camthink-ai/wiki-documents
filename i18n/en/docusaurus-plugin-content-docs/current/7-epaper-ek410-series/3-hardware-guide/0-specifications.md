@@ -42,7 +42,7 @@ Unit specs follow the product brochure; GPIO / partition details are below.
 | :--- | :--- | :--- |
 | MAIN | GPIO2 | Hold ~2.5 s → SoftAP; short press leaves SoftAP/BLE when up; deep-sleep wake → **reconnect only** (no auto SoftAP) |
 | PAGE | GPIO3 | Hold ~2.5 s → enter / exit BLE CT-Prov; deep-sleep wake → **reconnect only** (no auto BLE) |
-| MAIN + PAGE | — | Hold ~2.5 s then release → power off (deep sleep, MAIN wake only); hold ~6 s or longer → factory reset (overrides power-off; keeps `deviceId`) |
+| MAIN + PAGE | — | Hold ~2.5 s then release → power off (deep sleep, MAIN wake only); hold ~6 s or longer → factory reset (clears network/HTTP credentials & BLE bonds; keeps `deviceId` and factory `sn`) |
 | BOOT | GPIO9 | Low for ~50 ms at boot → factory reset (service). Holding through reset enters ROM download mode |
 | RESET | EN | Hardware reset; exits SoftAP / BLE handoff and restores last frame |
 
@@ -66,7 +66,7 @@ From repository `partitions.csv`:
 
 | Partition | Size | Role |
 | :--- | :--- | :--- |
-| `nvs` | 24 KB | Config (Wi-Fi, MQTT, power, …) |
+| `nvs` | 24 KB | Config & factory identity (`epcfg` Wi-Fi/MQTT/power/HTTP auth, plus `factory` line-burned `sn`/hardware metadata kept across factory reset) |
 | `phy_init` | 4 KB | RF calibration |
 | `otadata` | 8 KB | OTA slot select |
 | `ota_0` | 4 MB | App slot A |

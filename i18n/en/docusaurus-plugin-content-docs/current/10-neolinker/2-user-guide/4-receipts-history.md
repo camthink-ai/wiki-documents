@@ -16,7 +16,7 @@ After a successful delivery, the result page shows the session's **plain-text re
 - The list of config sections written in this session and the stored count;
 - The session completion time.
 
-<img src="/img/neolinker/receipt-en.webp" alt="Result page receipt card" />
+<img src="https://resources.camthink.ai/wiki/img/neolinker/user-guide/receipts-history/receipt-en.webp" alt="Result page receipt card" />
 
 The receipt can be **copied** or **exported** directly for archiving — a plain-text format that is easy to file with work orders or keep for audit trails.
 
@@ -30,7 +30,7 @@ The **Session history** page lists this launch's receipts newest first. Search b
 
 Click **View receipt** on a record to see its device identity, stored config sections, and full completion timestamp, then copy or export that receipt. **Export history** at the top exports all receipts from the current launch, regardless of the search filter. Records contain section names, not configuration field values such as SSIDs or passwords.
 
-<img src="/img/neolinker/history-en.webp" alt="Session history page: the sessions recorded in this launch" />
+<img src="https://resources.camthink.ai/wiki/img/neolinker/user-guide/receipts-history/history-en.webp" alt="Session history page: the sessions recorded in this launch" />
 
 :::tip History lives for this launch only
 The history list holds only sessions from the current launch and is cleared when the app closes; export receipts per session for durable records.

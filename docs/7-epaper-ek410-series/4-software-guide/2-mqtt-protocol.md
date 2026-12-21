@@ -44,17 +44,21 @@ EK410 通过 MQTT 接入 NeoMind 平台。设备类型为 `ek410_Eink`，配置�
   "rssi_dbm": -58,
   "heap_free": 120000,
   "uptime_s": 3600,
-  "fwVersion": "1.3.11",
+  "fwVersion": "1.3.15",
   "panel": "EK410 7.09\" 1600x1200 6c",
   "battery_percent": 85,
   "battery_mv": 4000,
+  "ip": "192.168.31.236",
+  "httpServerUp": true,
+  "lanHttpEnabled": true,
+  "authConfigured": true,
   "hb": 1,
   "online": true,
   "ts": 3600
 }
 ```
 
-帧变更后的遥测还会带上 `frame_preview_b64` / `frame_preview_mime` / `frame_preview_w` / `frame_preview_h`（约 161 KB base64 预览），供 NeoMind 设备类型 `ek410_Eink` 展示当前屏。
+若设备产线已烧录序列号，遥测还会携带 `sn` 字段；帧变更后的遥测还会带上 `frame_preview_b64` / `frame_preview_mime` / `frame_preview_w` / `frame_preview_h`（约 161 KB base64 预览），供 NeoMind 设备类型 `ek410_Eink` 展示当前屏。
 
 ### 状态（`status`）
 
@@ -66,11 +70,19 @@ EK410 通过 MQTT 接入 NeoMind 平台。设备类型为 `ek410_Eink`，配置�
 
 ### 指令回执（`cmd_ack`，每条下行指令执行后回复）
 
+受理回执示例：
+
 ```json
-{"type": "cmd_ack", "last_cmd": "render_text", "cmd_status": "ok", "detail": "queued", "deviceId": "a1b2c3d4", "ts": 42}
+{"type": "cmd_ack", "last_cmd": "render_text", "cmd_status": "queued", "detail": "queued", "deviceId": "a1b2c3d4", "ts": 42}
 ```
 
-刷屏类指令先回 `queued`，完成后再回完成态 `cmd_ack`。休眠无法开始时会补发 `error` 的 `cmd_ack`（跟随请求命令；定时器触发的入睡不 ack）。
+完成回执示例（**1.3.15 起可靠补发**）：
+
+```json
+{"type": "cmd_ack", "last_cmd": "render_text", "cmd_status": "ok", "detail": "displayed", "deviceId": "a1b2c3d4", "ts": 85}
+```
+
+刷屏类指令（`render_text`、`render_canvas`、`display_url`、`clear`）受理时先回 `queued`，刷新完成或失败后再发一条最终态 `cmd_ack`（`ok`/`displayed` 或 `error` + 原因）。由于 ~20–40 秒全刷或 URL 下载期间 MQTT 会短暂暂停，固件 1.3.15 内置 **4 槽位离线完成回执队列**（TTL 300 秒、满队列覆写最旧项、更换 Broker 清空）：期间产生的完成态 `cmd_ack` 会在 MQTT 恢复连线、订阅并上报 `online` 后立即补发；`cycle` 周期模式下进入深睡前也会最多等待 10 秒让待发回执排空。休眠无法开始时会补发 `error` 的 `cmd_ack`（定时器触发的入睡不 ack）。
 
 ## 下行指令
 
@@ -80,9 +92,9 @@ EK410 通过 MQTT 接入 NeoMind 平台。设备类型为 `ek410_Eink`，配置�
 
 | `cmd` | 参数 | 行为 |
 | :--- | :--- | :--- |
-| `render_text` | `text`（`\n` 分行，最多 10 行）、`color`、`bg`、`scale`（默认 3） | 全屏渲染文字后刷新 |
+| `render_text` | `text`（支持 `\n`、自动按字宽换行与缩字号，最多 24 行）、`color`、`bg`、`scale`（1–13，默认 3） | 按比例 **Inter Medium** + GB2312 中文全屏渲染文字后刷新 |
 | `render_canvas` | 画布 JSON（与 HTTP `renderCanvas` 的 `{bg, items[]}` 一致） | 设备合成画布后刷新 |
-| `display_url` | `url`（≤511 字符；原生帧 / JPEG / PNG，不支持 WebP） | 设备拉取 URL 解码后刷新 |
+| `display_url` | `url`（≤511 字符；960000 B 原生帧 / ≤ 700 KB JPEG / PNG，不支持 WebP；支持内网 URL） | 设备拉取 URL 解码后刷新 |
 | `clear` | `color`（可选，默认白） | 全屏纯色填充后刷新 |
 
 ### 设备管理指令
@@ -93,6 +105,7 @@ EK410 通过 MQTT 接入 NeoMind 平台。设备类型为 `ek410_Eink`，配置�
 | `reboot` | — | 回执后重启 |
 | `sleep_now` / `sleep` | — | 回执后立即深度睡眠（SoftAP 开启时可能失败并回 `error`） |
 | `set_power` | `mode` / `sleepMin` / `wakeSec` / `wakeUrl` / `imageQuality`（均可选） | 更新电源配置；只改出现的字段 |
+| `set_security` | `lanHttpEnabled`（bool） | 远程开启/关闭 STA 局域网 HTTP 入口，**不影响 MQTT**（SoftAP 开启时延迟至热点关闭后生效） |
 
 `set_power` 的 `mode`：`always` / `cycle` / `hibernate`；`wakeSec` 30–600（默认 120）；`imageQuality`：`quality` / `speed`。字段含义见[电源管理](../2-user-guide/2-power-management.md)。
 
@@ -111,6 +124,12 @@ EK410 通过 MQTT 接入 NeoMind 平台。设备类型为 `ek410_Eink`，配置�
 ```
 
 定时换帧：电源模式设为 `cycle`，配置 `sleepMin` 与 `wakeUrl`（可同样指向上述 `ek410-frame` 快照 URL，可选调整 `wakeSec`），设备每次唤醒自动拉取刷新。
+
+仅通过 MQTT 管控设备时可关闭局域网 HTTP 服务（仍保留按键开 SoftAP 兜底维护）：
+
+```json
+{"cmd": "set_security", "params": {"lanHttpEnabled": false}}
+```
 
 ## 刷新与队列约束
 

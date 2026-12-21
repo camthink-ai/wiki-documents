@@ -12,7 +12,7 @@ tags: [EK410, 用户指南, 电源]
 电源相关都在 **系统** 页的 **工作模式** 卡片（同一页还有偏好、OTA，见截图）。也可用 API `getPowerParam` / `setPowerParam` 或 MQTT `set_power`。设置写入 NVS，重启仍有效。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/user-guide/power-management/system.png" alt="系统页含工作模式" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/system.png" alt="系统页含工作模式" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ---
@@ -21,8 +21,8 @@ tags: [EK410, 用户指南, 电源]
 
 | 模式 | 什么时候用 | 行为摘要 |
 | :--- | :--- | :--- |
-| **常开**（默认） | 要随时推屏、MQTT 常在线 | 不深睡；Wi‑Fi/MQTT 保持 |
-| **定时刷新** | 看板每隔 N 分钟更新一次 | 醒 →（可选拉唤醒图）→ 在线 `wakeSec` 秒 → 睡 `sleepMin` 分钟 → 循环 |
+| **常开**（默认） | 要随时推屏、MQTT 常在线 | 不深睡；关闭 Wi‑Fi modem sleep，Wi‑Fi/MQTT 响应快 |
+| **定时刷新** | 看板每隔 N 分钟更新一次 | 醒 →（可选拉唤醒图）→ 在线 `wakeSec` 秒（闲置进轻量省电）→ 等 MQTT 完成回执 → 睡 `sleepMin` 分钟 → 循环 |
 | **休眠** | 长期不更新、极度省电 | 深睡到按键唤醒；画面保持 |
 
 没有「半在线保活」档：MQTT keepalive 只在设备醒着时有效。
@@ -51,7 +51,8 @@ tags: [EK410, 用户指南, 电源]
 4. 设备会按新周期武装休眠；若当前 SoftAP 开着或还没联网，可能推迟入睡（关热点 / 拿到 IP 后再睡）。
 
 :::tip
-开机后一直连不上路由器时，也会在最长在线窗（600 秒）后休眠，避免「永远醒着耗光电」。
+- **深睡唤醒直连网络**：从深睡唤醒且 Flash 已有有效画面（`lastfrm`）时，墨水屏直接保留当前双稳态画面，**跳过开机 ~46 秒重刷**直接联网或拉取 `wakeUrl`，显著缩短唤醒耗时与功耗。
+- 开机后一直连不上路由器时，也会在最长在线窗（600 秒）后休眠，避免「永远醒着耗光电」。若通过安全设置关闭了局域网 HTTP（`lanHttpEnabled = false`），系统不会把在线窗误拉长至 600 秒。
 :::
 
 ---
@@ -119,6 +120,7 @@ MQTT 连没连**不会**单独改灯色，请看概览徽章。
 ## API / MQTT 提示
 
 - `setPowerParam`：**请求体里出现的字段才改**；既无 `mode` 也无 `sleepMin` 时不改休眠排程（可只改 `wakeSec` / `wakeUrl` / `imageQuality`）。
+- 定时刷新模式（`cycle`）进入深睡前，若仍有刷屏完成态 `cmd_ack` 待发出，最多会等待 10 秒排空后再断网休眠。
 - 可能返回 `sleepDeferred: "softap"` 或 `"no_sta"`。
 - SoftAP 开启时 `sleepNow` 拒绝。
 
