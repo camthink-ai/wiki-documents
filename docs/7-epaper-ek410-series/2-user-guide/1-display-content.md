@@ -238,7 +238,7 @@ MQTT `display_url`、电源 **Wake image**（`wakeUrl`）走设备侧解码，**
 
 **System → Preferences → URL image：Quality / Speed（效果优先 / 速度优先）** 只影响这条设备解码路径，**不影响**浏览器 Image 模式本地上传推屏。
 
-设备侧 URL（`displayUrl` / `proxyImage` / `wakeUrl`）其它限制（固件 **1.3.15**）：
+设备侧 URL（`displayUrl` / `proxyImage` / `wakeUrl`）其它限制（固件 **1.3.18**）：
 
 - JPEG / PNG 上限 **700 KB**（超出报 `image >700KB limit`）；960000 B 原生帧直刷无此解码缓冲开销；实际能否接图也受 **PSRAM 最大连续块**影响。
 - 无 Content-Length / 分块传输也会按实际收到的字节收缩预留，再解码（避免糊成小图）。
@@ -248,6 +248,60 @@ MQTT `display_url`、电源 **Wake image**（`wakeUrl`）走设备侧解码，**
 - 可用 `GET /api/v1/system/getDiag` 看 `heap` / `stackMin`（勿当作状态轮询）。
 
 URL / OTA 下载、以及**全刷进行中**，MQTT 可能暂时停掉，结束后应恢复。平时 30 秒遥测默认**不带**约 160 KB 预览，仅画面变更后带一张。
+
+### 实战：把 NeoMind 仪表板显示到 EK410（端到端步骤）
+
+#### 前置条件
+
+- EK410 已连入与 NeoMind 互通的 Wi‑Fi（支持局域网私网 IP，如 `192.168.x.x`）。
+- 若使用 MQTT 推屏（方案 A），设备需已在 NeoMind 中绑定并审批上线。
+
+#### 第 1 步：在 NeoMind 获取仪表板原生帧快照 URL（`format=ek410-frame`）
+
+- **Web UI 方式**：在 NeoMind 打开目标仪表板 → 点击右上角工具栏中的 **Share（分享）图标**（位于 `+` 与相机截图图标之间，见下图红框标注）→ **New Link（新建公开链接）**，复制公开分享 Token，在快照地址后拼上 `?format=ek410-frame`：
+
+  ```text
+  http(s)://<neomind-host>/api/share/<token>/snapshot?format=ek410-frame
+  ```
+
+  （认证态接口为 `/api/dashboards/<id>/snapshot?format=ek410-frame`，支持别名 `ek410-frame` / `ek410_frame` / `ek410` / `ek410-raw`；返回精确 `960,000` 字节 `image/x-ek410-raw` 1600×1200 六色原生帧，设备零解码零失真直刷。）
+
+<div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center', margin: '12px 0' }}>
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1318/neomind-dashboard-share-callout.png" alt="NeoMind 仪表板页面：右上角工具栏 Share 分享按钮位置（位于 + 与相机图标之间）" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/NeoMind/v150/dashboard-share-dialog.png" alt="NeoMind 仪表板分享对话框：公开分享链接与无头快照 URL 生成器" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+</div>
+
+- **CLI 方式（推荐自动化）**：
+
+  ```bash
+  neomind dashboard snapshot <DASHBOARD_ID> --image-format ek410-frame --share-url
+  ```
+
+  命令会直接输出可供 EK410 拉取的 `snapshot_url`（也可使用 `-o /tmp/ek410.bin` 导出本地 960,000 字节原生帧）。
+
+#### 第 2 步：投屏到 EK410（按场景二选一）
+
+- **方案 A — 按需 / 事件实时推送（适合常在线 `always` 模式）**：
+  - 通过 NeoMind 设备控制、自动化规则、AI Agent 或仪表板 **Command Button**，向 EK410 下发 `display_url` 指令：
+
+    ```json
+    {"url": "http://<neomind-host>/api/share/<token>/snapshot?format=ek410-frame"}
+    ```
+
+  - 或直接通过 EK410 HTTP API `POST /api/v1/display/displayUrl` 提交同一 URL。
+- **方案 B — 定时自动拉图 + 深度休眠（适合电池供电看板）**：
+  - 在 EK410 Web 控制台 **System → Work mode** 选择 **Timed refresh (`cycle`)**，设置刷新周期（`sleepMin`，如 30 或 60 分钟），并将上述 `snapshot?format=ek410-frame` URL 填入 **Wake image (`wakeUrl`)** 后保存。
+  - 设备每次定时唤醒联网后会自动拉取最新仪表板帧、完成全刷（约 20–40 秒），并在窗口结束后再次进入深睡。
+
+<div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center', margin: '12px 0' }}>
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1318/system-workmode-wakeurl.png" alt="EK410 System → Work mode：Timed refresh 与 Wake image 快照 URL 配置" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+</div>
+
+#### 使用要点
+
+- 优先使用 `format=ek410-frame` 而非 PNG/JPEG：960 KB 原生帧支持分块直读，不受 700 KB 解码上限和 PSRAM 碎片限制，色彩与清晰度最优。
+- 内网部署的 NeoMind（RFC1918 / CGNAT / IPv6 ULA）可直接被 EK410 访问；**不要**使用 `127.0.0.1` / `localhost`（设备侧回环地址会被拦截，请改用 NeoMind 宿主机的局域网 IP 或域名）。
+- 相关说明见 [NeoMind 使用仪表板](../../0-neomind/user-guide/4-use-dashboard.md)、[电源管理](./2-power-management.md) 与 [MQTT 协议](../4-software-guide/2-mqtt-protocol.md)。
 
 ---
 

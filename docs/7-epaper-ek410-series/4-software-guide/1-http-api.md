@@ -36,9 +36,9 @@ EK410 在 SoftAP 与局域网（STA IP）提供同一套 HTTP API。基址：
 | :--- | :--- | :--- |
 | `devName` | string | 设备名（≤ 32 字节 UTF‑8） |
 | `deviceId` | string | 8 位十六进制设备编号 |
-| `devMac` | string | **STA** MAC（与 SoftAP SSID 后缀可能不同，见配网页说明） |
+| `devMac` | string | **STA** MAC（`v1.3.17+` 起与 SoftAP SSID `EK410_<MAC6>` 后缀一致；旧版 `≤ 1.3.16` 末字节通常差 1） |
 | `sn` / `hwVer` / `hwModel` / `country` | string | 产线烧录信息（恢复出厂仍保留；未写入时为空串） |
-| `softApSsid` / `softApPass` | string | 热点名称 / 密码（热点开启时；SSID 基于 SoftAP MAC） |
+| `softApSsid` / `softApPass` | string | 热点名称 / 密码（热点开启时；`v1.3.17+` SSID 基于 STA / 出厂 MAC；`softApPass` 返回当前生效的默认或自定义密码） |
 | `fwVersion` / `panel` | string | 固件版本 / 面板型号 |
 | `ip` | string | STA IP |
 | `wifiConnected` / `wifiState` / `wifiSsid` | bool / string / string | Wi-Fi 状态 |
@@ -58,11 +58,11 @@ EK410 在 SoftAP 与局域网（STA IP）提供同一套 HTTP API。基址：
 | :--- | :--- | :--- |
 | GET | `/api/v1/system/authStatus` | 开放状态探测：`{configured,authenticated,softap,lanHttpEnabled,rateLimited,username?}` |
 | POST | `/api/v1/system/setAuth` | 首次设密（仅 SoftAP）或改密：`{username?,password,currentPassword?}`（密码 8–64 位可打印 ASCII；用户名 1–32 位，无空格与 `:`） |
-| GET / POST | `/api/v1/system/getSecurityParam` / `setSecurityParam` | 查询/设置 `{lanHttpEnabled}`；关闭 STA HTTP 时若在 SoftAP 中会延后至热点关闭生效 |
+| GET / POST | `/api/v1/system/getSecurityParam` / `setSecurityParam` | 查询返回 `{lanHttpEnabled,softApSsid,softApPassCustom}`（永不回传明文热点密码）；设置支持 `{lanHttpEnabled?,softApPass?,resetSoftApPass?}`（`softApPass` 为 8–63 位可打印 ASCII，`resetSoftApPass:true` 恢复 `12345678`，响应含 `softApPassCustom` 与 `softApReloading`；关闭 STA HTTP 时若在 SoftAP 中会延后至热点关闭生效） |
 | POST | `/api/v1/system/setDevInfo` | 修改设备名 `{"devName":"..."}`（1–32 字节 UTF‑8） |
 | POST | `/api/v1/system/setFactoryInfo` | 产线烧录 `sn` / `hwVer` / `hwModel` / `country`（恢复出厂保留）；`sn` 仅写一次，返修改写需 `overwrite:true` 且在 SoftAP 下 |
 | POST | `/api/v1/system/setDevReset` | 重启 |
-| POST | `/api/v1/system/setDevFactory` | 恢复出厂（清 Wi‑Fi/MQTT/电源/BLE 配对/事件日志与 HTTP 凭据，恢复 `lanHttpEnabled=true`；保留 `deviceId` 与产线信息）后重启 |
+| POST | `/api/v1/system/setDevFactory` | 恢复出厂（清 Wi‑Fi/MQTT/电源/BLE 配对/事件日志与 HTTP 凭据，恢复 `lanHttpEnabled=true` 与默认 SoftAP 密码 `12345678`；保留 `deviceId` 与产线信息）后重启 |
 | POST | `/api/v1/system/setDevUpgrade` | HTTPS OTA `{"url":"https://..."}`；下载前即返回，轮询 `otaState` |
 | POST | `/api/v1/system/uploadFirmware` | 原始 `application/octet-stream` 镜像，200 KB–4 MB，需 `Content-Length` |
 | GET / POST | `/api/v1/system/getEventLogMeta` / `eventLog` / `clearEventLog` | 事件日志元信息、下载、清空 |
@@ -135,6 +135,16 @@ curl -u admin:your-strong-password -X POST http://192.168.4.1/api/v1/display/ren
 curl -u admin:your-strong-password -X POST http://192.168.4.1/api/v1/system/setSecurityParam \
   -H 'Content-Type: application/json' \
   -d '{"lanHttpEnabled":false}'
+
+# 自定义 SoftAP 热点密码（8–63 位可打印 ASCII；热点开启时会重载）
+curl -u admin:your-strong-password -X POST http://192.168.4.1/api/v1/system/setSecurityParam \
+  -H 'Content-Type: application/json' \
+  -d '{"softApPass":"MyStrongApPass123"}'
+
+# 恢复默认 SoftAP 热点密码（12345678）
+curl -u admin:your-strong-password -X POST http://192.168.4.1/api/v1/system/setSecurityParam \
+  -H 'Content-Type: application/json' \
+  -d '{"resetSoftApPass":true}'
 ```
 
 ## 相关资料

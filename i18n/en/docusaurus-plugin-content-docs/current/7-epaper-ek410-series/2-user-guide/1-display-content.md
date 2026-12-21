@@ -234,7 +234,7 @@ MQTT `display_url` and power **Wake image** (`wakeUrl`) decode on-device — **n
 
 **System → Preferences → URL image: Quality / Speed** affects only this path — **not** browser Image-mode local upload.
 
-Other on-device URL limits (`displayUrl` / `proxyImage` / `wakeUrl`, firmware **1.3.15**):
+Other on-device URL limits (`displayUrl` / `proxyImage` / `wakeUrl`, firmware **1.3.18**):
 
 - JPEG / PNG limit **700 KB** (`image >700KB limit` above that); 960000-byte native frames bypass decode memory overhead; acceptance still depends on the largest free **PSRAM block**.
 - Chunked / length-less transfers shrink the reservation to the bytes received before decode (avoids a smeared tiny decode).
@@ -244,6 +244,60 @@ Other on-device URL limits (`displayUrl` / `proxyImage` / `wakeUrl`, firmware **
 - `GET /api/v1/system/getDiag` reports `heap` / `stackMin` — use for debugging, not as a status poll.
 
 MQTT may pause during URL / OTA downloads **and during a full refresh**, then resume. Lean 30 s heartbeats omit the ~160 KB preview except after a frame change.
+
+### Walkthrough: Displaying a NeoMind Dashboard on EK410 (End-to-End)
+
+#### Prerequisites
+
+- EK410 is joined to a Wi‑Fi network that can reach NeoMind (private LAN IPs such as `192.168.x.x` are supported).
+- For MQTT push (Option A), the device is bound and approved in NeoMind.
+
+#### Step 1: Get a native-frame snapshot URL from NeoMind (`format=ek410-frame`)
+
+- **Web UI**: Open your target dashboard in NeoMind → click the **Share** icon in the top-right dashboard toolbar (between `+` and the camera snapshot icon, highlighted below) → **New Link**, copy the public share token, and append `?format=ek410-frame` to the snapshot endpoint:
+
+  ```text
+  http(s)://<neomind-host>/api/share/<token>/snapshot?format=ek410-frame
+  ```
+
+  (Authenticated endpoint: `/api/dashboards/<id>/snapshot?format=ek410-frame`. Accepted aliases: `ek410-frame`, `ek410_frame`, `ek410`, `ek410-raw`. Returns an exact `960,000`-byte `image/x-ek410-raw` 1600×1200 Spectra 6 frame for zero-decode, lossless on-device rendering.)
+
+<div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center', margin: '12px 0' }}>
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1318/neomind-dashboard-share-callout.png" alt="NeoMind Dashboard toolbar: Share button location between + and the camera icon" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/NeoMind/v150/dashboard-share-dialog.png" alt="NeoMind Dashboard Share dialog: public link and headless snapshot URL generator" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+</div>
+
+- **CLI (recommended for automation)**:
+
+  ```bash
+  neomind dashboard snapshot <DASHBOARD_ID> --image-format ek410-frame --share-url
+  ```
+
+  This outputs a public `snapshot_url` ready for EK410 to fetch (use `-o /tmp/ek410.bin` to export the 960,000-byte raw frame locally).
+
+#### Step 2: Display it on EK410 (pick one mode)
+
+- **Option A — On-demand / event-driven push (best for `always` mode)**:
+  - Send a `display_url` command to EK410 via NeoMind Device Control, Automation Rules, AI Agent, or a Dashboard **Command Button**:
+
+    ```json
+    {"url": "http://<neomind-host>/api/share/<token>/snapshot?format=ek410-frame"}
+    ```
+
+  - Or submit the same URL directly via EK410 HTTP API `POST /api/v1/display/displayUrl`.
+- **Option B — Scheduled refresh + deep sleep (best for battery-powered signage)**:
+  - In the EK410 Web console under **System → Work mode**, select **Timed refresh (`cycle`)**, set the interval (`sleepMin`, e.g. 30 or 60 minutes), paste the `snapshot?format=ek410-frame` URL into **Wake image (`wakeUrl`)**, and save.
+  - On each scheduled wake, the device fetches the latest dashboard frame, completes a full refresh (~20–40 s), and returns to deep sleep when the online window ends.
+
+<div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center', margin: '12px 0' }}>
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1318/system-workmode-wakeurl.png" alt="EK410 System → Work mode: Timed refresh and Wake image snapshot URL" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+</div>
+
+#### Tips
+
+- Prefer `format=ek410-frame` over PNG/JPEG: the 960 KB native frame streams in chunks without the 700 KB decode limit or PSRAM fragmentation constraints, delivering the cleanest color accuracy.
+- Self-hosted LAN NeoMind instances (RFC1918 / CGNAT / IPv6 ULA) are reachable directly; do **not** use `127.0.0.1` / `localhost` (loopback addresses are blocked on-device — use the NeoMind host's LAN IP or DNS name).
+- See [NeoMind Use Dashboards](../../0-neomind/user-guide/4-use-dashboard.md), [Power management](./2-power-management.md), and [MQTT protocol](../4-software-guide/2-mqtt-protocol.md).
 
 ---
 

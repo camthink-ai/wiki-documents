@@ -36,9 +36,9 @@ Full device status used by the Overview page:
 | :--- | :--- | :--- |
 | `devName` | string | Device name (≤ 32 bytes UTF‑8) |
 | `deviceId` | string | 8-hex id |
-| `devMac` | string | **STA** MAC (may differ from SoftAP SSID suffix — see provisioning note) |
+| `devMac` | string | **STA** MAC (`v1.3.17+` matches the `EK410_<MAC6>` SoftAP SSID suffix 1:1; legacy `≤ 1.3.16` typically differed by `+1`) |
 | `sn` / `hwVer` / `hwModel` / `country` | string | Line-burned factory info (survives factory reset; empty string when unset) |
-| `softApSsid` / `softApPass` | string | Hotspot SSID / password while SoftAP is up (SSID from SoftAP MAC) |
+| `softApSsid` / `softApPass` | string | Hotspot SSID / password while SoftAP is up (`v1.3.17+` SSID based on STA / factory MAC; `softApPass` returns the active default or custom password) |
 | `fwVersion` / `panel` | string | Firmware / panel |
 | `ip` | string | STA IP |
 | `wifiConnected` / `wifiState` / `wifiSsid` | bool / string / string | Wi-Fi |
@@ -58,11 +58,11 @@ Full device status used by the Overview page:
 | :--- | :--- | :--- |
 | GET | `/api/v1/system/authStatus` | Open probe: `{configured,authenticated,softap,lanHttpEnabled,rateLimited,username?}` |
 | POST | `/api/v1/system/setAuth` | First-time setup (SoftAP only) or change password: `{username?,password,currentPassword?}` (password 8–64 printable ASCII; username 1–32 chars, no spaces/`:`) |
-| GET / POST | `/api/v1/system/getSecurityParam` / `setSecurityParam` | Query or toggle `{lanHttpEnabled}`; disabling STA HTTP while SoftAP is up takes effect after SoftAP closes |
+| GET / POST | `/api/v1/system/getSecurityParam` / `setSecurityParam` | Query returns `{lanHttpEnabled,softApSsid,softApPassCustom}` (never returns plaintext SoftAP password); POST accepts `{lanHttpEnabled?,softApPass?,resetSoftApPass?}` (`softApPass`: 8–63 printable ASCII; `resetSoftApPass:true` restores `12345678`; response includes `softApPassCustom` and `softApReloading`; disabling STA HTTP while SoftAP is up takes effect after SoftAP closes) |
 | POST | `/api/v1/system/setDevInfo` | `{"devName":"..."}` (1–32 bytes UTF‑8) |
 | POST | `/api/v1/system/setFactoryInfo` | Line-burned `sn` / `hwVer` / `hwModel` / `country` (survives factory reset); `sn` is write-once unless `overwrite:true` on SoftAP |
 | POST | `/api/v1/system/setDevReset` | Reboot |
-| POST | `/api/v1/system/setDevFactory` | Factory reset (clears Wi‑Fi, MQTT, power, BLE bonds, event log, and HTTP credentials; resets `lanHttpEnabled=true`; keeps `deviceId` and factory info) then reboot |
+| POST | `/api/v1/system/setDevFactory` | Factory reset (clears Wi‑Fi, MQTT, power, BLE bonds, event log, and HTTP credentials; resets `lanHttpEnabled=true` and default SoftAP password `12345678`; keeps `deviceId` and factory info) then reboot |
 | POST | `/api/v1/system/setDevUpgrade` | HTTPS OTA `{"url":"https://..."}`; returns before download — poll `otaState` |
 | POST | `/api/v1/system/uploadFirmware` | Raw `application/octet-stream` app image, 200 KB–4 MB, `Content-Length` required |
 | GET / POST | `/api/v1/system/getEventLogMeta` / `eventLog` / `clearEventLog` | Event log meta, download, clear |
@@ -135,6 +135,16 @@ curl -u admin:your-strong-password -X POST http://192.168.4.1/api/v1/display/ren
 curl -u admin:your-strong-password -X POST http://192.168.4.1/api/v1/system/setSecurityParam \
   -H 'Content-Type: application/json' \
   -d '{"lanHttpEnabled":false}'
+
+# Set a custom SoftAP Wi-Fi password (8–63 printable ASCII; reloads SoftAP if active)
+curl -u admin:your-strong-password -X POST http://192.168.4.1/api/v1/system/setSecurityParam \
+  -H 'Content-Type: application/json' \
+  -d '{"softApPass":"MyStrongApPass123"}'
+
+# Reset the SoftAP Wi-Fi password back to default (12345678)
+curl -u admin:your-strong-password -X POST http://192.168.4.1/api/v1/system/setSecurityParam \
+  -H 'Content-Type: application/json' \
+  -d '{"resetSoftApPass":true}'
 ```
 
 ## Related Pages

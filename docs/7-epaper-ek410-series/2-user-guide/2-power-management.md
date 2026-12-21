@@ -12,7 +12,7 @@ tags: [EK410, 用户指南, 电源]
 电源相关都在 **系统** 页的 **工作模式** 卡片（同一页还有偏好、OTA，见截图）。也可用 API `getPowerParam` / `setPowerParam` 或 MQTT `set_power`。设置写入 NVS，重启仍有效。
 
 <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '12px', justifyContent: 'center' }}>
-  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1315/system.png" alt="系统页含工作模式" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
+  <img src="https://resources.camthink.ai/wiki/img/epaper-ek410-series/v1318/system.png" alt="系统页含工作模式" style={{ maxWidth: '900px', width: '100%', height: 'auto', borderRadius: '6px', boxShadow: '0 1px 4px rgba(0,0,0,.12)' }} />
 </div>
 
 ---
