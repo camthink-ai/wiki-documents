@@ -234,7 +234,7 @@ MQTT `display_url` and power **Wake image** (`wakeUrl`) decode on-device — **n
 
 **System → Preferences → URL image: Quality / Speed** affects only this path — **not** browser Image-mode local upload.
 
-Other on-device URL limits (`displayUrl` / `proxyImage` / `wakeUrl`, firmware **1.3.18**):
+Other on-device URL limits (`displayUrl` / `proxyImage` / `wakeUrl`, firmware **1.3.20**):
 
 - JPEG / PNG limit **700 KB** (`image >700KB limit` above that); 960000-byte native frames bypass decode memory overhead; acceptance still depends on the largest free **PSRAM block**.
 - Chunked / length-less transfers shrink the reservation to the bytes received before decode (avoids a smeared tiny decode).

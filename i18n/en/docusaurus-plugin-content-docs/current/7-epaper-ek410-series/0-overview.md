@@ -156,7 +156,7 @@ Unit specifications follow the CamThink product brochure; firmware details (part
     </tr>
     <tr>
       <td>Flash / PSRAM</td>
-      <td>16 MB / 2 MB</td>
+      <td>8 MB / 2 MB</td>
     </tr>
     <tr>
       <td>Wireless</td>

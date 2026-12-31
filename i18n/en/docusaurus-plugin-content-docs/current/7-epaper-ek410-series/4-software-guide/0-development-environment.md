@@ -43,7 +43,7 @@ python3 "$IDF_PATH/tools/idf.py" -p PORT flash monitor
 ```
 
 - `sdkconfig` is not committed (gitignored); project configuration is based on `sdkconfig.defaults` — change defaults there and regenerate.
-- The partition table is `partitions.csv` at the repository root (dual 4MB OTA partitions + a 1MB frame snapshot partition).
+- The partition table is `partitions.csv` at the repository root (unified 8 MB layout: dual 3,520 KB OTA partitions + 960 KB frame snapshot partition + 64 KB event log partition, compatible with both 8 MB N8 and 16 MB N16 boards).
 
 ## Web Console Assets
 

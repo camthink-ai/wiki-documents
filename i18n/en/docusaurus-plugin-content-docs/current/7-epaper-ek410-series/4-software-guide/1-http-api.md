@@ -64,7 +64,7 @@ Full device status used by the Overview page:
 | POST | `/api/v1/system/setDevReset` | Reboot |
 | POST | `/api/v1/system/setDevFactory` | Factory reset (clears Wi‑Fi, MQTT, power, BLE bonds, event log, and HTTP credentials; resets `lanHttpEnabled=true` and default SoftAP password `12345678`; keeps `deviceId` and factory info) then reboot |
 | POST | `/api/v1/system/setDevUpgrade` | HTTPS OTA `{"url":"https://..."}`; returns before download — poll `otaState` |
-| POST | `/api/v1/system/uploadFirmware` | Raw `application/octet-stream` app image, 200 KB–4 MB, `Content-Length` required |
+| POST | `/api/v1/system/uploadFirmware` | Raw `application/octet-stream` app image, 200 KB–3,520 KB (up to 4 MB on legacy 16 MB tables), `Content-Length` required |
 | GET / POST | `/api/v1/system/getEventLogMeta` / `eventLog` / `clearEventLog` | Event log meta, download, clear |
 | GET / POST | `/api/v1/system/getPowerParam` / `setPowerParam` | `mode` / `sleepMin` / `wakeSec` / `wakeUrl` / `imageQuality`; only fields present change |
 | POST | `/api/v1/system/sleepNow` | Deep sleep now; refused while SoftAP is up |

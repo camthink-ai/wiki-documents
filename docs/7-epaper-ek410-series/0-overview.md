@@ -156,7 +156,7 @@ E Ink Spectra 6 六色面板可呈现黑 / 白 / 黄 / 红 / 蓝 / 绿；以下�
     </tr>
     <tr>
       <td>Flash / PSRAM</td>
-      <td>16 MB / 2 MB</td>
+      <td>8 MB / 2 MB</td>
     </tr>
     <tr>
       <td>无线</td>

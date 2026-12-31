@@ -24,7 +24,7 @@ In **Device information**:
 | UI item | Meaning |
 | :--- | :--- |
 | MAC | STA MAC |
-| Firmware | Current version (this wiki targets **1.3.18**) |
+| Firmware | Current version (this wiki targets **1.3.20**) |
 | Partition | Active OTA slot (`ota_0` / `ota_1`) |
 
 More from `getDevInfo` (Overview uses it): `deviceId`, line-burned `sn` / `hwVer` / `hwModel` / `country`, IP, Wi‑Fi/MQTT state, `authConfigured` / `lanHttpEnabled`, `batteryPercent`, `uptime_s`, `otaState`, `powerMode` / `sleepMin` / `wakeSec`, `softapUp` / `bleProvUp`, etc.
@@ -96,7 +96,7 @@ Do not post passwords or sensitive data in public tickets—redact before sharin
 
 | Mechanism | Notes |
 | :--- | :--- |
-| Dual partition | `ota_0` / `ota_1` 4MB each; failure keeps current system |
+| Dual partition | `ota_0` / `ota_1` 3,520 KB each (`0x370000`, unified 8 MB layout; 4 MB on legacy 16 MB tables); failure keeps current system |
 | Confirm | Panel self-test **and** device reachable (web up or STA online) before commit |
 | MQTT | Pauses during large download, resumes after |
 

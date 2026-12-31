@@ -24,7 +24,7 @@ tags: [EK410, 用户指南, 系统维护]
 | 界面项 | 含义 |
 | :--- | :--- |
 | MAC | STA MAC |
-| 固件 | 当前版本（本文档对应 **1.3.18**） |
+| 固件 | 当前版本（本文档对应 **1.3.20**） |
 | 分区 | 正在运行的 OTA 槽（`ota_0` / `ota_1`） |
 
 更全的字段来自 `getDevInfo`（概览也会用）：`deviceId`、产线 `sn` / `hwVer` / `hwModel` / `country`、IP、Wi‑Fi/MQTT 状态、`authConfigured` / `lanHttpEnabled`、`batteryPercent`、`uptime_s`、`otaState`、`powerMode` / `sleepMin` / `wakeSec`、`softapUp` / `bleProvUp` 等。
@@ -96,7 +96,7 @@ tags: [EK410, 用户指南, 系统维护]
 
 | 机制 | 说明 |
 | :--- | :--- |
-| 双分区 | `ota_0` / `ota_1` 各 4MB，失败不影响当前系统 |
+| 双分区 | `ota_0` / `ota_1` 各 3,520 KB（`0x370000`，8 MB 统一分区；早期 16 MB 分区表为 4 MB），失败不影响当前系统 |
 | 确认条件 | 面板自检通过 **且** 设备可达（Web 起来或 STA 在线）后才确认 |
 | MQTT | 大下载期间会暂停，结束后恢复 |
 
