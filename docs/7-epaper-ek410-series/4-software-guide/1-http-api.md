@@ -64,7 +64,7 @@ EK410 在 SoftAP 与局域网（STA IP）提供同一套 HTTP API。基址：
 | POST | `/api/v1/system/setDevReset` | 重启 |
 | POST | `/api/v1/system/setDevFactory` | 恢复出厂（清 Wi‑Fi/MQTT/电源/BLE 配对/事件日志与 HTTP 凭据，恢复 `lanHttpEnabled=true` 与默认 SoftAP 密码 `12345678`；保留 `deviceId` 与产线信息）后重启 |
 | POST | `/api/v1/system/setDevUpgrade` | HTTPS OTA `{"url":"https://..."}`；下载前即返回，轮询 `otaState` |
-| POST | `/api/v1/system/uploadFirmware` | 原始 `application/octet-stream` 镜像，200 KB–4 MB，需 `Content-Length` |
+| POST | `/api/v1/system/uploadFirmware` | 原始 `application/octet-stream` 镜像，200 KB–3,520 KB（旧 16 MB 分区表上限 4 MB），需 `Content-Length` |
 | GET / POST | `/api/v1/system/getEventLogMeta` / `eventLog` / `clearEventLog` | 事件日志元信息、下载、清空 |
 | GET / POST | `/api/v1/system/getPowerParam` / `setPowerParam` | 电源：`mode` / `sleepMin` / `wakeSec` / `wakeUrl` / `imageQuality`；只改请求体中出现的字段 |
 | POST | `/api/v1/system/sleepNow` | 立即深睡；SoftAP 开启时拒绝 |

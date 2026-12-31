@@ -238,7 +238,7 @@ MQTT `display_url`、电源 **Wake image**（`wakeUrl`）走设备侧解码，**
 
 **System → Preferences → URL image：Quality / Speed（效果优先 / 速度优先）** 只影响这条设备解码路径，**不影响**浏览器 Image 模式本地上传推屏。
 
-设备侧 URL（`displayUrl` / `proxyImage` / `wakeUrl`）其它限制（固件 **1.3.18**）：
+设备侧 URL（`displayUrl` / `proxyImage` / `wakeUrl`）其它限制（固件 **1.3.20**）：
 
 - JPEG / PNG 上限 **700 KB**（超出报 `image >700KB limit`）；960000 B 原生帧直刷无此解码缓冲开销；实际能否接图也受 **PSRAM 最大连续块**影响。
 - 无 Content-Length / 分块传输也会按实际收到的字节收缩预留，再解码（避免糊成小图）。

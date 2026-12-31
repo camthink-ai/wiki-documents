@@ -43,7 +43,7 @@ python3 "$IDF_PATH/tools/idf.py" -p PORT flash monitor
 ```
 
 - `sdkconfig` 不入库（gitignored），工程配置以 `sdkconfig.defaults` 为准；改动默认配置请修改 `sdkconfig.defaults` 并重新生成。
-- 烧录分区表为仓库根目录 `partitions.csv`（双 4MB OTA 分区 + 1MB 帧快照分区）。
+- 烧录分区表为仓库根目录 `partitions.csv`（8 MB 统一布局：双 3,520 KB OTA 分区 + 960 KB 帧快照分区 + 64 KB 事件日志分区，兼容 N8 / N16 主板）。
 
 ## Web 控制台资源
 

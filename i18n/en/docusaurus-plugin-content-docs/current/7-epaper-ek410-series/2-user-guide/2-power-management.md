@@ -75,8 +75,8 @@ Wake: next section.
 | :--- | :--- |
 | **MAIN + PAGE** hold ~**2.5 s then release** | **Power off** (deep sleep); **MAIN** wake only afterward |
 | **MAIN + PAGE** hold ~**6 s or longer** | **Factory reset** (overrides power-off; keeps `deviceId`) |
-| Deep sleep: short / long **MAIN** | **Wake and reconnect only** (orange blink during boot paint) — does **not** auto-open SoftAP |
-| Deep sleep: short / long **PAGE** | Same reconnect-only wake — does **not** auto-open BLE (PAGE wake is ignored after a MAIN+PAGE power-off) |
+| Deep sleep: short / sustained hold **MAIN** | **Short press** wakes and reconnects only (orange blink during boot paint); **sustained hold ≥ 2.5 s** (`v1.3.19+`) enters SoftAP directly (blue blink) |
+| Deep sleep: short / sustained hold **PAGE** | **Short press** reconnects only; **sustained hold ≥ 2.5 s** (`v1.3.19+`) enters BLE CT-Prov directly (cyan blink; PAGE wake is ignored after a MAIN+PAGE power-off) |
 | Timer (scheduled refresh only) | Auto wake; optional wake image |
 | Hardware **RESET** | Exit provision handoff; restore last frame |
 

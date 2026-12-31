@@ -19,7 +19,7 @@ Unit specs follow the product brochure; GPIO / partition details are below.
 | :--- | :--- |
 | Product | EK410 · CamThink 7.09″ six-color e-paper signage |
 | MCU | ESP32-C61HR2 (RISC-V, 160 MHz) |
-| Flash / PSRAM | 16 MB / 2 MB (QUAD) |
+| Flash / PSRAM | 8 MB / 2 MB (QUAD) |
 | Panel | E Ink Spectra 6, 7.09″, active area 108 × 144 mm, 1200 × 1600 (282 PPI) |
 | Firmware canvas | logical 1600 × 1200 (native 1200 × 1600, dual driver ICs) |
 | Full refresh | about 25–35 s |
@@ -40,8 +40,8 @@ Unit specs follow the product brochure; GPIO / partition details are below.
 
 | Key | GPIO | Behavior |
 | :--- | :--- | :--- |
-| MAIN | GPIO2 | Hold ~2.5 s → SoftAP; short press leaves SoftAP/BLE when up; deep-sleep wake → **reconnect only** (no auto SoftAP) |
-| PAGE | GPIO3 | Hold ~2.5 s → enter / exit BLE CT-Prov; deep-sleep wake → **reconnect only** (no auto BLE) |
+| MAIN | GPIO2 | Hold ~2.5 s → SoftAP; short press leaves SoftAP/BLE when up; deep-sleep short press → **reconnect only**, sustained hold ≥ 2.5 s (`v1.3.19+`) → **direct SoftAP** |
+| PAGE | GPIO3 | Hold ~2.5 s → enter / exit BLE CT-Prov; deep-sleep short press → **reconnect only**, sustained hold ≥ 2.5 s (`v1.3.19+`) → **direct BLE CT-Prov** (MAIN wake only after power-off) |
 | MAIN + PAGE | — | Hold ~2.5 s then release → power off (deep sleep, MAIN wake only); hold ~6 s or longer → factory reset (clears network/HTTP credentials & BLE bonds; keeps `deviceId` and factory `sn`) |
 | BOOT | GPIO9 | Low for ~50 ms at boot → factory reset (service). Holding through reset enters ROM download mode |
 | RESET | EN | Hardware reset; exits SoftAP / BLE handoff and restores last frame |
@@ -62,17 +62,17 @@ RGB via AW9523B (I2C 0x59, SDA GPIO22 / SCL GPIO28):
 
 ## Flash Partitions
 
-From repository `partitions.csv`:
+From repository `partitions.csv` (from `v1.3.20`, a unified **8 MB / `0x800000`** layout supports both production 8 MB N8 and earlier 16 MB N16 boards; fielded 16 MB devices continue to OTA seamlessly):
 
 | Partition | Size | Role |
 | :--- | :--- | :--- |
 | `nvs` | 24 KB | Config & factory identity (`epcfg` Wi-Fi/MQTT/power/HTTP auth, plus `factory` line-burned `sn`/hardware metadata kept across factory reset) |
 | `phy_init` | 4 KB | RF calibration |
 | `otadata` | 8 KB | OTA slot select |
-| `ota_0` | 4 MB | App slot A |
-| `ota_1` | 4 MB | App slot B (same binary; rollback) |
-| `lastfrm` | 1 MB | Last successful user frame (native 4bpp + header; erase skipped if unchanged) |
-| `evtlog` | 64 KB | Event-log partition (app soft cap ~48 KB / 7 days) |
+| `ota_0` | 3,520 KB (`0x370000`) | App slot A (~3.44 MB) |
+| `ota_1` | 3,520 KB (`0x370000`) | App slot B (same binary; rollback) |
+| `lastfrm` | 960 KB (`0x0F0000`) | Last successful user frame (native 4bpp + header; erase skipped if unchanged) |
+| `evtlog` | 64 KB (`0x010000`) | Event-log partition (app soft cap ~48 KB / 7 days) |
 
 ## Pin Map (`main/pindefine.h`)
 

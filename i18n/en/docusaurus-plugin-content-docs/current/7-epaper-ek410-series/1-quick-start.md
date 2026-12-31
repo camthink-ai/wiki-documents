@@ -65,10 +65,10 @@ Locate controls on the top edge, back, and bottom edge:
 | :--- | :--- | :--- | :--- |
 | **MAIN** (Button) | **Hold ~2.5 s**, then release | Opens SoftAP hotspot + Web console; closes BLE first if it was up | **Blue blink** |
 | **MAIN** | **Short press** (while awake) | SoftAP or BLE up → **leave provisioning**; otherwise no provision action (re-arms the cycle online window) | After exit: green or orange by join state |
-| **MAIN** | Deep sleep: **short or long press** | **Wake and reconnect only** — does **not** auto-open SoftAP | **Orange blink** during boot paint, then usually solid green |
+| **MAIN** | Deep sleep: **short press / hold ≥ 2.5 s** | **Short press** wakes and reconnects only; **sustained hold ≥ 2.5 s** (`v1.3.19+`) enters SoftAP directly | Short: **orange blink** during boot paint → green; Hold: **blue blink** |
 | **PAGE** (Switch) | **Hold ~2.5 s**, then release | Opens BLE CT-Prov (NeoLinker); **hold again** to close BLE | **Cyan blink** while open |
 | **PAGE** | **Short press** (while awake) | No page-turn feature yet; LED unchanged | Unchanged |
-| **PAGE** | Deep sleep: **short or long press** | **Wake and reconnect only** — does **not** auto-open BLE | Same as MAIN deep-sleep wake (orange → green) |
+| **PAGE** | Deep sleep: **short press / hold ≥ 2.5 s** | **Short press** wakes and reconnects only; **sustained hold ≥ 2.5 s** (`v1.3.19+`) enters BLE CT-Prov directly (MAIN wake only after power-off) | Short: orange → green; Hold: **cyan blink** |
 | **MAIN + PAGE** | **Hold ~2.5 s, then release** | **Power off** (deep sleep; **MAIN** wake only afterward) | Off |
 | **MAIN + PAGE** | **Hold ~6 s or longer** | **Factory reset** (overrides power-off; keeps `deviceId`), then reboot | **Red fast blink**, then reboot |
 | **RESET** (pinhole) | Brief press / poke | Hardware reset; exits SoftAP / BLE; restores last e-paper frame (CamThink logo if empty) | May go off during reset, then follow boot LED rules |
